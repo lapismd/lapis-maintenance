@@ -106,8 +106,8 @@
     review.close();
     shell.mobile.showMain();
   }
-  function openRepository(repository?: string) {
-    inbox.openRepository(repository);
+  function openRepository(repository?: string, home = true) {
+    inbox.openRepository(repository, home);
     review.clearSelection();
     back();
   }
@@ -182,7 +182,8 @@
                     variant="ghost"
                     size="sm"
                     class="review-breadcrumb-control"
-                    onclick={() => openRepository(review.overview?.repository)}
+                    onclick={() =>
+                      openRepository(review.overview?.repository, false)}
                     title={review.overview?.repository}
                     >{review.overview?.repository}</Button
                   ></Breadcrumb.Item
@@ -245,8 +246,7 @@
                 {activity}
                 selectedId={review.selectedId ?? ""}
                 onOpenItem={open}
-                onOpenInbox={(repository) =>
-                  inbox.showRepositoryInInbox(repository)}
+                onOpenInbox={(id) => inbox.showRepositoryInInbox(id)}
               />{/key}{:else if inbox.view === "activity"}<ActivityFeed
               controller={activity}
               query={{

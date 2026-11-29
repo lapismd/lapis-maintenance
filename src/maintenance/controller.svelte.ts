@@ -256,7 +256,11 @@ export class MaintenanceController {
       if (this.#repositoryAbort === abort) this.refreshingRepository = null;
     }
   }
-  openRepository(repository?: string): void {
+  openRepository(repository?: string, home = true): void {
+    if (repository && !home) {
+      this.showRepositoryInInbox(repository);
+      return;
+    }
     this.repositoryHome = repository || null;
     this.closeDetail();
     if (!repository) {
