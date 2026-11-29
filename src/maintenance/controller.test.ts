@@ -37,8 +37,9 @@ describe("maintenance read boundary", () => {
     expect(controller.items.map((i) => i.id)).toEqual(["cancelled"]);
     controller.resetFilters();
     controller.view = "activity";
+    controller.kinds = ["approval"];
     expect(controller.items).toHaveLength(10);
-    controller.view = "approval";
+    controller.view = "inbox";
     expect(controller.items).toHaveLength(1);
     await controller.select("approval");
     expect(port.commands).toHaveLength(0);

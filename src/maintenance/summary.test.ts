@@ -3,7 +3,7 @@ import { MaintenanceController } from "./controller.svelte";
 import { snapshotFixture } from "../../catalog/fixtures";
 import type { ItemStatus, MaintenanceItem } from "./types";
 
-it("summarizes the active repository, query, status, branch-status and view scope without reads", () => {
+it("summarizes the active repository, query, status, branch-status, item-kind and view scope without reads", () => {
   const read = {
     readSnapshot: vi.fn(),
     refreshRepository: vi.fn(),
@@ -83,16 +83,21 @@ it("summarizes the active repository, query, status, branch-status and view scop
       failures: 0,
       reviews: 0,
     });
+    controller.kinds = ["pull-request"];
     controller.resetFilters();
+    expect(controller.kinds).toEqual([]);
     expect(controller.counts.total).toBe(6);
-    controller.view = "pull-request";
+    controller.kinds = ["pull-request"];
     expect(controller.counts).toEqual({
       total: 2,
       approvals: 0,
       failures: 0,
       reviews: 2,
     });
+    controller.view = "activity";
+    expect(controller.counts.total).toBe(6);
     controller.view = "inbox";
+    controller.kinds = [];
     controller.repositoryStatuses = ["passed"];
     expect(controller.counts).toEqual({
       total: 3,

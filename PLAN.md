@@ -53,7 +53,7 @@ Core AppShell with left navigation, main inbox and optional right details panel.
 Use Design Core Kanban for the inbox and Agent UI repository components for PR
 details. Kanban lanes represent observed status; moving cards cannot mutate
 GitHub state. Retain its responsive layout, scrolling, toggles and keyboard behavior. Provide
-Inbox, Activity, Pull Requests, Workflows and Approvals views over the same data.
+Operations, Inbox and Activity in the sidebar. Pull requests, Workflows and Approvals are Inbox item-kind filters over the same data.
 Use public Kanban Activity for records grouped by latest update. Keep search,
 the Command View repository/status multi-selects, counts, freshness and
 icon-only refresh in fixed chrome. Join the inspector to Main, place its GitHub

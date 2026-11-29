@@ -19,6 +19,7 @@
     status,
     onOpen,
     onRepository,
+    selected = false,
     connect = true,
   }: {
     event: ActivityEntryContent;
@@ -26,11 +27,12 @@
     status?: ItemStatus;
     onOpen?: () => void;
     onRepository?: () => void;
+    selected?: boolean;
     connect?: boolean;
   } = $props();
 </script>
 
-<div class="activity-entry" class:activity-entry-connected={connect}>
+<div class={["activity-entry", { "activity-entry-connected": connect }]}>
   <span class="activity-entry-avatar"
     ><Avatar
       src={event.avatarUrl}
@@ -39,7 +41,17 @@
       decorative
     /></span
   >
-  <article data-outcome={event.outcome}>
+  <article
+    data-outcome={event.outcome}
+    class={{ "activity-entry-selected": selected }}
+  >
+    {#if onOpen}<button
+        type="button"
+        class="activity-entry-select"
+        tabindex="-1"
+        aria-hidden="true"
+        onclick={onOpen}
+      ></button>{/if}
     <header>
       <div class="activity-entry-byline">
         <strong>{event.actor}</strong><span>{event.title}</span><a
@@ -77,6 +89,7 @@
             size="icon-sm"
             title="View details"
             onclick={onOpen}
+            aria-pressed={selected}
             aria-label={`View details: ${event.body}`}
             ><Eye aria-hidden="true" /></Button
           >{/if}

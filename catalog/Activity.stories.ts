@@ -131,6 +131,8 @@ export const RepositoryNavigation: Story = {
     )[0]!;
     await expect(button.querySelector("svg")).toBeInTheDocument();
     await userEvent.click(button);
+    await c.findByRole("region", { name: "Repository workspace" });
+    await userEvent.click(c.getByRole("button", { name: "Open in Inbox" }));
     await c.findByRole("heading", { name: "1 item in view" });
     await userEvent.click(
       c.getByRole("button", { name: "Show search and filters" }),
@@ -140,7 +142,7 @@ export const RepositoryNavigation: Story = {
     ).toBeVisible();
     await expect(
       c.getByRole("button", { name: "Show lapismd/plugin-registry" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(c.getByRole("button", { name: /^Activity$/ }));
     await c.findByText("24 of 24 events loaded");
   },

@@ -93,7 +93,7 @@ export const MultipleRepositories: Story = {
     ).toHaveTextContent(/^4$/);
     await expect(
       canvas.getByRole("button", { name: "Show lapismd/lapis-notes" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(
       canvas.getByRole("button", { name: "Clear filters" }),
     );
@@ -105,16 +105,36 @@ export const MultipleRepositories: Story = {
 
 export const EmptyColumnsAcrossViews: Story = {
   play: async ({ canvasElement }) => {
-    const c = within(canvasElement);
+    const c = within(canvasElement),
+      page = within(canvasElement.ownerDocument.body);
     await c.findByRole("heading", { name: "10 items in view" });
-    await userEvent.click(c.getByRole("button", { name: /^Workflows$/ }));
+    await userEvent.click(
+      c.getByRole("button", { name: "Show search and filters" }),
+    );
+    const choose = async (kind: string) => {
+      await userEvent.click(
+        c.getByRole("button", { name: /Filter item kinds:/ }),
+      );
+      for (const name of ["Pull requests", "Workflows", "Approvals"]) {
+        const option = page.getByRole("option", { name });
+        const selected = option.getAttribute("aria-selected") === "true";
+        if (selected !== (name === kind)) await userEvent.click(option);
+      }
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() =>
+        expect(
+          page.queryByRole("listbox", { name: "Item kinds", hidden: true }),
+        ).not.toBeInTheDocument(),
+      );
+    };
+    await choose("Workflows");
     await expect(
       await c.findByRole("button", { name: "Expand 0 Approval waiting" }),
     ).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(c.getByRole("button", { name: /^Pull requests$/ }));
+    await choose("Pull requests");
     await c.findByRole("button", { name: "Expand 0 Failing" });
     await c.findByRole("button", { name: "Expand 0 Approval waiting" });
-    await userEvent.click(c.getByRole("button", { name: /^Approvals$/ }));
+    await choose("Approvals");
     for (const label of [
       "Failing",
       "Needs review",

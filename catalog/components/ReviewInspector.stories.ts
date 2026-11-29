@@ -54,7 +54,7 @@ export const EnvironmentApproval: Story = {
 
 export const WorkflowActionFooter: Story = {
   render,
-  args: { selected: "running", view: "workflow" },
+  args: { selected: "running" },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     const cancel = await c.findByRole("button", { name: "Cancel workflow" });

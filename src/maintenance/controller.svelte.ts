@@ -14,6 +14,7 @@ import {
   type MaintenanceReadPort,
   type MaintenanceCommandPort,
   type MaintenanceSnapshot,
+  type ItemKind,
   type ItemStatus,
   type View,
 } from "./types";
@@ -29,10 +30,12 @@ export class MaintenanceController {
   detailError = $state<string | null>(null);
   refreshingRepository = $state<string | null>(null);
   query = $state("");
+  kinds = $state<ItemKind[]>([]);
   repositories = $state<string[]>([]);
   statuses = $state<ItemStatus[]>([]);
   repositoryStatuses = $state<RepositoryActionState[]>([]);
   view = $state<View>("inbox");
+  repositoryHome = $state<string | null>(null);
   connected = $state(true);
   readonly commands: MaintenanceCommands;
   readonly reports: OperatorReports;
@@ -253,6 +256,23 @@ export class MaintenanceController {
       if (this.#repositoryAbort === abort) this.refreshingRepository = null;
     }
   }
+  openRepository(repository?: string, home = true): void {
+    if (repository && !home) {
+      this.showRepositoryInInbox(repository);
+      return;
+    }
+    this.repositoryHome = repository || null;
+    this.closeDetail();
+    if (!repository) {
+      this.repositories = [];
+      this.view = "inbox";
+    }
+  }
+  showRepositoryInInbox(repository: string): void {
+    this.repositoryHome = null;
+    this.view = "inbox";
+    this.repositories = [repository];
+  }
   toggleRepository(repository: string): void {
     this.repositories = this.repositories.includes(repository)
       ? this.repositories.filter((value) => value !== repository)
@@ -260,6 +280,7 @@ export class MaintenanceController {
   }
   resetFilters(): void {
     this.query = "";
+    this.kinds = [];
     this.repositories = [];
     this.statuses = [];
     this.repositoryStatuses = [];

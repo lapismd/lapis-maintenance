@@ -10,6 +10,7 @@
   import MaintenanceNavigation from "../maintenance/MaintenanceNavigation.svelte";
   import MaintenanceToolbar from "../maintenance/MaintenanceToolbar.svelte";
   import MaintenanceInbox from "../maintenance/MaintenanceInbox.svelte";
+  import RepositoryHome from "../maintenance/RepositoryHome.svelte";
   import MaintenanceStatus from "../maintenance/MaintenanceStatus.svelte";
   import GitHubIcon from "../maintenance/GitHubIcon.svelte";
   import ActivityFeed from "../maintenance-activity/ActivityFeed.svelte";
@@ -64,14 +65,12 @@
   });
   let previousView = untrack(() => inbox.view);
   const title = $derived(
-    {
-      operations: "Operations",
-      inbox: "Inbox",
-      activity: "Activity",
-      "pull-request": "Pull requests",
-      workflow: "Workflows",
-      approval: "Approvals",
-    }[inbox.view],
+    inbox.repositoryHome?.split("/")[1] ??
+      {
+        operations: "Operations",
+        inbox: "Inbox",
+        activity: "Activity",
+      }[inbox.view],
   );
   $effect(() => {
     const selected = review.selectedId,
@@ -107,16 +106,12 @@
     review.close();
     shell.mobile.showMain();
   }
-  function openRepository(repository?: string) {
-    inbox.repositories = repository ? [repository] : [];
-    inbox.view = "inbox";
-    inbox.closeDetail();
+  function openRepository(repository?: string, home = true) {
+    inbox.openRepository(repository, home);
     review.clearSelection();
     back();
   }
-  onDestroy(() => {
-    void shell.dispose();
-  });
+  onDestroy(() => void shell.dispose());
 </script>
 
 {#snippet liveControls()}{#if dispatch}<Button
@@ -187,7 +182,8 @@
                     variant="ghost"
                     size="sm"
                     class="review-breadcrumb-control"
-                    onclick={() => openRepository(review.overview?.repository)}
+                    onclick={() =>
+                      openRepository(review.overview?.repository, false)}
                     title={review.overview?.repository}
                     >{review.overview?.repository}</Button
                   ></Breadcrumb.Item
@@ -219,7 +215,7 @@
               >{/if}
           </div></AppShell.Toolbar
         >
-      {:else if inbox.view === "activity"}<MaintenanceToolbar
+      {:else if !inbox.repositoryHome && inbox.view === "activity"}<MaintenanceToolbar
           controller={inbox}
           {title}
           {sessionMode}
@@ -239,12 +235,19 @@
           {sessionMode}
           {cacheLabel}
           settings={liveControls}
+          summary={!inbox.repositoryHome}
         />{/if}
       <AppShell.Body layout="regions" class="maintenance-shell-body"
         ><div class="maintenance-shell-body-content">
           {#if review.workspaceOpen}<ReviewWorkspace
               controller={review}
-            />{:else if inbox.view === "activity"}<ActivityFeed
+            />{:else if inbox.repositoryHome}{#key inbox.repositoryHome}<RepositoryHome
+                controller={inbox}
+                {activity}
+                selectedId={review.selectedId ?? ""}
+                onOpenItem={open}
+                onOpenInbox={(id) => inbox.showRepositoryInInbox(id)}
+              />{/key}{:else if inbox.view === "activity"}<ActivityFeed
               controller={activity}
               query={{
                 search: inbox.query,

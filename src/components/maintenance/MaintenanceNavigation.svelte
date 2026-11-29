@@ -6,13 +6,7 @@
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
   import MaintenanceNavigationItem from "./MaintenanceNavigationItem.svelte";
   import MaintenanceRepositories from "./MaintenanceRepositories.svelte";
-  import {
-    Inbox,
-    Activity,
-    GitPullRequest,
-    Workflow,
-    ShieldCheck,
-  } from "@lucide/svelte";
+  import { Inbox, Activity, Workflow } from "@lucide/svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import lapisLogo from "../../assets/lapis-logo.svg";
   import MaintenanceProfile from "./MaintenanceProfile.svelte";
@@ -51,13 +45,6 @@
     { id: "operations" as View, label: "Operations", icon: Workflow },
     { id: "inbox" as View, label: "Inbox", icon: Inbox },
     { id: "activity" as View, label: "Activity", icon: Activity },
-    {
-      id: "pull-request" as View,
-      label: "Pull requests",
-      icon: GitPullRequest,
-    },
-    { id: "workflow" as View, label: "Workflows", icon: Workflow },
-    { id: "approval" as View, label: "Approvals", icon: ShieldCheck },
   ];
 </script>
 

@@ -20,7 +20,32 @@
   z-index: 1;
 }
 .activity-entry article {
+  position: relative;
   min-width: 0;
+}
+.activity-entry-select {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.activity-entry article > header,
+.activity-entry article > p,
+.activity-entry-context {
+  position: relative;
+  z-index: 1;
+}
+.activity-entry article > header,
+.activity-entry article > p {
+  pointer-events: none;
+}
+.activity-entry-byline a,
+.activity-entry-context :global(button),
+.activity-entry-context :global(a) {
+  pointer-events: auto;
 }
 .activity-entry article > header {
   display: grid;

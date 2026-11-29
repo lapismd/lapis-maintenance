@@ -51,8 +51,12 @@
             ? `${count} items need attention`
             : undefined}
           style="position:relative"
-          aria-current={controller.view === entry.id ? "page" : undefined}
+          aria-current={!controller.repositoryHome &&
+          controller.view === entry.id
+            ? "page"
+            : undefined}
           onclick={() => {
+            controller.repositoryHome = null;
             controller.view = entry.id;
             onNavigate?.(entry.id);
             shell.mobile.showMain();

@@ -1,20 +1,10 @@
 import type { MaintenanceController } from "../maintenance/controller.svelte";
 import type { View } from "../maintenance/types";
-const views: View[] = [
-  "operations",
-  "inbox",
-  "activity",
-  "pull-request",
-  "workflow",
-  "approval",
-];
+import { applyBoardHash } from "./workspace-navigation";
 export function bindHashNavigation(
   controller: MaintenanceController,
 ): () => void {
-  const changed = () => {
-    const view = location.hash.slice(1) as View;
-    controller.view = views.includes(view) ? view : "inbox";
-  };
+  const changed = () => applyBoardHash(location.hash.slice(1), controller);
   changed();
   window.addEventListener("hashchange", changed);
   return () => window.removeEventListener("hashchange", changed);
