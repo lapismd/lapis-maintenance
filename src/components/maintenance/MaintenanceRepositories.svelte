@@ -18,12 +18,16 @@
   } = $props();
   let open = $state(true);
   const id = $props.id();
+  function choose(repository?: string) {
+    if (onRepository) onRepository(repository);
+    else controller.openRepository(repository);
+  }
 </script>
 
 <nav
   class="maintenance-navigation"
   data-compact={compact}
-  aria-label="Repository filters"
+  aria-label="Repositories"
 >
   {#if compact}
     <Tooltip.Root>
@@ -32,7 +36,7 @@
             ><RepositoryFilter
               {controller}
               compact
-              onSelectRepository={onRepository}
+              onSelectRepository={(repository) => choose(repository)}
             /></span
           >{/snippet}
       </Tooltip.Trigger>
@@ -60,9 +64,8 @@
           <Button
             variant="ghost"
             aria-label="Show all repositories"
-            aria-pressed={!controller.repositories.length}
-            onclick={() =>
-              onRepository ? onRepository() : (controller.repositories = [])}
+            aria-pressed={!controller.repositoryHome}
+            onclick={() => choose()}
             ><Inbox size={16} aria-hidden="true" /><span>All repositories</span
             ></Button
           >
@@ -70,13 +73,10 @@
             <Button
               variant="ghost"
               aria-label={`Show ${repo.repository}`}
-              aria-pressed={controller.repositories.includes(repo.repository)}
+              aria-pressed={controller.repositoryHome === repo.repository}
               title={repo.repository}
               aria-describedby={`${id}-${repo.repository}`}
-              onclick={() =>
-                onRepository
-                  ? onRepository(repo.repository)
-                  : controller.toggleRepository(repo.repository)}
+              onclick={() => choose(repo.repository)}
               ><FolderGit2 size={16} aria-hidden="true" /><span
                 class="maintenance-repository-label"
                 >{repo.repository.split("/")[1]}</span

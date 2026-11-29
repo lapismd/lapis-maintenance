@@ -35,6 +35,7 @@ export class MaintenanceController {
   statuses = $state<ItemStatus[]>([]);
   repositoryStatuses = $state<RepositoryActionState[]>([]);
   view = $state<View>("inbox");
+  repositoryHome = $state<string | null>(null);
   connected = $state(true);
   readonly commands: MaintenanceCommands;
   readonly reports: OperatorReports;
@@ -254,6 +255,19 @@ export class MaintenanceController {
     } finally {
       if (this.#repositoryAbort === abort) this.refreshingRepository = null;
     }
+  }
+  openRepository(repository?: string): void {
+    this.repositoryHome = repository || null;
+    this.closeDetail();
+    if (!repository) {
+      this.repositories = [];
+      this.view = "inbox";
+    }
+  }
+  showRepositoryInInbox(repository: string): void {
+    this.repositoryHome = null;
+    this.view = "inbox";
+    this.repositories = [repository];
   }
   toggleRepository(repository: string): void {
     this.repositories = this.repositories.includes(repository)

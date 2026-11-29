@@ -107,6 +107,14 @@ filter is multi-select, survives reload with the other board filters, and older
 `#pull-request`, `#workflow` and `#approval` hashes open the Inbox with that
 kind selected. Choosing a kind does not read or write.
 
+A sidebar repository opens its own landing page. The page uses the pull-request
+workspace layout. Overview shows that repository's activity, and pull requests
+and workflows render as compact run lists from the current queue. Inbox summary
+tiles, the filter disclosure and the cache note stay off this page. Releases use coordinator records. Open in Inbox applies
+that repository as the existing Inbox filter. All repositories returns to the
+unfiltered Inbox. The branch-status control still limits which repositories are
+listed.
+
 ### Acceptance details
 
 - The production host composes live ports, GitHub outcome labels, settings, PWA controls, profile/avatar and disconnect; login startup is bounded and late activation preserves input; hash navigation retains PR/tab and board filters across reload/back; navigation exposes Operations, Inbox and Activity, with Pull requests, Workflows and Approvals as multi-select Inbox item-kind filters retained across reload and older view hashes, transparent sidebar/resize handle, expandable ellipsized repositories, one collapsed Command View picker, centered logo and collapsed-icon tooltips.

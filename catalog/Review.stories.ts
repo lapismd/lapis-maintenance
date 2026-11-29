@@ -230,6 +230,8 @@ export const SidebarRepositoryNavigation: Story = {
     await expect(
       c.queryByRole("region", { name: "Pull request workspace" }),
     ).not.toBeInTheDocument();
+    await c.findByRole("region", { name: "Repository workspace" });
+    await userEvent.click(c.getByRole("button", { name: "Open in Inbox" }));
     await c.findByRole("group", { name: /^Maintenance status board/ });
     await userEvent.click(
       c.getByRole("button", { name: "Show search and filters" }),
@@ -239,6 +241,6 @@ export const SidebarRepositoryNavigation: Story = {
     ).toBeVisible();
     await expect(
       await c.findByRole("button", { name: "Show lapismd/lapis-notes" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveAttribute("aria-pressed", "false");
   },
 };

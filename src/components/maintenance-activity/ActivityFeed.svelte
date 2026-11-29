@@ -16,11 +16,13 @@
     onOpen,
     onRepository,
     query,
+    selectedId = "",
   }: {
     controller: ActivityController;
     onOpen: (id: string) => void;
     onRepository: (repository: string) => void;
     query: Omit<ActivityQuery, "kinds">;
+    selectedId?: string;
   } = $props();
   $effect(() => {
     const next = { ...query, kinds: [...controller.kinds] };
@@ -137,6 +139,7 @@
                       {event}
                       repository={event.repository}
                       status={event.status}
+                      selected={!!event.itemId && event.itemId === selectedId}
                       onOpen={event.itemId
                         ? () => onOpen(event.itemId)
                         : undefined}

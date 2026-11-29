@@ -4,6 +4,7 @@
   import MaintenanceNavigation from "./MaintenanceNavigation.svelte";
   import MaintenanceToolbar from "./MaintenanceToolbar.svelte";
   import MaintenanceInbox from "./MaintenanceInbox.svelte";
+  import RepositoryHome from "./RepositoryHome.svelte";
   import MaintenanceInspector from "./MaintenanceInspector.svelte";
   import MaintenanceStatus from "./MaintenanceStatus.svelte";
   import ActionInputDialog from "./ActionInputDialog.svelte";
@@ -41,11 +42,12 @@
     rightClosed: true,
   });
   const title = $derived(
-    {
-      operations: "Operations",
-      inbox: "Inbox",
-      activity: "Activity",
-    }[controller.view],
+    controller.repositoryHome?.split("/")[1] ??
+      {
+        operations: "Operations",
+        inbox: "Inbox",
+        activity: "Activity",
+      }[controller.view],
   );
   $effect(() => {
     const selected = controller.selectedId;
@@ -96,15 +98,25 @@
         {sessionMode}
         {cacheLabel}
         {settings}
+        summary={!controller.repositoryHome}
       />
       <AppShell.Body layout="regions" class="maintenance-shell-body"
         ><div class="maintenance-shell-body-content">
-          <MaintenanceInbox
-            {sessionMode}
-            {controller}
-            {onConnect}
-            onOpen={openDetail}
-          />
+          {#if controller.repositoryHome}{#key controller.repositoryHome}<RepositoryHome
+                {controller}
+                onOpenInbox={(repository) =>
+                  controller.showRepositoryInInbox(repository)}
+                onOpenItem={(id) => {
+                  const repository = controller.repositoryHome;
+                  if (repository) controller.showRepositoryInInbox(repository);
+                  openDetail(id);
+                }}
+              />{/key}{:else}<MaintenanceInbox
+              {sessionMode}
+              {controller}
+              {onConnect}
+              onOpen={openDetail}
+            />{/if}
         </div>
         <footer class="maintenance-body-status">
           <MaintenanceStatus {controller} {notice} {sessionMode} />

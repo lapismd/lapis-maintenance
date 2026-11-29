@@ -22,8 +22,8 @@ Live cards and persisted snapshots are an attention queue under LM-CACHE-001; re
 Detailed check-run and workflow-job reads preserve GitHub's optional start and
 completion timestamps in the normalized check contract so LM-PR-001 can display
 elapsed or final durations. Commit statuses without reliable execution bounds do
-not synthesize timing. Inbox item-kind filters and retired pull-request, workflow
-and approval hashes are read-only presentation and do not read or write.
+not synthesize timing. Inbox item-kind filters, repository landing hashes, and
+retired view hashes are read-only presentation and do not read or write.
 
 ### Acceptance details
 

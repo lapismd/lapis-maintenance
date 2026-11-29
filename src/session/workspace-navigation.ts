@@ -60,6 +60,10 @@ export function workspaceHash(
   if (inbox.repositoryStatuses.length)
     params.set("branchStates", inbox.repositoryStatuses.join(","));
   const board = `${inbox.view}${params.size ? `?${params}` : ""}`;
+  if (inbox.repositoryHome && !review.workspaceOpen) {
+    const [owner, name] = inbox.repositoryHome.split("/");
+    return `#repo/${encodeURIComponent(owner ?? inbox.repositoryHome)}/${encodeURIComponent(name ?? "")}`;
+  }
   const identity = /^pr:([^:]+):(\d+)$/.exec(review.selectedId ?? "");
   if (review.workspaceOpen && identity)
     return `#pr/${encodeURIComponent(identity[1]!)}/${identity[2]}/${review.tab}?back=${encodeURIComponent(board)}`;
@@ -72,6 +76,14 @@ export function bindWorkspaceNavigation(
   const changed = () => {
     const value = location.hash.slice(1),
       pr = /^pr\/([^/]+)\/(\d+)\/(overview|checks|activity)/.exec(value);
+    const home = !pr && /^repo\/([^/?]+)\/([^/?]+)/.exec(value);
+    if (home) {
+      inbox.repositoryHome = `${decodeURIComponent(home[1]!)}/${decodeURIComponent(home[2]!)}`;
+      inbox.view = "inbox";
+      review.close();
+      return;
+    }
+    inbox.repositoryHome = null;
     const board = pr
       ? (new URLSearchParams(value.split("?")[1]).get("back") ?? "inbox")
       : value;

@@ -93,7 +93,7 @@ export const MultipleRepositories: Story = {
     ).toHaveTextContent(/^4$/);
     await expect(
       canvas.getByRole("button", { name: "Show lapismd/lapis-notes" }),
-    ).toHaveAttribute("aria-pressed", "true");
+    ).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(
       canvas.getByRole("button", { name: "Clear filters" }),
     );

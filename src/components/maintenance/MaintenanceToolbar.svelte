@@ -16,6 +16,7 @@
     sessionMode = "demo",
     cacheLabel = "",
     settings,
+    summary = true,
     context,
     onRefresh,
     refreshing,
@@ -25,6 +26,7 @@
     sessionMode?: "demo" | "github";
     cacheLabel?: string;
     settings?: Snippet;
+    summary?: boolean;
     context?: Snippet<[Snippet]>;
     onRefresh?: () => void | Promise<void>;
     refreshing?: boolean;
@@ -97,51 +99,52 @@
           onclick={() => (onRefresh ? onRefresh() : controller.refresh(true))}
           ><RefreshCw size={15} aria-hidden="true" /></Button
         >
-        <Collapsible.Trigger>
-          {#snippet child({ props: triggerProps })}
-            <Tooltip.Root>
-              <Tooltip.Trigger {...triggerProps}>
-                {#snippet child({ props })}
-                  <Button
-                    {...props}
-                    size="icon-sm"
-                    variant="ghost"
-                    style="color:var(--muted-foreground)"
-                    aria-label={disclosureLabel}
-                  >
-                    {#if controlsOpen}<ChevronUp
-                        aria-hidden="true"
-                      />{:else}<ChevronDown aria-hidden="true" />{/if}
-                  </Button>
-                {/snippet}
-              </Tooltip.Trigger>
-              <Tooltip.Content>{disclosureLabel}</Tooltip.Content>
-            </Tooltip.Root>
-          {/snippet}
-        </Collapsible.Trigger>
+        {#if summary}<Collapsible.Trigger>
+            {#snippet child({ props: triggerProps })}
+              <Tooltip.Root>
+                <Tooltip.Trigger {...triggerProps}>
+                  {#snippet child({ props })}
+                    <Button
+                      {...props}
+                      size="icon-sm"
+                      variant="ghost"
+                      style="color:var(--muted-foreground)"
+                      aria-label={disclosureLabel}
+                    >
+                      {#if controlsOpen}<ChevronUp
+                          aria-hidden="true"
+                        />{:else}<ChevronDown aria-hidden="true" />{/if}
+                    </Button>
+                  {/snippet}
+                </Tooltip.Trigger>
+                <Tooltip.Content>{disclosureLabel}</Tooltip.Content>
+              </Tooltip.Root>
+            {/snippet}
+          </Collapsible.Trigger>{/if}
         <AppShell.Sidebar.Toggle side="right" />
       </div>
-      <Collapsible.Content
-        class="maintenance-toolbar-details"
-        data-filter-layout={controller.connected && !context}
-        data-filters-open={searchOpen}
-      >
-        {#if context}{@render context(searchToggle)}{:else}<MaintenanceContext
-            {controller}
-            {title}
-            actions={searchToggle}
-          />{/if}
-        {#if cacheLabel}<p class="maintenance-cache-label">
-            {cacheLabel}
-          </p>{/if}
-        {#if controller.connected}<div
-            class="maintenance-fixed-filters"
-            id={searchId}
-            hidden={!searchOpen}
-          >
-            <MaintenanceFilters {controller} />
-          </div>{/if}
-      </Collapsible.Content>
+      {#if summary}<Collapsible.Content
+          class="maintenance-toolbar-details"
+          data-filter-layout={controller.connected && !context}
+          data-filters-open={searchOpen}
+        >
+          {#if context}{@render context(searchToggle)}{:else}<MaintenanceContext
+              {controller}
+              {title}
+              {summary}
+              actions={searchToggle}
+            />{/if}
+          {#if cacheLabel}<p class="maintenance-cache-label">
+              {cacheLabel}
+            </p>{/if}
+          {#if controller.connected}<div
+              class="maintenance-fixed-filters"
+              id={searchId}
+              hidden={!searchOpen}
+            >
+              <MaintenanceFilters {controller} />
+            </div>{/if}
+        </Collapsible.Content>{/if}
     </Collapsible.Root></Tooltip.Provider
   ></AppShell.Toolbar
 >
