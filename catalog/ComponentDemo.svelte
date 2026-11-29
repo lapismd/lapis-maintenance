@@ -20,12 +20,13 @@
   import ActionInputDialog from "../src/components/maintenance/ActionInputDialog.svelte";
   import { MaintenanceController } from "../src/maintenance/controller.svelte";
   import { MemoryMaintenancePort, type Scenario } from "./memory-port";
-  import type { View } from "../src/maintenance/types";
+  import type { ItemKind, View } from "../src/maintenance/types";
   let {
     part,
     scenario = "populated",
     selected = "failure",
     view = "inbox",
+    kinds = [],
     compact = false,
     width,
   }: {
@@ -33,6 +34,7 @@
     scenario?: Scenario;
     selected?: string;
     view?: View;
+    kinds?: ItemKind[];
     compact?: boolean;
     width?: number;
   } = $props();
@@ -63,6 +65,7 @@
   let dark = $state(false);
   onMount(() => {
     controller.view = view;
+    controller.kinds = kinds;
     if (controller.connected)
       void controller.refresh().then(async () => {
         if (

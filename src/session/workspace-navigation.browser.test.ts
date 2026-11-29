@@ -17,6 +17,7 @@ it("routes a PR/tab and restores board filters through browser Back", async () =
   try {
     inbox.repositories = ["lapismd/plugin-registry"];
     inbox.statuses = ["review-needed"];
+    inbox.kinds = ["pull-request", "approval"];
     inbox.repositoryStatuses = ["failed", "pending"];
     inbox.query = "publish";
     writeWorkspaceHash(inbox, review);
@@ -43,7 +44,33 @@ it("routes a PR/tab and restores board filters through browser Back", async () =
     expect(inbox.repositories).toEqual(["lapismd/plugin-registry"]);
     expect(inbox.query).toBe("publish");
     expect(inbox.statuses).toEqual(["review-needed"]);
+    expect(inbox.kinds).toEqual(["pull-request", "approval"]);
     expect(inbox.repositoryStatuses).toEqual(["failed", "pending"]);
+  } finally {
+    unbind();
+    inbox.dispose();
+    review.dispose();
+    history.replaceState(null, "", "#inbox");
+  }
+});
+it("restores retired pull-request, workflow and approval hashes as inbox kind filters", () => {
+  history.replaceState(
+    null,
+    "",
+    "#workflow?repositories=lapismd/plugin-registry",
+  );
+  const port = new MemoryMaintenancePort("populated", 0),
+    inbox = new MaintenanceController(port, port),
+    reviews = new MemoryReviewPort("ready", 0);
+  const review = new ReviewController(reviews.summaries, reviews, reviews),
+    unbind = bindWorkspaceNavigation(inbox, review);
+  try {
+    expect(inbox.view).toBe("inbox");
+    expect(inbox.kinds).toEqual(["workflow"]);
+    expect(inbox.repositories).toEqual(["lapismd/plugin-registry"]);
+    writeWorkspaceHash(inbox, review);
+    expect(location.hash.startsWith("#inbox")).toBe(true);
+    expect(location.hash).toContain("kinds=workflow");
   } finally {
     unbind();
     inbox.dispose();

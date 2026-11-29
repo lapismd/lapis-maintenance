@@ -1,4 +1,4 @@
-import type { ItemStatus, MaintenanceSnapshot, View } from "./types";
+import type { ItemKind, ItemStatus, MaintenanceSnapshot, View } from "./types";
 import {
   filterRepositories,
   type RepositoryActionState,
@@ -17,6 +17,7 @@ const priority: Record<ItemStatus, number> = {
 interface Filters {
   query: string;
   view: View;
+  kinds: ItemKind[];
   repositories: string[];
   statuses: ItemStatus[];
   repositoryStatuses: RepositoryActionState[];
@@ -35,8 +36,9 @@ export function visibleItems(
   return (snapshot?.items ?? [])
     .filter(
       (item) =>
-        (["operations", "inbox", "activity"].includes(filters.view) ||
-          item.kind === filters.view) &&
+        (filters.view !== "inbox" ||
+          !filters.kinds.length ||
+          filters.kinds.includes(item.kind)) &&
         (!filters.repositories.length ||
           filters.repositories.includes(item.repository)) &&
         (!filters.repositoryStatuses.length ||

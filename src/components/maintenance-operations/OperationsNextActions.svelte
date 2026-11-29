@@ -4,7 +4,7 @@
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
   import type { CurrentRepositoryOperation } from "../../maintenance/operations-current";
-  import type { ActionKind, View } from "../../maintenance/types";
+  import type { ActionKind, ItemKind } from "../../maintenance/types";
   import type { WaveNode } from "../../maintenance/operator-types";
   import { primaryAttention } from "../../maintenance/attention";
   import MaintenanceActionIcon from "../maintenance/MaintenanceActionIcon.svelte";
@@ -52,17 +52,12 @@
         attention?.code ?? "",
       ),
   );
-  function show(view: View) {
+  function show(kind: ItemKind) {
     controller.repositories = [node.repository];
-    controller.view = view;
+    controller.kinds = [kind];
+    controller.view = "inbox";
   }
-  const itemView = $derived<View>(
-    item?.kind === "approval"
-      ? "approval"
-      : item?.kind === "pull-request"
-        ? "pull-request"
-        : "workflow",
-  );
+  const itemKind = $derived<ItemKind>(item?.kind ?? "workflow");
 </script>
 
 <section class="operations-detail-section operations-next-actions">
@@ -88,11 +83,11 @@
       ><Button
         variant="outline"
         size="sm"
-        aria-label={`${node.repository}: view ${itemView.replaceAll("-", " ")}`}
-        onclick={() => show(itemView)}
-        >View {itemView.replaceAll("-", " ")}</Button
+        aria-label={`${node.repository}: view ${itemKind.replaceAll("-", " ")}`}
+        onclick={() => show(itemKind)}
+        >View {itemKind.replaceAll("-", " ")}</Button
       >{/if}
-    {#each directActions as action}<Button
+    {#each directActions as action (action.kind)}<Button
         variant="outline"
         size="sm"
         disabled={controller.commands.busy ||

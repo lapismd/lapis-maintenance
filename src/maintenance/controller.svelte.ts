@@ -14,6 +14,7 @@ import {
   type MaintenanceReadPort,
   type MaintenanceCommandPort,
   type MaintenanceSnapshot,
+  type ItemKind,
   type ItemStatus,
   type View,
 } from "./types";
@@ -29,6 +30,7 @@ export class MaintenanceController {
   detailError = $state<string | null>(null);
   refreshingRepository = $state<string | null>(null);
   query = $state("");
+  kinds = $state<ItemKind[]>([]);
   repositories = $state<string[]>([]);
   statuses = $state<ItemStatus[]>([]);
   repositoryStatuses = $state<RepositoryActionState[]>([]);
@@ -260,6 +262,7 @@ export class MaintenanceController {
   }
   resetFilters(): void {
     this.query = "";
+    this.kinds = [];
     this.repositories = [];
     this.statuses = [];
     this.repositoryStatuses = [];

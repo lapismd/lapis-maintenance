@@ -45,9 +45,6 @@
       operations: "Operations",
       inbox: "Inbox",
       activity: "Activity",
-      "pull-request": "Pull requests",
-      workflow: "Workflows",
-      approval: "Approvals",
     }[controller.view],
   );
   $effect(() => {

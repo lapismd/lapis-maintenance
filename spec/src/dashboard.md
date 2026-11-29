@@ -101,10 +101,16 @@ Environment waits link exact workflow runs; report metadata never creates approv
 buttons. Missing or stale reports leave all existing manual GitHub controls available.
 Published stories remain fixture-only and visual-pending.
 
+Sidebar navigation is Operations, Inbox and Activity. Pull requests, workflows
+and approvals share the Inbox and are chosen from its filter row. The item-kind
+filter is multi-select, survives reload with the other board filters, and older
+`#pull-request`, `#workflow` and `#approval` hashes open the Inbox with that
+kind selected. Choosing a kind does not read or write.
+
 ### Acceptance details
 
-- The production host composes live ports, GitHub outcome labels, settings, PWA controls, profile/avatar and disconnect; login startup is bounded and late activation preserves input; hash navigation retains PR/tab and board filters across reload/back; navigation exposes Inbox, Activity, Pull Requests, Workflows and Approvals, transparent sidebar/resize handle, expandable ellipsized repositories, one collapsed Command View picker, centered logo and collapsed-icon tooltips.
-- Four summary tiles stay on one row and reflect active repository, branch-action, query, status and view filters; mobile/desktop disclosure choices persist, a filter-icon toggle starts closed and retains filters with accent when open, summary bottom spacing is larger when closed, repository options have vertical spacing, the breadcrumb truncates before bounded status/time, and status opens a counted timeline with retry and motion-aware indicators.
+- The production host composes live ports, GitHub outcome labels, settings, PWA controls, profile/avatar and disconnect; login startup is bounded and late activation preserves input; hash navigation retains PR/tab and board filters across reload/back; navigation exposes Operations, Inbox and Activity, with Pull requests, Workflows and Approvals as multi-select Inbox item-kind filters retained across reload and older view hashes, transparent sidebar/resize handle, expandable ellipsized repositories, one collapsed Command View picker, centered logo and collapsed-icon tooltips.
+- Four summary tiles stay on one row and reflect active repository, branch-action, query, status, item-kind and view filters; mobile/desktop disclosure choices persist, a filter-icon toggle starts closed and retains filters with accent when open, summary bottom spacing is larger when closed, repository options have vertical spacing, the breadcrumb truncates before bounded status/time, and status opens a counted timeline with retry and motion-aware indicators.
 - Attention prioritizes approval waits, current failures, reviews and blockers before drafts/running work; unavailable data never appears healthy; category chips and Activity counts retain their inset/contrast; long lanes use measured rendering; empty lanes start collapsed across views/filter changes, remain expandable and never inherit the approval anchor; icon-labelled column actions copy visible GitHub URLs in lane order with toast feedback while empty lanes disable them.
 - Cached boards retain motion-aware refresh; normal startup uses IndexedDB silently and shows fallback only if persistence fails; selection opens cached inspector details and pending actions, including confirmed eligible `waiting` or `pending` environment approvals; tablet panes, phone navigation, title wrapping, footer insets, neutral focus/hover, collapsed sidebar check groups, square headers, fixed icon actions, horizontal descriptions and check links remain compact; empty checks start collapsed and never invent results.
 

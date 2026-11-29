@@ -59,7 +59,7 @@ export const Empty: Story = {
 export const EmptyColumnsCollapsed: Story = {
   render: () => ({
     Component: Demo,
-    props: { part: "board", view: "workflow" },
+    props: { part: "board", kinds: ["workflow"] },
   }),
   play: async ({ canvasElement }) => {
     const { expect, within, userEvent } = await import("storybook/test");

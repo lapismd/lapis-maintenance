@@ -49,7 +49,7 @@
       ),
   );
   const boardKey = $derived(
-    `${controller.view}:${columns
+    `${controller.view}:${[...controller.kinds].toSorted().join(",")}:${columns
       .filter((column) => !column.cards.length)
       .map((column) => column.id)
       .join(":")}`,

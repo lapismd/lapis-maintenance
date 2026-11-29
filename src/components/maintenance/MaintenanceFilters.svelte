@@ -2,6 +2,7 @@
   import * as InputGroup from "@lapismd/design-core/shadcn/input-group";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { Search, X } from "@lucide/svelte";
+  import KindFilter from "./KindFilter.svelte";
   import RepositoryFilter from "./RepositoryFilter.svelte";
   import StatusFilter from "./StatusFilter.svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
@@ -21,9 +22,10 @@
       /></InputGroup.Root
     >
   </div>
+  {#if controller.view === "inbox"}<KindFilter {controller} />{/if}
   <RepositoryFilter {controller} />
   <StatusFilter {controller} />
-  {#if controller.query || controller.repositories.length || controller.statuses.length || controller.repositoryStatuses.length}<Button
+  {#if controller.query || controller.kinds.length || controller.repositories.length || controller.statuses.length || controller.repositoryStatuses.length}<Button
       size="icon-sm"
       variant="ghost"
       style="border-radius:50%"

@@ -1,11 +1,6 @@
 /** Serializable domain contracts; adapters own all external authority and secrets. */
-export type View =
-  | "operations"
-  | "inbox"
-  | "activity"
-  | "pull-request"
-  | "workflow"
-  | "approval";
+export type View = "operations" | "inbox" | "activity";
+export type ItemKind = "pull-request" | "workflow" | "approval";
 export type ItemStatus =
   | "approval-wait"
   | "failed"
@@ -62,7 +57,7 @@ export interface MaintenanceItem {
   repository: string;
   title: string;
   number?: number;
-  kind: "pull-request" | "workflow" | "approval";
+  kind: ItemKind;
   status: ItemStatus;
   category:
     | "dependency"
@@ -198,6 +193,11 @@ export class MaintenanceReadError extends Error {
     super(message);
   }
 }
+export const itemKindLabels: Record<ItemKind, string> = {
+  "pull-request": "Pull requests",
+  workflow: "Workflows",
+  approval: "Approvals",
+};
 export const statusLabels: Record<ItemStatus, string> = {
   "approval-wait": "Approval waiting",
   failed: "Failed",
