@@ -166,6 +166,15 @@ AutoCraft sessions are not imported. The old authentication database and review/
 operations ledgers remain intact, with no worker mount or execution path.
 Readiness is `/readyz`; `/freshz` reports stale/incomplete synchronization.
 
+Hosted display requests read synchronized SQLite observations only, including
+forced refresh and detail views. The read-only mirror poller runs roughly every
+two minutes; a scheduled account collector revalidates access and refreshes
+display resources even with the browser closed. Missing resources wait for a
+collection cycle, and stale results retain their observation time with explicit
+coverage warnings. Only sign-in and explicit action validation use live GitHub
+reads outside those collectors. The standalone Pages app retains its direct
+token mode.
+
 Before deployment, capture and restore-check a consistent mirror snapshot and
 record the source SHA, immutable image and retained volume names. Roll back by
 restoring the prior deployment source/image while retaining the mirror and the

@@ -9,6 +9,7 @@ import { readCachedView, saveCachedView } from "../cache/view-cache";
 import type { HostedApi } from "./hosted-api";
 import type { CoordinatorEvidence } from "../maintenance/operator-types";
 import { patchRepository } from "../maintenance/repository-snapshot";
+import type { RepositoryDefault } from "./models";
 export class HostedReadPort implements MaintenanceReadPort {
   private details = new Map<string, MaintenanceDetail>();
   private versions = new Map<string, number>();
@@ -16,6 +17,7 @@ export class HostedReadPort implements MaintenanceReadPort {
   constructor(
     private api: HostedApi,
     private cache: ResponseCache,
+    private onDefaults?: (repositories: RepositoryDefault[]) => void,
   ) {}
   seed(id: string) {
     return this.details.get(id);
@@ -32,6 +34,9 @@ export class HostedReadPort implements MaintenanceReadPort {
     )?.holdReason;
   }
   private retain(snapshot: MaintenanceSnapshot) {
+    this.onDefaults?.(
+      snapshot.repositories.map((row) => ({ repository: row.repository })),
+    );
     this.snapshot = snapshot;
     for (const item of snapshot.items) {
       const previous = this.details.get(item.id);

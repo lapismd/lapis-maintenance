@@ -1,5 +1,9 @@
 # Dashboard
 
+The hosted deployment retains these components while ordinary reads use only
+synchronized server observations; repository defaults update from synchronized
+coverage after initial account collection, without a browser GitHub transport.
+
 ## LM-UI-001 — Complete maintenance screen
 
 **Requirement.** The dashboard MUST use public Design Core AppShell and controls for a responsive,

@@ -1,5 +1,10 @@
 # GitHub and token sessions
 
+Hosted display adapters poll only same-origin synchronized resource results when
+the server reports pending collection. Force/fresh flags never enable provider
+reads in an HTTP display handler. Pending waits are bounded and abort with their
+owning controller; explicit commands are never polled or replayed.
+
 ## LM-SESSION-001 — Remembered token login
 
 **Requirement.** The host MUST own one token session, show login without a valid remembered token and render the authenticated GitHub identity and avatar.

@@ -92,7 +92,14 @@ export class HostedMaintenanceSession {
         return;
       }
       this.cache = opened.cache;
-      const reader = new HostedReadPort(this.api, opened.cache),
+      const reader = new HostedReadPort(
+          this.api,
+          opened.cache,
+          (repositories) => {
+            if (!this.disposed && generation === this.generation)
+              this.repositoryDefaults = repositories;
+          },
+        ),
         commands = hostedCommands(this.api);
       this.controller = new MaintenanceController(reader, commands);
       this.live = new LiveWorkspace(
