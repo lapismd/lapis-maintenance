@@ -11,6 +11,8 @@ outside browser state; commands preserve the existing fresh provider preflight.
 - Root PWA functional failures reduced from three to zero: workspace-fragment offline reload now matches the public shell, initial installation no longer advertises an inert update, and the authenticated fixture supplies the actual review-resource contract.
 - `server/sync/backup.test.mjs` additional recovery recipient: one failure before, zero after; the existing recipient remains supported.
 
+- `server/auth.test.ts` malformed workflow discovery: one failure before input validation, zero after; invalid identifiers never become provider paths.
+
 ## Source and consumer evidence
 
 - `pnpm check`: zero type errors or warnings, formatting and source budgets pass.

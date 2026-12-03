@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { AuthStore, equal, hash } from "./auth-store";
 import { Authentication } from "./auth";
-import { openStore } from "./store";
+import { openStore, saveRepositories } from "./store";
 import { createMaintenanceServer } from "./app";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -57,6 +57,7 @@ it("serves a public install shell while enforcing OAuth, identity, CSRF and API 
   );
   const db = openStore(":memory:"),
     store = new AuthStore(":memory:", key);
+  saveRepositories(db, ["lapismd/example"]);
   cleanup.push(() => {
     store.close();
     db.close();
@@ -142,6 +143,21 @@ it("serves a public install shell while enforcing OAuth, identity, CSRF and API 
     "x-csrf-token": identity.csrf,
     "content-type": "application/json",
   };
+  expect(
+    (
+      await fetch(root + "/api/maintenance", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          operation: "dispatch-target",
+          selection: { additions: [], exclusions: [] },
+          repository: "lapismd/example",
+          workflow: { id: "../../../user", path: ".github/workflows/ci.yml" },
+          ref: { ref: "refs/heads/main", sha: "a".repeat(40) },
+        }),
+      })
+    ).status,
+  ).toBe(400);
   expect(
     (
       await fetch(root + "/api/maintenance", {

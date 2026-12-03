@@ -19,6 +19,10 @@ remain in operator custody outside source, images, browser state and CI.
 
 **Requirement.** The server MUST execute only explicit Maintenance commands as the signed-in GitHub user with fresh action-specific authority.
 
+Workflow discovery validates a positive numeric workflow identity and an explicit
+branch/tag ref with a commit before provider reads, preventing request data from
+becoming an arbitrary provider path.
+
 ### Acceptance details
 
 - Reuse the existing command policies and provider adapters, immutable PR/head/run-attempt/environment/definition identities and one fresh action preflight; GitHub remains authoritative for repository rules.

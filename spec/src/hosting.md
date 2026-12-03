@@ -18,6 +18,9 @@
 
 Offline shell matching ignores workspace fragments on navigation requests. Initial worker installation never advertises an Update control; only a waiting replacement while the page already has a controller offers explicit activation.
 
+Hosted workflow discovery validates its numeric identity, branch/tag ref and
+commit before provider reads, alongside the existing fresh command authority.
+
 ### Acceptance details
 
 - Root-based manifest, public versioned app assets and a public offline shell retain installation, hash routes, themes and explicit deferred updates; APIs and auth routes never enter CacheStorage.

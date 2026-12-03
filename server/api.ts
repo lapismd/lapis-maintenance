@@ -208,13 +208,18 @@ export class MaintenanceApi {
           );
           break;
         case "dispatch-target":
-          await workspace.authorize(String(input.repository), signal);
           if (
             !input.workflow ||
+            !Number.isSafeInteger(input.workflow.id) ||
+            input.workflow.id < 1 ||
             !input.ref ||
-            typeof input.ref.ref !== "string"
+            typeof input.ref.ref !== "string" ||
+            !/^refs\/(heads|tags)\/.+/.test(input.ref.ref) ||
+            typeof input.ref.sha !== "string" ||
+            !/^[a-f0-9]{40,64}$/.test(input.ref.sha)
           )
             throw new HttpError(400, "Choose a workflow and ref.");
+          await workspace.authorize(String(input.repository), signal);
           result = await workspace.dispatch.target(
             String(input.repository),
             input.workflow as DispatchWorkflow,
