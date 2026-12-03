@@ -1,4 +1,3 @@
-import { AutocraftReports } from "./autocraft-report.svelte";
 import type { CoordinatorEvidence } from "./operator-types";
 import type { MaintenanceReadPort } from "./types";
 /** Independent lazy evidence: cached inbox startup must never wait for coordinator networking. */
@@ -8,13 +7,9 @@ export class OperatorReports {
   #sequence = 0;
   #abort?: AbortController;
   #disposed = false;
-  readonly autocraft: AutocraftReports;
-  constructor(private read: MaintenanceReadPort) {
-    this.autocraft = new AutocraftReports(read);
-  }
+  constructor(private read: MaintenanceReadPort) {}
   async refresh(force = false) {
     if (this.#disposed) return;
-    void this.autocraft.refresh(force);
     if (!this.read.readCoordinatorReport) return;
     const sequence = ++this.#sequence;
     this.#abort?.abort();
@@ -44,7 +39,6 @@ export class OperatorReports {
     }
   }
   clear() {
-    this.autocraft.clear();
     ++this.#sequence;
     this.#abort?.abort();
     this.evidence = null;
@@ -52,7 +46,6 @@ export class OperatorReports {
   }
   dispose() {
     this.#disposed = true;
-    this.autocraft.dispose();
     this.clear();
   }
 }
