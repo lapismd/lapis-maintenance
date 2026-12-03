@@ -2,13 +2,7 @@
   import { RepositoryIdentifiers } from "@lapismd/repository-ui/jj";
   import { copyIdentifier } from "../../maintenance/copy-identifier";
   import { Badge } from "@lapismd/design-core/shadcn/badge";
-  import {
-    ArrowRight,
-    GitBranch,
-    CircleAlert,
-    ExternalLink,
-    Package,
-  } from "@lucide/svelte";
+  import { ArrowRight, GitBranch, CircleAlert } from "@lucide/svelte";
   import type { WaveNode } from "../../maintenance/operator-types";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
@@ -17,6 +11,7 @@
   import OperationsSource from "./OperationsSource.svelte";
   import OperationsStatus from "./OperationsStatus.svelte";
   import OperationsNextActions from "./OperationsNextActions.svelte";
+  import OperationsAttentionItem from "./OperationsAttentionItem.svelte";
   import "./operations-details.css";
   let {
     node,
@@ -33,11 +28,6 @@
     evidenceState: string;
     dispatch?: DispatchController;
   } = $props();
-  const branchUrl = (repository: string, branch: string) =>
-    `https://github.com/${repository}/tree/${branch
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}`;
 </script>
 
 <section class="operations-detail-section">
@@ -79,40 +69,13 @@
     aria-label="What needs attention"
   >
     <h4><CircleAlert size={13} aria-hidden="true" />What needs attention</h4>
+    {#if current.source.state !== "aligned"}<p class="operations-muted">
+        These instructions describe the reported source revision. Recheck them
+        against the current default branch before changing code; the source
+        match is unverified.
+      </p>{/if}
     <ul>
-      {#each node.attention as item}<li>
-          <div class="operations-detail-row">
-            <strong>{item.summary}</strong><Badge variant="outline"
-              >{item.category.replaceAll("-", " ")}</Badge
-            >
-          </div>
-          {#if item.detail !== item.summary}<p>{item.detail}</p>{/if}
-          <p class="operations-remediation">{item.remediation}</p>
-          <div class="operations-attention-links">
-            {#if item.repository}<OperationsSource
-                repository={item.repository}
-                sha={item.sourceSha}
-              />{/if}
-            {#if item.repository && item.branch}<a
-                href={branchUrl(item.repository, item.branch)}
-                target="_blank"
-                rel="noopener noreferrer"
-                ><GitBranch
-                  size={13}
-                  aria-hidden="true"
-                />{item.branch}<ExternalLink size={12} aria-hidden="true" /></a
-              >{/if}
-            {#if item.package}<a
-                href={`https://www.npmjs.com/package/${encodeURIComponent(item.package)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                ><Package
-                  size={13}
-                  aria-hidden="true"
-                />{item.package}<ExternalLink size={12} aria-hidden="true" /></a
-              >{/if}
-          </div>
-        </li>{/each}
+      {#each node.attention as item}<OperationsAttentionItem {item} />{/each}
     </ul>
   </section>{:else if node.holds.length || node.branchHolds?.length}<section
     class="operations-detail-section"

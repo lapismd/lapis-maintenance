@@ -15,6 +15,24 @@ const report = () => ({
   operations: [],
   coverage: [],
 });
+it("validates optional publication ownership while preserving legacy receipts", () => {
+  const value = {
+    ...report(),
+    publications: [
+      {
+        name: "@lapismd/mira",
+        version: "0.1.0",
+        integrity: "sha512-fixture",
+        repository: "lapismd/mira-mde",
+      },
+    ],
+  };
+  expect(parseCoordinatorReport(value, revision, now).state).toBe("current");
+  value.publications[0]!.repository = "../private";
+  expect(parseCoordinatorReport(value, revision, now).state).toBe(
+    "unavailable",
+  );
+});
 describe("coordinator report boundary", () => {
   it("accepts a current version1 public report", () =>
     expect(parseCoordinatorReport(report(), revision, now).state).toBe(

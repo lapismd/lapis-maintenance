@@ -49,7 +49,7 @@ export function operationsScope(
       (n) =>
         matches(
           n.repository,
-          `${n.status} ${n.acceptance.reason} ${n.ownership.reason} ${n.holds.join(" ")} ${n.scopedAdmission ? JSON.stringify(n.scopedAdmission) : ""}`,
+          `${n.status} ${n.acceptance.reason} ${n.ownership.reason} ${n.holds.join(" ")} ${JSON.stringify(n.attention ?? [])} ${n.scopedAdmission ? JSON.stringify(n.scopedAdmission) : ""}`,
         ),
     ) ?? [];
   const issues =

@@ -99,7 +99,12 @@ export interface WaveReport {
     version?: string;
     requires: { name: string; type: string; target: string }[];
   }[];
-  publications: { name: string; version: string; integrity: string }[];
+  publications: {
+    name: string;
+    version: string;
+    integrity: string;
+    repository?: string;
+  }[];
   operations: {
     id: string;
     repository: string;

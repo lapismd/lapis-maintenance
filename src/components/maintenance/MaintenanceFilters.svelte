@@ -5,11 +5,17 @@
   import KindFilter from "./KindFilter.svelte";
   import RepositoryFilter from "./RepositoryFilter.svelte";
   import StatusFilter from "./StatusFilter.svelte";
+  import RepositoryActionsFilter from "./RepositoryActionsFilter.svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   let { controller }: { controller: MaintenanceController } = $props();
 </script>
 
-<div class="maintenance-filters" aria-label="Inbox filters">
+<div
+  class="maintenance-filters"
+  aria-label={controller.view === "operations"
+    ? "Operations filters"
+    : "Inbox filters"}
+>
   <div class="maintenance-search">
     <InputGroup.Root
       ><InputGroup.Addon
@@ -24,7 +30,9 @@
   </div>
   {#if controller.view === "inbox"}<KindFilter {controller} />{/if}
   <RepositoryFilter {controller} />
-  <StatusFilter {controller} />
+  {#if controller.view === "operations"}<RepositoryActionsFilter
+      {controller}
+    />{:else}<StatusFilter {controller} />{/if}
   {#if controller.query || controller.kinds.length || controller.repositories.length || controller.statuses.length || controller.repositoryStatuses.length}<Button
       size="icon-sm"
       variant="ghost"

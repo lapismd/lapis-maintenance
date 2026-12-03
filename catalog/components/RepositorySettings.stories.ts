@@ -18,33 +18,47 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Basic: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, args }) => {
     const c = within(canvasElement),
       page = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       c.getByRole("button", { name: "Repository settings" }),
     );
     const dialog = within(await page.findByRole("dialog"));
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Additional repositories · 0" }),
+    );
+    const search = dialog.getByRole("combobox", {
+      name: "Search additional repositories",
+    });
+    await userEvent.type(search, "https://github.com/lapismd/design-core");
+    await expect(
+      dialog.queryByRole("option", { name: /^Add / }),
+    ).not.toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, "lapismd/example");
+    await userEvent.click(
+      dialog.getByRole("option", { name: "Add lapismd/example" }),
+    );
+    await userEvent.click(
+      dialog.getByRole("button", { name: "Excluded repositories · 0" }),
+    );
     await userEvent.type(
-      dialog.getByRole("textbox", { name: "Additional repositories" }),
-      "https://github.com/lapismd/design-core",
+      dialog.getByRole("combobox", { name: "Search excluded repositories" }),
+      "plugin-registry",
+    );
+    await userEvent.click(
+      within(
+        dialog.getByRole("listbox", { name: "Excluded repositories" }),
+      ).getByRole("option", { name: "lapismd/plugin-registry" }),
     );
     await userEvent.click(
       dialog.getByRole("button", { name: "Save repositories" }),
     );
-    await expect(dialog.getByRole("alert")).toHaveTextContent(
-      "Use owner/repository names",
-    );
-    await userEvent.clear(
-      dialog.getByRole("textbox", { name: "Additional repositories" }),
-    );
-    await userEvent.type(
-      dialog.getByRole("textbox", { name: "Additional repositories" }),
-      "lapismd/design-core",
-    );
-    await userEvent.click(
-      dialog.getByRole("button", { name: "Save repositories" }),
-    );
+    await expect(args.session.configure).toHaveBeenCalledWith({
+      additions: ["lapismd/example"],
+      exclusions: ["lapismd/plugin-registry"],
+    });
   },
 };
 export const SelectDefaults: Story = {
@@ -55,12 +69,14 @@ export const SelectDefaults: Story = {
       c.getByRole("button", { name: "Repository settings" }),
     );
     const dialog = within(await page.findByRole("dialog"));
-    const checkbox = dialog.getByRole("checkbox", {
-      name: "lapismd/design-core",
-    });
-    await expect(checkbox).toBeChecked();
-    await userEvent.click(checkbox);
-    await expect(checkbox).not.toBeChecked();
+    await userEvent.type(
+      dialog.getByRole("combobox", { name: "Search default repositories" }),
+      "design",
+    );
+    const option = dialog.getByRole("option", { name: "lapismd/design-core" });
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    await userEvent.click(option);
+    await expect(option).toHaveAttribute("aria-selected", "false");
     await userEvent.click(
       dialog.getByRole("button", { name: "Save repositories" }),
     );

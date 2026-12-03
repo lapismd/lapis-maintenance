@@ -139,7 +139,8 @@ export function parseCoordinatorReport(
         !object(p) ||
         !string(p.name) ||
         !string(p.version) ||
-        !string(p.integrity),
+        !string(p.integrity) ||
+        (p.repository !== undefined && !repository(p.repository)),
     ) ||
     operations.some(
       (o) =>

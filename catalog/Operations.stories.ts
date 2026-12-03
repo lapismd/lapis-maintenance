@@ -22,6 +22,13 @@ export const WavesAndIssues: Story = {
       name: "Dependency and release operations",
     });
     await c.findByText("Expected upstream wait");
+    for (const name of [
+      /^Release intents/,
+      /^Automation decisions/,
+      /^Coverage gaps/,
+      /^Open GitHub issues/,
+    ])
+      await userEvent.click(c.getByRole("button", { name }));
     const footer = c.getByRole("region", { name: "Batch actions" });
     const scroller = canvasElement.querySelector<HTMLElement>(
       ".operations-scroll-viewport",
@@ -260,6 +267,7 @@ export const RowAlignment: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await c.findByText("Expected upstream wait");
+    await userEvent.click(c.getByRole("button", { name: /^Coverage gaps/ }));
     const group = c.getByRole("region", { name: "Coverage gaps" });
     const parentIcon = group
       .querySelector("header svg")!
@@ -274,7 +282,7 @@ export const RowAlignment: Story = {
     await userEvent.click(
       c.getByRole("button", { name: /^Verified publications/ }),
     );
-    const empty = c.getByText("No verified publications in this report.");
+    const empty = c.getByText("No verified publications in this view.");
     const range = document.createRange();
     range.selectNodeContents(empty);
     const title = group
@@ -292,10 +300,10 @@ export const SectionDisclosure: Story = {
     });
     await expect(empty).toHaveAttribute("aria-expanded", "false");
     await expect(
-      c.queryByText("No verified publications in this report."),
+      c.queryByText("No verified publications in this view."),
     ).not.toBeVisible();
     await userEvent.click(empty);
-    await c.findByText("No verified publications in this report.");
+    await c.findByText("No verified publications in this view.");
     const populated = c.getByRole("button", {
       name: /^Downstream progress and attention/,
     });

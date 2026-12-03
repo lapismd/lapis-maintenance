@@ -36,12 +36,17 @@ upstream action MUST target the attention item's owning repository, not the
 downstream consumer, while channel and publisher-policy waits link their exact
 policy source instead of suggesting an ineffective workflow rerun.
 
+Expanded attention labels the next step, names the affected package/file and
+links the immutable affected manifest and preparation policy when supplied by
+validated report coordinates. Instructions from a source revision that cannot
+be matched to current main explicitly require revalidation before code changes.
+
 Automation decisions display the latest repository value in one compact row;
 expansion reveals current evidence and at most one previous decision with its
 status, time, source and identifiers, while search never resurrects superseded
 rows and the section count reflects repositories rather than historical records.
 
-Repository settings include monitoring-only defaults from LM-GH-003, retain consumer hold explanations, and distinguish unavailable discovery from an empty healthy repository list.
+Repository settings include monitoring-only defaults from LM-GH-003, retain consumer hold explanations, and distinguish unavailable discovery from an empty healthy repository list. Default, additional and excluded repositories use searchable multi-select Command Views in independent expandable sections within a responsive wider dialog; new explicit owner/repository entries remain validated and changes apply only when saved.
 
 Rapid authenticated remounts retain their persistent cache through the host-owned connection handoff, preserving cached content rather than selecting a transient fallback.
 
@@ -76,9 +81,18 @@ background at rest and a distinct hover state.
 
 Expanded sidebar branding retains its original logo/text alignment and centres
 only a small bare short Git commit link directly below the Maintenance text,
-with a padded sidebar-style hover background; it opens the exact full build commit on GitHub, with the full SHA
+with no padding or hover treatment and a smaller font; it opens the exact full build commit on GitHub, with the full SHA
 available on hover. Collapsed navigation omits the label, and source archives
 without commit metadata disclose dev without inventing a commit link.
+
+Collapsed Operations navigation positions its count above the icon's right edge
+with a contrasting border. Operations omits the Inbox summary strip and exposes
+its search/repository/default-branch-state filters from a header icon. Only the
+downstream attention section starts expanded; the others remain individually
+expandable and the explicit fold/expand-all control still applies to every row.
+Verified publications group by their validated public source repository, showing
+all matching package versions and integrity receipts in an expanded table;
+unknown ownership stays explicit and all filtering uses stored observations.
 
 The LM-OPS-001 read-only SDK view labels its timeline status as SDK-only and shows
 deferred package coordinates, private/prerequisite holds and upstream waits in

@@ -10,14 +10,16 @@
     title,
     count,
     icon: Icon,
+    defaultOpen = false,
     children,
   }: {
     title: string;
     count?: number;
     icon: typeof Workflow;
+    defaultOpen?: boolean;
     children: Snippet;
   } = $props();
-  const disclosure = useOperationsDisclosure(() => count !== 0);
+  const disclosure = useOperationsDisclosure(() => defaultOpen && count !== 0);
 </script>
 
 <section class="operations-section" aria-label={title}>
