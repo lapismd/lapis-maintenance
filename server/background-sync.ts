@@ -70,7 +70,11 @@ export class BackgroundSync {
       )
         .catch((error) => {
           this.defer(session.partition, error);
-          if (this.auth.store.hasSession(session.id))
+          if (
+            !abort.signal.aborted &&
+            !this.abort.signal.aborted &&
+            this.auth.store.hasSession(session.id)
+          )
             this.resources.invalidate(session.partition);
         })
         .finally(() => this.running.delete(session.id));

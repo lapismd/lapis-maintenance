@@ -110,7 +110,8 @@ it("aborts in-flight account collection on shutdown without publishing late priv
     auth.close();
     db.close();
   });
-  auth.create(user, "fixture");
+  const cookie = auth.create(user, "fixture"),
+    session = auth.session(cookie)!;
   let entered!: () => void;
   const started = new Promise<void>((resolve) => {
     entered = resolve;
@@ -130,15 +131,27 @@ it("aborts in-flight account collection on shutdown without publishing late priv
     new Authentication(auth, config, send),
     send,
   );
+  worker.resources.authorize(session.partition, ["lapismd/example"]);
+  worker.resources.publish(
+    session.partition,
+    { operation: "snapshot" },
+    {
+      items: [],
+      repositories: [{ repository: "lapismd/example", available: true }],
+      fetchedAt: new Date().toISOString(),
+    },
+  );
   const running = worker.tick();
   await started;
   await worker.close();
   await running;
+  expect(worker.resources.fresh(session.partition)).toBe(true);
   expect(
-    db
-      .prepare(
-        "SELECT count(*) AS n FROM maintenance_display WHERE value IS NOT NULL",
-      )
-      .get()!.n,
-  ).toBe(0);
+    worker.resources.read(session, { operation: "snapshot" }, allRepositories),
+  ).toMatchObject({
+    value: {
+      items: [],
+      repositories: [{ repository: "lapismd/example", available: true }],
+    },
+  });
 });

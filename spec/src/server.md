@@ -36,6 +36,8 @@ becoming an arbitrary provider path.
 
 Freshness monitoring includes both the dedicated mirror and active account
 display snapshots so a healthy mirror cannot conceal a stalled display collector.
+Normal host shutdown aborts unfinished work without invalidating already
+completed observations or allowing late resource publication.
 
 ### Acceptance details
 

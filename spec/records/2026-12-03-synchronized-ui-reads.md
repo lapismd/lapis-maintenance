@@ -20,6 +20,10 @@ The repository-refresh projection regression had one failure before returning
 only the requested repository and zero after; a full stored snapshot must not
 duplicate unrelated rows through the existing scoped overlay controller.
 
+The shutdown regression exposed one failure where aborting an in-flight cycle
+invalidated a previously completed snapshot; normal shutdown now preserves its
+freshness while aborting pending work, with zero failures on the same target.
+
 Source qualification passes `pnpm check`, 308 unit tests, 13 retained native
 sync/backup tests, 44 browser tests and 232 Storybook interaction/accessibility
 tests. Both application builds, the server bundle, static Storybook and both
