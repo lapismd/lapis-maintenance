@@ -1,5 +1,7 @@
 # Hosted data and command service
 
+Repository discovery and startup hydration exclude the seven reviewed deprecated Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
+
 ## LM-SERVER-001 — Durable repository synchronization
 
 **Requirement.** The server MUST retain AutoCraft's durable read-only GitHub synchronization while supplying Maintenance's current data contracts.

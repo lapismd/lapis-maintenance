@@ -1,5 +1,7 @@
 # GitHub and token sessions
 
+Deprecated Deno repositories remain excluded even when present in older source policy defaults or explicitly saved additions. Read selection is filtered by the same reviewed retirement set used by server discovery and presentation; active replacement repositories retain ordinary discovery and validation.
+
 Hosted display adapters poll only same-origin synchronized resource results when
 the server reports pending collection. Force/fresh flags never enable provider
 reads in an HTTP display handler. Pending waits are bounded and abort with their

@@ -1,4 +1,5 @@
 import { scopedEvidence } from "./scoped-admission";
+import { activeRepository } from "./retired-repositories";
 import type { CoordinatorEvidence, WaveNode } from "./operator-types";
 import type { MaintenanceSnapshot } from "./types";
 import {
@@ -40,6 +41,7 @@ export function operationsScope(
     ),
   );
   const matches = (repository: string, text = "") =>
+    activeRepository(repository) &&
     (!states.length || allowed.has(repository)) &&
     (!repositories.length || repositories.includes(repository)) &&
     (!query ||

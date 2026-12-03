@@ -6,6 +6,7 @@ import type {
 import { validRepository } from "../src/github/models";
 import { discoverRepositories } from "../src/github/repository-discovery";
 import { repositoryNames, saveRepositories } from "./store";
+import { activeRepository } from "../src/maintenance/retired-repositories";
 import type { DatabaseSync } from "node:sqlite";
 
 export async function discoverScope(
@@ -26,8 +27,9 @@ export async function discoverScope(
     new Set(names).size !== names.length
   )
     throw new Error("Repository discovery returned incomplete identities.");
-  saveRepositories(db, names);
-  return names;
+  const active = names.filter(activeRepository);
+  saveRepositories(db, active);
+  return active;
 }
 export function hostedDiscovery(db: DatabaseSync) {
   return async (
