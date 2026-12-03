@@ -143,7 +143,11 @@
           : "Open qualification issues"}</a
       >{/if}
   </div>
-  {#if category === "policy-exclusion"}<p class="operations-muted">
+  {#if category === "source-preparation"}<p class="operations-muted">
+      Preparation is blocked before a PR can be created. Follow the source
+      change described above; rerunning a workflow cannot extend its supported
+      scope.
+    </p>{:else if category === "policy-exclusion"}<p class="operations-muted">
       This repository is intentionally excluded. A reviewed policy change is
       required before automation can act.
     </p>{:else if category === "product-constraint"}<p class="operations-muted">

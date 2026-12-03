@@ -39,6 +39,9 @@
       (controller.view === "operations" && controller.reports.loading),
   );
   const mobile = $derived(shell.mobile.resolvedMode === "mobile");
+  const operations = $derived(
+    controller.view === "operations" && !controller.repositoryHome,
+  );
   let mobileExpanded = $state(false);
   let desktopExpanded = $state(true);
   const controlsOpen = $derived(mobile ? mobileExpanded : desktopExpanded);
@@ -72,7 +75,9 @@
       }}
     >
       <div class="maintenance-toolbar-row">
-        {#if !controlsOpen}<h1 class="maintenance-sr-only">{title}</h1>{/if}
+        {#if !controlsOpen || operations}<h1 class="maintenance-sr-only">
+            {title}
+          </h1>{/if}
         <AppShell.Sidebar.Toggle side="left" />
         <div class="maintenance-breadcrumb" title={`LapisMD / ${title}`}>
           <span class="maintenance-breadcrumb-brand">LapisMD</span><span
@@ -99,7 +104,8 @@
           onclick={() => (onRefresh ? onRefresh() : controller.refresh(true))}
           ><RefreshCw size={15} aria-hidden="true" /></Button
         >
-        {#if summary}<Collapsible.Trigger>
+        {#if operations}{@render searchToggle()}{/if}
+        {#if summary && !operations}<Collapsible.Trigger>
             {#snippet child({ props: triggerProps })}
               <Tooltip.Root>
                 <Tooltip.Trigger {...triggerProps}>
@@ -123,7 +129,13 @@
           </Collapsible.Trigger>{/if}
         <AppShell.Sidebar.Toggle side="right" />
       </div>
-      {#if summary}<Collapsible.Content
+      {#if operations && searchOpen}<div
+          class="maintenance-fixed-filters"
+          id={searchId}
+        >
+          <MaintenanceFilters {controller} />
+        </div>{/if}
+      {#if summary && !operations}<Collapsible.Content
           class="maintenance-toolbar-details"
           data-filter-layout={controller.connected && !context}
           data-filters-open={searchOpen}

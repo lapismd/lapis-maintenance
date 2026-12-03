@@ -25,6 +25,9 @@ export const PublishedButNotAdmitted: Story = {
     await c.findByRole("button", {
       name: "Release intents and admission 1",
     });
+    await userEvent.click(
+      c.getByRole("button", { name: "Release intents and admission 1" }),
+    );
     await c.findByText(/published 1\.0\.1; coordinator admission/);
     await userEvent.click(
       c.getByRole("button", {

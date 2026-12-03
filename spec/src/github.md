@@ -70,6 +70,10 @@ presentation. Categories, text and public repository/commit/branch/package/path
 coordinates are validated without accepting arbitrary URLs or action descriptors;
 the immutable holds, waits, qualification and ownership fields remain authority.
 
+Publication receipts MAY include a validated public repository coordinate for
+read-only grouping. Invalid coordinates reject the report; older receipts without
+ownership remain readable and cannot trigger a browser-owned GitHub lookup.
+
 ### Acceptance details
 
 - Read open issues with pagination, omit pull requests, preserve issue links and report denied/incomplete issue coverage explicitly.

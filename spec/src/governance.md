@@ -1,5 +1,10 @@
 # Governance
 
+The application prebundles its public Accordion and Table component entry points
+with the existing Svelte runtime so cold app, browser and Storybook imports share
+one runtime. Operations/settings qualification includes the new disclosure,
+search and grouped-publication interactions without updating screenshot baselines.
+
 ## LM-GOV-001 — Specification and reviewed delivery
 
 **Requirement.** Canonical requirements and the complete plan MUST precede implementation, with an

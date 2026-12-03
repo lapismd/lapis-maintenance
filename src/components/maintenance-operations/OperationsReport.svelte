@@ -3,7 +3,6 @@
     Rocket,
     GitBranch,
     GitCommitHorizontal,
-    PackageCheck,
     CircleAlert,
   } from "@lucide/svelte";
   import type { WaveReport, WaveNode } from "../../maintenance/operator-types";
@@ -25,6 +24,7 @@
   import OperationsTimelineItem from "./OperationsTimelineItem.svelte";
   import OperationsStatus from "./OperationsStatus.svelte";
   import { repositoryDecisions } from "../../maintenance/operation-decisions";
+  import OperationsPublications from "./OperationsPublications.svelte";
   let {
     report,
     nodes,
@@ -57,6 +57,7 @@
 
 <OperationsSection
   title="Downstream progress and attention"
+  defaultOpen
   count={nodes.length}
   icon={GitBranch}
 >
@@ -197,30 +198,7 @@
       </li>{/each}
   </ol>
 </OperationsSection>
-<OperationsSection
-  title="Verified publications"
-  count={report.publications.length}
-  icon={PackageCheck}
->
-  <ol class="operations-timeline">
-    {#each report.publications as publication}<OperationsTimelineItem
-        title={`${publication.name}@${publication.version}`}
-        summary="Verified registry publication"
-        status="published"
-        icon={PackageCheck}
-      >
-        <p>Package integrity</p>
-        <RepositoryIdentifiers
-          placement="inline"
-          copyText={copyIdentifier}
-          commitId={publication.integrity}
-          commitLabel="package integrity"
-        />
-      </OperationsTimelineItem>{:else}<li class="operations-empty">
-        No verified publications in this report.
-      </li>{/each}
-  </ol>
-</OperationsSection>
+<OperationsPublications {report} {matches} />
 {#if report.coverage.length}<OperationsSection
     title="Coverage gaps"
     count={report.coverage.length}

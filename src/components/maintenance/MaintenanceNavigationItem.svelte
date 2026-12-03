@@ -100,11 +100,13 @@
   }
   :global(.operations-nav-count[data-compact="true"]) {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
+    inset-block-start: -0.2rem;
+    inset-inline-end: -0.2rem;
     transform: none;
     font-size: 0.6rem;
     padding: 0 0.2rem;
     min-width: 0.9rem;
+    border: 2px solid var(--sidebar, var(--background));
+    box-shadow: 0 0 0 1px var(--border);
   }
 </style>

@@ -25,6 +25,8 @@ export default defineConfig({
       "@lapismd/design-core/chat",
       "@lapismd/design-core/workspace/plugins/notifications",
       "@lapismd/design-core/shadcn/badge",
+      "@lapismd/design-core/shadcn/accordion",
+      "@lapismd/design-core/shadcn/table",
       "@lapismd/design-core/shadcn/button",
       "@lapismd/design-core/shadcn/button-group",
       "@lapismd/design-core/shadcn/dropdown-menu",

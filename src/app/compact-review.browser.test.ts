@@ -28,7 +28,7 @@ it("shows a themed draft chip with an icon in the inspector", async () => {
   }
 });
 
-it("gives the app commit link a real browser hover background", async () => {
+it("keeps the small app commit link bare on hover with visible keyboard focus", async () => {
   const target = document.createElement("div");
   document.body.append(target);
   const app = mount(ComponentDemo, { target, props: { part: "navigation" } });
@@ -37,9 +37,16 @@ it("gives the app commit link a real browser hover background", async () => {
     await expect.element(link).toBeVisible();
     const before = getComputedStyle(link.element()).backgroundColor;
     await link.hover();
-    expect(getComputedStyle(link.element()).backgroundColor).not.toBe(before);
+    expect(getComputedStyle(link.element()).backgroundColor).toBe(before);
     expect(
       parseFloat(getComputedStyle(link.element()).paddingInlineStart),
+    ).toBe(0);
+    expect(parseFloat(getComputedStyle(link.element()).fontSize)).toBeLessThan(
+      11,
+    );
+    link.element().focus();
+    expect(
+      parseFloat(getComputedStyle(link.element()).outlineWidth),
     ).toBeGreaterThan(0);
   } finally {
     await unmount(app);

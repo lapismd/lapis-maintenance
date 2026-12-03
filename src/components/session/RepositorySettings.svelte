@@ -1,11 +1,10 @@
 <script lang="ts">
   import FeedbackFeed from "../feedback/FeedbackFeed.svelte";
   import { Button } from "@lapismd/design-core/shadcn/button";
-  import { Textarea } from "@lapismd/design-core/shadcn/textarea";
-  import { Checkbox } from "@lapismd/design-core/shadcn/checkbox";
-  import { ScrollArea } from "@lapismd/design-core/shadcn/scroll-area";
+  import * as Accordion from "@lapismd/design-core/shadcn/accordion";
+  import RepositorySelection from "./RepositorySelection.svelte";
   import * as Dialog from "@lapismd/design-core/shadcn/dialog";
-  import { Settings2, FolderGit2 } from "@lucide/svelte";
+  import { Settings2 } from "@lucide/svelte";
   import type { MaintenanceSession } from "../../session/session.svelte";
   import { validRepository } from "../../github/models";
   let {
@@ -21,7 +20,6 @@
     exclusions = $state(""),
     error = $state(""),
     saveError = $state("");
-  const id = $props.id();
   const split = (text: string) => [
     ...new Set(
       text
@@ -67,7 +65,9 @@
         ><Settings2 size={15} aria-hidden="true" /></Button
       >{/snippet}</Dialog.Trigger
   >
-  <Dialog.Content>
+  <Dialog.Content
+    style="width:calc(100vw - 2rem);max-width:48rem;max-height:calc(100dvh - 2rem);overflow-y:auto"
+  >
     <Dialog.Header
       ><Dialog.Title>Repository settings</Dialog.Title><Dialog.Description
         >{session.discoveryLabel ??
@@ -75,52 +75,51 @@
         below or enter additional owner/repository names.</Dialog.Description
       ></Dialog.Header
     >
-    <fieldset class="repository-defaults">
-      <legend>Default repositories</legend>
-      {#if session.repositoryDefaults?.length}
-        <ScrollArea
-          style="max-height:14rem"
-          viewportProps={{
-            style: "max-height:14rem",
-            role: "region",
-            "aria-label": "Allowlisted repositories",
-          }}
-        >
-          <ul>
-            {#each session.repositoryDefaults as repo, index (repo.repository)}<li
-              >
-                <Checkbox
-                  id={`${id}-repo-${index}`}
-                  checked={!split(exclusions).includes(repo.repository)}
-                  onCheckedChange={(checked) => {
-                    const next = new Set(split(exclusions));
-                    if (checked) next.delete(repo.repository);
-                    else next.add(repo.repository);
-                    exclusions = [...next].join("\n");
-                  }}
-                />
-                <label for={`${id}-repo-${index}`} title={repo.repository}
-                  ><FolderGit2 size={15} aria-hidden="true" /><span
-                    >{repo.repository}</span
-                  ></label
-                >
-              </li>{/each}
-          </ul>
-        </ScrollArea>
-      {:else}<p class="maintenance-muted">
-          The current allowlist is loading or unavailable. Explicit repository
-          entries still apply.
-        </p>{/if}
-    </fieldset>
-    <label for={`${id}-add`}>Additional repositories</label><Textarea
-      id={`${id}-add`}
-      bind:value={additions}
-      placeholder="owner/repository"
-    />
-    <label for={`${id}-exclude`}>Excluded repositories</label><Textarea
-      id={`${id}-exclude`}
-      bind:value={exclusions}
-    />
+    <Accordion.Root type="multiple" value={["Default repositories"]}>
+      <RepositorySelection
+        title="Default repositories"
+        candidates={(session.repositoryDefaults ?? []).map(
+          (repo) => repo.repository,
+        )}
+        selected={(session.repositoryDefaults ?? [])
+          .map((repo) => repo.repository)
+          .filter((repo) => !split(exclusions).includes(repo))}
+        onToggle={(repo) => {
+          const next = new Set(split(exclusions));
+          if (next.has(repo)) next.delete(repo);
+          else next.add(repo);
+          exclusions = [...next].join("\n");
+        }}
+      />
+      <RepositorySelection
+        title="Additional repositories"
+        candidates={split(additions)}
+        selected={split(additions)}
+        allowNew
+        onToggle={(repo) => {
+          const next = new Set(split(additions));
+          if (next.has(repo)) next.delete(repo);
+          else next.add(repo);
+          additions = [...next].join("\n");
+        }}
+      />
+      <RepositorySelection
+        title="Excluded repositories"
+        candidates={[
+          ...(session.repositoryDefaults ?? []).map((repo) => repo.repository),
+          ...split(additions),
+          ...split(exclusions),
+        ]}
+        selected={split(exclusions)}
+        allowNew
+        onToggle={(repo) => {
+          const next = new Set(split(exclusions));
+          if (next.has(repo)) next.delete(repo);
+          else next.add(repo);
+          exclusions = [...next].join("\n");
+        }}
+      />
+    </Accordion.Root>
     {#if error}<p role="alert">{error}</p>{/if}
     <Dialog.Footer
       ><Button variant="ghost" onclick={() => (open = false)}>Cancel</Button
@@ -150,45 +149,3 @@
     >
   </Dialog.Content>
 </Dialog.Root>
-
-<style>
-  .repository-defaults {
-    border: 0;
-    padding: 0;
-    min-width: 0;
-    margin: 0;
-  }
-  .repository-defaults legend {
-    margin-bottom: 0.65rem;
-    font-size: 0.85rem;
-    font-weight: 550;
-  }
-  .repository-defaults ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .repository-defaults li {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0.15rem;
-  }
-  .repository-defaults label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .repository-defaults label span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .repository-defaults label :global(svg) {
-    flex: none;
-    color: var(--muted-foreground);
-  }
-</style>

@@ -64,6 +64,12 @@ it("separates live state from coordinator intent and opens a host-owned recovery
         }),
       )
       .toBeVisible();
+    await page
+      .getByRole("button", {
+        name: "Release intents and admission 1",
+        exact: true,
+      })
+      .click();
     await expect
       .element(page.getByText(/published 1\.0\.1; coordinator admission/))
       .toBeVisible();
@@ -252,6 +258,7 @@ it("navigates to operator evidence and submits each eligible batch target once",
         }),
       )
       .toBeVisible();
+    await page.getByRole("button", { name: /^Open GitHub issues/ }).click();
     await page
       .getByRole("button", { name: /Review major framework compatibility/ })
       .click();
@@ -429,6 +436,9 @@ it("shows one current repository decision with only one previous value in expand
         }),
       )
       .toBeVisible();
+    await page
+      .getByRole("button", { name: "Automation decisions 1", exact: true })
+      .click();
     const row = page.getByRole("button", {
       name: "example/consumer Latest verified policy decision held",
       exact: true,

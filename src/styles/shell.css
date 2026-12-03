@@ -279,17 +279,12 @@ body {
   justify-self: stretch;
   display: block;
   text-align: center;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius);
+  padding: 0;
   color: var(--muted-foreground);
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-}
-a.maintenance-build-version:hover {
-  background: var(--sidebar-accent, var(--muted));
-  color: var(--sidebar-accent-foreground, var(--foreground));
 }
 a.maintenance-build-version:focus-visible {
   outline: 2px solid var(--ring);

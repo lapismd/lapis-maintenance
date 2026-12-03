@@ -18,6 +18,9 @@ export const LatestRepositoryDecisions: Story = {
         name: "Automation decisions 1",
       }),
     ).toBeVisible();
+    await userEvent.click(
+      within(section).getByRole("button", { name: "Automation decisions 1" }),
+    );
     const row = within(section).getByRole("button", {
       name: "example/consumer Latest verified policy decision held",
     });

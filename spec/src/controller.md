@@ -86,6 +86,21 @@ reason, displays its category and expands to remediation with safe public links.
 Legacy reports fall back to their first concrete hold; report remediation remains
 presentation only and cannot prepare or authorize a command.
 
+Expanded attention MUST label its remediation as the next step and link any
+validated manifest and source-preparation policy at the reported immutable
+revision. A changed or unavailable source match MUST require revalidation
+against current main before applying those instructions. Preparation holds
+MUST explain that source changes precede PR creation and workflow retries
+cannot extend supported scope; these links and explanations perform no reads
+or writes.
+
+Operations filters apply search to structured attention and version receipts as
+well as repository names; publication grouping uses explicit ownership or a
+unique exact-name release owner, never package-name heuristics. Unassigned
+receipts remain visible when repository filters permit them. Other Operations
+sections default collapsed while attention remains open, without changing the
+explicit group disclosure command or its local-choice preservation.
+
 Operations MUST present coordinator intent separately from freshly read GitHub
 state. A valid coordinator report is a policy-bound observation, not proof that
 its repository row is live, that an open pull request exists, or that a verified
