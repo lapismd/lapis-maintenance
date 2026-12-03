@@ -118,6 +118,10 @@ export class AuthStore {
         .prepare("SELECT * FROM sessions WHERE id=? AND expires>?")
         .get(id, now);
     if (!row) return;
+    return this.decode(row);
+  }
+  private decode(row: Record<string, unknown>): AuthSession | undefined {
+    const id = String(row.id);
     try {
       return {
         id,
@@ -135,6 +139,25 @@ export class AuthStore {
   }
   delete(id: string) {
     this.db.prepare("DELETE FROM sessions WHERE id=?").run(id);
+  }
+  activeSessions(now = Date.now()) {
+    this.db.prepare("DELETE FROM sessions WHERE expires<=?").run(now);
+    const accounts = new Map<string, AuthSession>();
+    for (const row of this.db
+      .prepare("SELECT * FROM sessions ORDER BY created DESC LIMIT 64")
+      .all()) {
+      const session = this.decode(row);
+      if (session && !accounts.has(session.partition))
+        accounts.set(session.partition, session);
+    }
+    return [...accounts.values()];
+  }
+  hasSession(id: string) {
+    return Boolean(
+      this.db
+        .prepare("SELECT 1 FROM sessions WHERE id=? AND expires>?")
+        .get(id, Date.now()),
+    );
   }
   close() {
     this.db.close();

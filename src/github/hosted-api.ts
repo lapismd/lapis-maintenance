@@ -31,8 +31,9 @@ export class HostedApi {
     value: Record<string, unknown>,
     signal: AbortSignal,
   ): Promise<T> {
-    return this.response(
-      await this.send("/api/maintenance", {
+    for (let attempt = 0; ; attempt++) {
+      signal.throwIfAborted();
+      const response = await this.send("/api/maintenance", {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
@@ -41,14 +42,25 @@ export class HostedApi {
         headers: {
           "content-type": "application/json",
           "x-csrf-token": this.csrf,
+          "x-maintenance-client": "2",
         },
         body: JSON.stringify({
           operation,
           selection: this.selection,
           ...value,
         }),
-      }),
-    );
+      });
+      if (response.status !== 202) return this.response(response);
+      const pending = await response.json();
+      if (pending.pending !== true || operation === "command")
+        throw new GithubError(503, "Unexpected server response.");
+      if (attempt >= 150)
+        throw new GithubError(
+          503,
+          "Background synchronization has not collected this data yet. Retry shortly.",
+        );
+      await waitForSync(signal);
+    }
   }
   private async response<T>(response: Response): Promise<T> {
     if (response.status === 401) this.onUnauthorized();
@@ -72,4 +84,20 @@ export class HostedApi {
       signal: AbortSignal.timeout(20_000),
     });
   }
+}
+function waitForSync(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const finish = () => {
+      signal.removeEventListener("abort", abort);
+      resolve();
+    };
+    const timer = setTimeout(finish, 1000);
+    const abort = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", abort);
+      reject(signal.reason);
+    };
+    signal.addEventListener("abort", abort, { once: true });
+    if (signal.aborted) abort();
+  });
 }

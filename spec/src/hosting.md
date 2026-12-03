@@ -26,3 +26,4 @@ commit before provider reads, alongside the existing fresh command authority.
 - Root-based manifest, public versioned app assets and a public offline shell retain installation, hash routes, themes and explicit deferred updates; APIs and auth routes never enter CacheStorage.
 - Pages retains its subpath, token mode and fixture-only Storybook, while the hosted browser receives no GitHub credentials.
 - Deploy an immutable Maintenance image into the existing Coolify resource with retained mirror storage, encrypted backups and readiness/freshness checks; AI workers remain disabled during cutover and rollback.
+- Hosted display requests use synchronized server resources exclusively; the server-owned account collector runs and shuts down with the host, resumes persisted subscriptions after restart, and never depends on an open browser; pending resources may be polled through the same-origin API without invoking GitHub; this cannot invoke GitHub from the request handler.

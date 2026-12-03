@@ -1,0 +1,200 @@
+import type { DatabaseSync } from "node:sqlite";
+import { setTimeout as sleep } from "node:timers/promises";
+import type { Authentication } from "./auth";
+import type { AuthSession } from "./auth-store";
+import type { MaintenanceSnapshot } from "../src/maintenance/types";
+import { ProviderWorkspace } from "./runtime";
+import { collectRead } from "./collect-read";
+import { SyncedResources, SYNC_INTERVAL } from "./synced-resources";
+import {
+  allRepositories,
+  readKey,
+  readRepositories,
+  type DisplayRead,
+} from "./read-request";
+import { repositoryNames } from "./store";
+
+/** Owns all account-specific provider reads independently of HTTP request lifetimes. */
+export class BackgroundSync {
+  readonly resources: SyncedResources;
+  private abort = new AbortController();
+  private running = new Map<
+    string,
+    { abort: AbortController; task: Promise<void> }
+  >();
+  private after = new Map<string, number>();
+  private loop?: Promise<void>;
+  private pruned = 0;
+  constructor(
+    private db: DatabaseSync,
+    private auth: Authentication,
+    private send: typeof fetch = fetch,
+    private now = Date.now,
+  ) {
+    this.resources = new SyncedResources(db, now);
+  }
+  start() {
+    this.loop ??= (async () => {
+      while (!this.abort.signal.aborted) {
+        await this.tick().catch(() => {
+          if (!this.abort.signal.aborted)
+            console.warn(
+              "Account display synchronization unavailable; retrying.",
+            );
+        });
+        await sleep(1000, undefined, { signal: this.abort.signal });
+      }
+    })().catch(() => {});
+  }
+  async tick() {
+    if (this.now() - this.pruned >= SYNC_INTERVAL) {
+      this.resources.prune();
+      this.pruned = this.now();
+    }
+    for (const session of this.auth.store.activeSessions()) {
+      if (
+        !this.auth.allowed(session) ||
+        this.running.has(session.id) ||
+        (this.after.get(session.partition) ?? 0) > this.now()
+      )
+        continue;
+      this.after.set(session.partition, this.now() + SYNC_INTERVAL);
+      const abort = new AbortController();
+      const task = this.collect(
+        session,
+        AbortSignal.any([
+          abort.signal,
+          this.abort.signal,
+          AbortSignal.timeout(180_000),
+        ]),
+      )
+        .catch((error) => {
+          this.defer(session.partition, error);
+          if (this.auth.store.hasSession(session.id))
+            this.resources.invalidate(session.partition);
+        })
+        .finally(() => this.running.delete(session.id));
+      this.running.set(session.id, { abort, task });
+    }
+    await Promise.all([...this.running.values()].map((row) => row.task));
+  }
+  health() {
+    const sessions = this.auth.store
+      .activeSessions()
+      .filter((session) => this.auth.allowed(session));
+    return {
+      accounts: sessions.length,
+      fresh: sessions.every((session) =>
+        this.resources.fresh(session.partition),
+      ),
+    };
+  }
+  private async collect(session: AuthSession, signal: AbortSignal) {
+    const workspace = new ProviderWorkspace(
+      this.db,
+      session,
+      this.send,
+      allRepositories,
+    );
+    const active = () => {
+      signal.throwIfAborted();
+      return this.auth.store.hasSession(session.id);
+    };
+    try {
+      await this.auth.identity(session, signal);
+      if (!active()) return;
+      const denied = await workspace.inventory(signal);
+      if (!active()) return;
+      const allowed = repositoryNames(this.db).filter(
+        (r) => !denied.includes(r),
+      );
+      this.resources.authorize(session.partition, allowed);
+      const snapshotRead: DisplayRead = { operation: "snapshot" };
+      let snapshot: MaintenanceSnapshot;
+      try {
+        snapshot = (await collectRead(
+          workspace,
+          snapshotRead,
+          signal,
+        )) as MaintenanceSnapshot;
+        if (!active()) return;
+        this.resources.publish(session.partition, snapshotRead, snapshot);
+      } catch (error) {
+        if (active()) this.resources.fail(session.partition, snapshotRead);
+        throw error;
+      }
+      const wanted: DisplayRead[] = [
+        ...this.resources.pending(session.partition),
+        { operation: "report" },
+        {
+          operation: "activity",
+          query: {
+            search: "",
+            repositories: [],
+            repositoriesRestricted: false,
+            statuses: [],
+            kinds: [],
+          },
+        },
+        ...snapshot.items.slice(0, 40).flatMap((item) => [
+          { operation: "details" as const, id: item.id },
+          ...(["overview", "checks", "approvals", "activity"] as const).map(
+            (resource) => ({
+              operation: "review" as const,
+              id: item.id,
+              resource,
+            }),
+          ),
+        ]),
+      ];
+      const reads = [
+        ...new Map(
+          wanted
+            .filter((r) => r.operation !== "snapshot")
+            .map((r) => [readKey(r), r]),
+        ).values(),
+      ].slice(0, 256);
+      let next = 0;
+      await Promise.all(
+        Array.from({ length: 2 }, async () => {
+          while (next < reads.length && active()) {
+            const read = reads[next++]!;
+            if (readRepositories(read).some((r) => !allowed.includes(r)))
+              continue;
+            try {
+              const value = await collectRead(workspace, read, signal);
+              if (active())
+                this.resources.publish(session.partition, read, value);
+            } catch (error) {
+              this.defer(session.partition, error);
+              if (active()) this.resources.fail(session.partition, read);
+            }
+          }
+        }),
+      );
+    } finally {
+      await workspace.close();
+    }
+  }
+  private defer(partition: string, error: unknown) {
+    if (
+      error instanceof Error &&
+      "retryAt" in error &&
+      typeof error.retryAt === "number"
+    )
+      this.after.set(
+        partition,
+        Math.max(this.after.get(partition) ?? 0, error.retryAt),
+      );
+  }
+  async endSession(id: string) {
+    const running = this.running.get(id);
+    running?.abort.abort();
+    await running?.task;
+  }
+  async close() {
+    this.abort.abort();
+    await this.loop;
+    await Promise.allSettled([...this.running.values()].map((row) => row.task));
+  }
+}

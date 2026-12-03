@@ -37,6 +37,11 @@ Build identity is shared by app and fixture Storybook without provider reads.
 
 Server sources and hosted build/deployment configuration remain protected by specification and source-boundary checks. Both builds consume registry dependencies and fixture-only Storybook excludes all AI runtimes.
 
+Hosted read qualification includes a zero-outbound HTTP regression for every
+display operation, independently scheduled collection, persisted account access
+and restart/staleness/lifecycle evidence; full PWA and interaction lanes remain
+required while the standalone Pages transport remains unchanged.
+
 ### Acceptance details
 
 - Each requirement has one verification row; future behavior remains planned; the 2026-11-14 follow-up authorizes local Storybook UI and controller/fixture ports only, including the filtered activity timeline, with R2–R4 live implementation, push, green-head merge and Pages acceptance authorized by the later 2026-11-14 continuation while components remain local.

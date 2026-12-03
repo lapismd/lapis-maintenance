@@ -29,3 +29,17 @@ becoming an arbitrary provider path.
 - Authenticate and validate every request, enforce the monitored repository boundary and existing consumer holds, and reject arbitrary provider endpoints and mutations.
 - Persist request/payload identity before execution; completed results deduplicate and interrupted or uncertain targets never replay, including after process restarts; preserve accepted, rejected, completed and uncertain outcomes.
 - Read-only background sync and post-merge CI collection perform no GitHub writes, inference, automatic repairs, merges, approvals or releases.
+
+## LM-SERVER-003 — Synchronized display resources
+
+**Requirement.** Hosted display requests MUST consume durable account-specific server observations without invoking GitHub.
+
+Freshness monitoring includes both the dedicated mirror and active account
+display snapshots so a healthy mirror cannot conceal a stalled display collector.
+
+### Acceptance details
+
+- Session bootstrap, forced refresh, details, reviews, activity, reports and dispatch discovery read stored resources only, while OAuth authentication, scheduled collectors and explicit command preflights retain their separate provider authority.
+- A bounded scheduled collector runs independently of browser requests, revalidates active account identity and repository access, proactively warms inbox/item resources and refreshes persisted cursor/filter/dispatch subscriptions on its collection cycle.
+- First collection reports pending through bounded cancellable same-origin polling, while stale or failed observations retain their original time and explicit incomplete coverage with stale actions disabled.
+- Missing, expired or denied authorization fails closed, access loss invalidates stored aggregates, changed targets retire old detail authority, restart resumes durable resources and explicit commands keep their fresh independent validation.

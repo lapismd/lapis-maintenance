@@ -50,14 +50,17 @@ export class Authentication {
         "The session or form expired. Reload before continuing.",
       );
   }
-  async identity(session: AuthSession) {
+  async identity(session: AuthSession, signal?: AbortSignal) {
     const response = await this.send("https://api.github.com/user", {
       headers: {
         authorization: "Bearer " + session.token,
         accept: "application/vnd.github+json",
       },
       redirect: "error",
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.any([
+        AbortSignal.timeout(20_000),
+        ...(signal ? [signal] : []),
+      ]),
     });
     if (response.status === 401 || response.status === 403) {
       this.store.delete(session.id);

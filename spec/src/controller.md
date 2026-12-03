@@ -1,5 +1,9 @@
 # Controller and ports
 
+Hosted adapters preserve these controllers while consuming durable server
+observations. A missing resource remains loading through bounded same-origin
+polling; stale or failed collection is explicit and cannot authorize commands.
+
 ## LM-CTRL-001 — Host-owned controller and injected ports
 
 **Requirement.** MaintenanceController MUST own presentation state and accept replaceable typed read
