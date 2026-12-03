@@ -38,6 +38,8 @@ Freshness monitoring includes both the dedicated mirror and active account
 display snapshots so a healthy mirror cannot conceal a stalled display collector.
 Normal host shutdown aborts unfinished work without invalidating already
 completed observations or allowing late resource publication.
+Shared provider/resource cache writes use an atomic replacement so concurrent
+collectors cannot collide between deletion and insertion of the same key.
 
 ### Acceptance details
 

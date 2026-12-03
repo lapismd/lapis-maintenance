@@ -34,10 +34,16 @@ export class SqliteCache implements ResponseCache {
   async put(key: string, value: CachedResponse) {
     const text = JSON.stringify(value),
       bytes = Buffer.byteLength(key + text);
-    await this.remove(key);
-    if (bytes > MAX_ENTRY_BYTES) return;
+    if (bytes > MAX_ENTRY_BYTES) {
+      await this.remove(key);
+      return;
+    }
     this.db
-      .prepare("INSERT INTO maintenance_responses VALUES (?,?,?,?,?)")
+      .prepare(
+        `INSERT INTO maintenance_responses VALUES (?,?,?,?,?)
+        ON CONFLICT(partition,key) DO UPDATE SET value=excluded.value,
+        touched=excluded.touched,bytes=excluded.bytes`,
+      )
       .run(this.partition, key, text, Date.now(), bytes);
     this.prune();
   }

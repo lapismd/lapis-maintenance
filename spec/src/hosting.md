@@ -20,6 +20,8 @@ Offline shell matching ignores workspace fragments on navigation requests. Initi
 
 Hosted workflow discovery validates its numeric identity, branch/tag ref and
 commit before provider reads, alongside the existing fresh command authority.
+Production qualification includes concurrent account resource collection and
+atomic shared cache replacement as well as mirror and account freshness.
 
 ### Acceptance details
 
