@@ -30,6 +30,9 @@ jobs:
       - run: pnpm test:browser
       - run: pnpm build
       - run: pnpm test:pwa
+      - run: pnpm build:hosted
+      - run: pnpm build:server
+      - run: pnpm test:hosted
       - run: pnpm test:storybook
       - run: pnpm build-storybook
       - run: pnpm spec:check
@@ -61,3 +64,29 @@ jobs:
     steps:
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.15.0
+      - run: docker build --build-arg SOURCE_REVISION="$GITHUB_SHA" --tag lapis-maintenance:ci .
+      - run: node --test tests/image.smoke.mjs
+      - name: Publish the qualified Maintenance image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+          image="ghcr.io/lapismd/lapis-maintenance:$GITHUB_SHA"
+          docker tag lapis-maintenance:ci "$image"
+          docker push "$image"
+          docker inspect --format '{{index .RepoDigests 0}}' "$image" >> "$GITHUB_STEP_SUMMARY"

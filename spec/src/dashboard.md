@@ -107,6 +107,10 @@ that repository as the existing Inbox filter. All repositories returns to the
 unfiltered Inbox. The branch-status control still limits which repositories are
 listed.
 
+Hosted and direct-token deployments compose these same production components and
+controllers; the hosted login offers GitHub sign-in through the existing login
+card while Pages retains token entry and the rest of the screen stays identical.
+
 ### Acceptance details
 
 - The production host composes live ports, GitHub outcome labels, settings, PWA controls, profile/avatar and disconnect; login startup is bounded and late activation preserves input; hash navigation retains PR/tab and board filters across reload/back; navigation exposes Operations, Inbox and Activity, with Pull requests, Workflows and Approvals as multi-select Inbox item-kind filters retained across reload and older view hashes, transparent sidebar/resize handle, expandable ellipsized repositories, one collapsed Command View picker, centered logo and collapsed-icon tooltips.

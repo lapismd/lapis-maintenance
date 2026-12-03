@@ -11,6 +11,7 @@
   import MaintenanceScreen from "../components/maintenance/MaintenanceScreen.svelte";
   import TokenLogin from "../components/session/TokenLogin.svelte";
   import RepositorySettings from "../components/session/RepositorySettings.svelte";
+  import { HostedMaintenanceSession } from "../session/hosted-session.svelte";
   import { MaintenanceSession } from "../session/session.svelte";
   import {
     BrowserDeviceStore,
@@ -27,7 +28,10 @@
   let { pwa }: { pwa?: PwaController } = $props();
   let offline = $state(!navigator.onLine);
   let restored = false;
-  const session = new MaintenanceSession({ store: new BrowserDeviceStore() });
+  const hosted = import.meta.env.VITE_MAINTENANCE_HOST === "server";
+  const session = hosted
+    ? new HostedMaintenanceSession()
+    : new MaintenanceSession({ store: new BrowserDeviceStore() });
   const themePreferences = new BrowserThemePreferenceStore();
   let dark = $state(
     themePreferences.read(
@@ -76,6 +80,7 @@
         if (preference) dark = preference === "dark";
       }
       if (
+        !hosted &&
         event.key === credentialKey &&
         !sameRememberedToken(event.oldValue, event.newValue)
       )
@@ -108,7 +113,9 @@
     onInstall={() => {
       void pwa?.install();
     }}
-    onReload={() => pwa?.reloadUpdate()}
+    onReload={() => {
+      void pwa?.reloadUpdate();
+    }}
   />
 {/snippet}
 {#if offline}
@@ -158,6 +165,11 @@
     error={session.error}
     notice={session.notice}
     onConnect={(token, remember) => session.connect(token, remember)}
+    onSignIn={hosted
+      ? () => {
+          void session.connect("", false);
+        }
+      : undefined}
     actions={pwaControls}
   />
 {/if}

@@ -31,6 +31,7 @@ export default defineConfig(headingRequirements(), {
     specFirst: {
       mode: "mapped",
       protected: [
+        "^server/|^Dockerfile$|^docker-compose\\.yaml$|^\\.dockerignore$",
         "^src/",
         "^catalog/",
         "^\\.storybook/",
@@ -41,6 +42,11 @@ export default defineConfig(headingRequirements(), {
       ],
       ignore: ["\\.(?:test|stories)\\.ts$"],
       rules: [
+        {
+          pattern:
+            "^server/|^Dockerfile$|^docker-compose\\.yaml$|^\\.dockerignore$",
+          chapters: ["spec/src/server.md", "spec/src/hosting.md"],
+        },
         {
           pattern:
             "^src/(?:components/maintenance-activity/|maintenance/activity/)|^catalog/(?:Activity|activity/|components/Activity)",

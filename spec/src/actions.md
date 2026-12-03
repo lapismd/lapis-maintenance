@@ -34,6 +34,8 @@ follow the same toast policy, preserving the workflow target link and input form
 
 **Requirement.** Batch commands MUST include only individually eligible reruns or workflow/environment approvals and revalidate every immutable target immediately before writing.
 
+Server-backed request identities remain unique across controller remounts and browser reloads, while retries of one request retain its identity.
+
 ### Acceptance details
 
 - One explicit batch activation captures each eligible repository, source SHA, run attempt and environment; environment approval comments default empty, with eligibility from live command ports rather than coordinator reports.

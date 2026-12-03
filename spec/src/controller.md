@@ -115,6 +115,8 @@ Contextual workflow choices follow the highest-priority validated attention item
 use exact policy-revision links and repository-qualified accessible names, and
 never present an unrelated repository issue as the remediation owner.
 
+Hosted adapters supply the existing snapshot, detail, review, activity, dispatch and command ports through the same controllers without server imports or credentials entering client bundles.
+
 ### Acceptance details
 
 - Host-owned report resources warm in the background after session startup and load on demand without blocking cached board startup, reuse persisted response resources, retain prior evidence during refresh and reject stale/disposed reads.

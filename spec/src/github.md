@@ -81,3 +81,13 @@ the immutable holds, waits, qualification and ownership fields remain authority.
 - Operations retains dependency/release evidence, open issues and explicit manual controls.
 - No queue panel, private AutoCraft report read or background AI request starts during mounting, navigation or refresh.
 - Historical source and verification records remain reference evidence, never an execution path.
+
+## LM-SESSION-002 — Server-owned GitHub session
+
+**Requirement.** The hosted session MUST authenticate the existing approved GitHub login and numeric identity and retain repository authorization only on the server.
+
+### Acceptance details
+
+- GitHub OAuth uses state, PKCE and repository consent; encrypted tokens remain in a server session with Secure HttpOnly cookies, finite expiry, same-origin CSRF-protected writes and explicit logout.
+- Verified identity partitions credential-free caches; failed authorization or logout clears the active browser partition and prevents stale requests from restoring it.
+- The direct-token Pages host remains supported without credential forwarding to the hosted service.

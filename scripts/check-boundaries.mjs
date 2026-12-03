@@ -16,12 +16,13 @@ async function files(dir) {
 const findings = [];
 for (const file of [
   ...(await files("src")),
+  ...(await files("server")),
   ...(await files("catalog")),
   ...(await files("scripts")),
 ]) {
   if (!/\.(?:ts|svelte|css|mjs)$/.test(file)) continue;
   const text = await readFile(file, "utf8");
-  const limit = file.endsWith(".test.ts")
+  const limit = /\.test\.(?:ts|mjs)$/.test(file)
     ? 500
     : file.startsWith("catalog/")
       ? 400
@@ -29,6 +30,11 @@ for (const file of [
   const lines = text.split("\n").filter((line) => line.trim()).length;
   if (lines > limit)
     findings.push(`${file}: ${lines} nonblank lines exceeds ${limit}`);
+  if (
+    file.startsWith("server/") &&
+    /(?:from|import)\s*["'][^"']*(?:catalog|components)\//.test(text)
+  )
+    findings.push(`${file}: server imports presentation or fixtures`);
   if (!file.startsWith("src/") && !file.startsWith("catalog/")) continue;
   if (file.endsWith(".test.ts")) continue;
   if (

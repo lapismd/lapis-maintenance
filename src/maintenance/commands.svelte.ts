@@ -22,7 +22,6 @@ export class MaintenanceCommands {
   receipts = $state.raw<ActionReceipt[]>([]);
   busy = $state(false);
   #disposed = false;
-  #sequence = 0;
   #attempt?: AbortController;
   constructor(
     _read: MaintenanceReadPort,
@@ -52,7 +51,7 @@ export class MaintenanceCommands {
     )
       return;
     return {
-      requestId: `maintenance-${++this.#sequence}`,
+      requestId: `maintenance-${crypto.randomUUID()}`,
       itemId: item.id,
       repository: item.repository,
       target: structuredClone(item.target),

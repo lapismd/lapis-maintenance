@@ -15,3 +15,13 @@ icons from the existing Lapis vector logo.
 
 `src/assets/lapis-logo.svg` is the Lapis logo from
 `lapis-desktop/public/lapis-logo.svg`, covered by this application's AGPL license.
+
+## AutoCraft migration reference
+
+The server retains Lapis-owned GitHub synchronization, SQLite mirror, fleet CI
+and encrypted backup adapters from `lapismd/lapis-autocraft`, revision
+`a56272150918665b67556038c81082742c31e49a`. Its upstream fork remains reference-only
+in that repository; no upstream frontend, OpenCode CLI or agent runner is bundled.
+OAuth/session behavior preserves the state, PKCE, encrypted-token and secure-cookie
+boundaries of that deployment. Historical upstream provenance and MIT/Apache
+notices remain available in its `vendor/autocraft-provenance.json` and licenses.

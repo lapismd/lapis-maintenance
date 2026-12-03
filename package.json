@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm check:architecture && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit && node --test server/sync/*.test.mjs",
     "test:storybook": "STORYBOOK_DISABLE_TELEMETRY=1 vitest run --project storybook",
     "storybook": "storybook dev --host 127.0.0.1 --port 7510 --no-open --disable-telemetry",
     "build-storybook": "storybook build --disable-telemetry",
@@ -32,7 +32,12 @@
     "spec:index": "spec-validator index",
     "check:architecture": "node scripts/check-boundaries.mjs",
     "test:pwa": "playwright test --config tests/pwa.config.ts",
-    "pwa:icons": "node scripts/pwa-icons.mjs"
+    "pwa:icons": "node scripts/pwa-icons.mjs",
+    "build:hosted": "VITE_MAINTENANCE_HOST=server vite build --base=/ --outDir dist-hosted",
+    "build:server": "node scripts/build-server.mjs",
+    "serve:hosted": "node dist-server/app.mjs",
+    "test:server": "vitest run --project unit server/ && node --test server/sync/*.test.mjs",
+    "test:hosted": "playwright test --config tests/hosted.config.ts"
   },
   "dependencies": {
     "@lapismd/design-core": "^0.13.7",
@@ -54,6 +59,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitest/browser-playwright": "5.0.5",
+    "esbuild": "^0.28.2",
     "markdownlint-cli2": "0.22.1",
     "playwright": "1.64.1",
     "prettier": "3.7.4",

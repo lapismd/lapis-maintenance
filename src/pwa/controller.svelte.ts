@@ -46,7 +46,9 @@ export class PwaController {
       if (this.#disposed) return;
       this.#registration = registration;
       const inspect = () => {
-        if (!registration.waiting) return;
+        // First installation claims the page automatically; it is not an update.
+        if (!registration.waiting || !navigator.serviceWorker.controller)
+          return;
         if (
           navigator.serviceWorker.controller?.scriptURL.endsWith(
             "/coi-serviceworker.js",

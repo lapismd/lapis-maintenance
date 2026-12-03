@@ -4,3 +4,7 @@ storybook-static
 spec/book
 .qmd
 .local
+
+dist/
+dist-hosted/
+dist-server/

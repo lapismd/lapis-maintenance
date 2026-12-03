@@ -35,6 +35,8 @@ for hosted builds, or local Git HEAD during development. Invalid configured
 identities fail the build; source archives without Git metadata use dev.
 Build identity is shared by app and fixture Storybook without provider reads.
 
+Server sources and hosted build/deployment configuration remain protected by specification and source-boundary checks. Both builds consume registry dependencies and fixture-only Storybook excludes all AI runtimes.
+
 ### Acceptance details
 
 - Each requirement has one verification row; future behavior remains planned; the 2026-11-14 follow-up authorizes local Storybook UI and controller/fixture ports only, including the filtered activity timeline, with R2–R4 live implementation, push, green-head merge and Pages acceptance authorized by the later 2026-11-14 continuation while components remain local.

@@ -33,9 +33,15 @@ environments; it never checks out code, reads secrets or publishes.
 
 ## Connect GitHub
 
-Enter a personal access token in the app. Requests go directly from your browser
-to GitHub; there is no application server. Fine-grained tokens cover one resource
-owner, and inaccessible repositories are shown explicitly.
+The [hosted app](https://autocraft.lapis.md/) uses GitHub sign-in, server-owned
+credentials and synchronized repository data. Explicit actions use your GitHub
+identity after fresh permission and target checks. Its server discovers accessible
+`lapismd` repositories with a separate read-only credential and displays existing
+post-merge/default-branch CI without AI queues or automated repair.
+
+The GitHub Pages app retains personal access token login and direct browser
+requests to GitHub. Fine-grained tokens cover one resource owner, and inaccessible
+repositories are shown explicitly.
 
 Use repository read access for metadata, pull requests, checks, commit statuses,
 Actions and environments. Actions require Pull requests write, Contents write
@@ -140,3 +146,34 @@ and [third-party notices](THIRD_PARTY.md). Work is delivered in reviewed slices.
 ## License
 
 [AGPL-3.0-or-later](LICENSE.md).
+
+## Hosted build and deployment
+
+`pnpm build:hosted` builds the same UI for `/`; `pnpm build:server` bundles the
+API, read-only poller and backup service for Node 24. `pnpm test:server` and
+`pnpm test:hosted` cover the server boundary and built root PWA. CI qualifies the
+cold Docker image and publishes `ghcr.io/lapismd/lapis-maintenance` on checked main.
+
+The existing Coolify application `yryp3sclksmdf5bhyldymkv7` keeps its OAuth and
+backup configuration and its explicitly named mirror volume. Set runtime-only
+`LAPIS_MAINTENANCE_IMAGE` to the qualified `ghcr.io/lapismd/lapis-maintenance@sha256:…`
+digest before deploying `docker-compose.yaml`. Never provide secrets at build time.
+The dashboard receives OAuth/session secrets, the poller receives only its read
+token, and backup receives its existing encrypted off-host destination settings.
+
+The cutover requires GitHub sign-in again with repository consent; previous
+AutoCraft sessions are not imported. The old authentication database and review/
+operations ledgers remain intact, with no worker mount or execution path.
+Readiness is `/readyz`; `/freshz` reports stale/incomplete synchronization.
+
+Before deployment, capture and restore-check a consistent mirror snapshot and
+record the source SHA, immutable image and retained volume names. Roll back by
+restoring the prior deployment source/image while retaining the mirror and the
+AI-retired Compose configuration; never enable old workers. The Pages origin,
+manifest identity and token cache remain separate from the hosted installation.
+
+`LAPIS_BACKUP_EXTRA_RECIPIENT` optionally adds a second public age recipient to
+future daily backups without replacing the original key. Recovery keys belong in
+the operator's password manager; neither private key enters deployment variables.
+A separately named encrypted cutover snapshot must be downloaded and decrypted
+with the verified recovery key before changing the deployment source.

@@ -33,6 +33,8 @@ response persistence; cached evidence is age-checked again before display.
 Report provenance and worker source coordinates stay distinct, and cached queue
 rows never supply command authority or enter the public asset cache.
 
+Hosted response partitions use verified account and server identity without a browser-held GitHub token. Shared server mirror facts exclude provider permissions and environment eligibility, with account authorization before cache exposure.
+
 ### Acceptance details
 
 - Policy-versioned detail/review namespaces recompute action eligibility after upgrades while retaining eligible responses; resources publish verified results before persistence settles, drain writes before retirement and clear denied previews; persist reads, validators, assembled views and details separately from credentials, partitioned by token and repository selection; publish boards before discovery, checkpoint partial scans, serve fresh details directly and retain revision-matching details up to one day during revalidation with refresh/failure feedback, while commands bypass cached data.

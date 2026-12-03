@@ -13,3 +13,6 @@ spec/book/
 .env*
 !.env.example
 .qmd/index.sqlite*
+
+dist-hosted/
+dist-server/

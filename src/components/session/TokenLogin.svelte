@@ -13,6 +13,7 @@
     error = "",
     notice = "",
     onConnect,
+    onSignIn,
     actions,
   }: {
     actions?: Snippet;
@@ -21,6 +22,7 @@
     error?: string;
     notice?: string;
     onConnect: (token: string, remember: boolean) => Promise<void>;
+    onSignIn?: () => void;
   } = $props();
   let token = $state("");
   let remember = $state(true);
@@ -53,54 +55,66 @@
       </div>
     {:else}
       <p>Connect GitHub to see what needs your attention.</p>
-      <form
-        onsubmit={async (event) => {
-          event.preventDefault();
-          const entered = token;
-          token = "";
-          await onConnect(entered, remember);
-        }}
-      >
-        <label for={`${id}-token`}>GitHub token</label>
-        <Input
-          id={`${id}-token`}
-          type="password"
-          bind:value={token}
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck={false}
-          placeholder="Personal access token"
-          required
-          disabled={busy}
-        />
-        <div class="maintenance-login-remember">
-          <Checkbox
-            id={`${id}-remember`}
-            bind:checked={remember}
-            disabled={busy}
-          /><label for={`${id}-remember`}>Remember token on this device</label>
-        </div>
-        <small
-          >The remembered token is stored in this browser. Disconnect removes it
-          and the active cache.</small
-        >
+      {#if onSignIn}
         {#if error}<p role="alert">{error}</p>{/if}
-        <Button type="submit" disabled={busy || !token.trim()}
-          ><GitHubIcon />{busy ? "Connecting…" : "Connect GitHub"}</Button
+        <Button onclick={onSignIn} disabled={busy}
+          ><GitHubIcon />Sign in with GitHub</Button
         >
-      </form>
-      <p class="maintenance-muted">
-        Use repository read access for metadata, pull requests, checks, commit
-        statuses, Actions and environments. To take actions, add Pull requests
-        write, Contents write for merges, Actions write for workflows and
-        Deployments write plus eligible reviewer status for environment reviews.
-        Fine-grained tokens cover one resource owner.
-      </p>
-      <a
-        href="https://github.com/settings/personal-access-tokens"
-        target="_blank"
-        rel="noreferrer">Manage GitHub tokens</a
-      >
+        <p class="maintenance-muted">
+          GitHub credentials stay on the server. Actions use your GitHub
+          identity.
+        </p>
+      {:else}
+        <form
+          onsubmit={async (event) => {
+            event.preventDefault();
+            const entered = token;
+            token = "";
+            await onConnect(entered, remember);
+          }}
+        >
+          <label for={`${id}-token`}>GitHub token</label>
+          <Input
+            id={`${id}-token`}
+            type="password"
+            bind:value={token}
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck={false}
+            placeholder="Personal access token"
+            required
+            disabled={busy}
+          />
+          <div class="maintenance-login-remember">
+            <Checkbox
+              id={`${id}-remember`}
+              bind:checked={remember}
+              disabled={busy}
+            /><label for={`${id}-remember`}>Remember token on this device</label
+            >
+          </div>
+          <small
+            >The remembered token is stored in this browser. Disconnect removes
+            it and the active cache.</small
+          >
+          {#if error}<p role="alert">{error}</p>{/if}
+          <Button type="submit" disabled={busy || !token.trim()}
+            ><GitHubIcon />{busy ? "Connecting…" : "Connect GitHub"}</Button
+          >
+        </form>
+        <p class="maintenance-muted">
+          Use repository read access for metadata, pull requests, checks, commit
+          statuses, Actions and environments. To take actions, add Pull requests
+          write, Contents write for merges, Actions write for workflows and
+          Deployments write plus eligible reviewer status for environment
+          reviews. Fine-grained tokens cover one resource owner.
+        </p>
+        <a
+          href="https://github.com/settings/personal-access-tokens"
+          target="_blank"
+          rel="noreferrer">Manage GitHub tokens</a
+        >
+      {/if}
     {/if}
     {@render actions?.()}
   </section>

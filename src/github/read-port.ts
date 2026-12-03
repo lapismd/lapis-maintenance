@@ -19,6 +19,7 @@ import { readCachedDetail, saveCachedDetail } from "../cache/detail-cache";
 import { viewKey } from "../cache/view-cache";
 import { ResourceCache } from "../cache/resource-cache";
 import { readCoordinatorReport } from "./coordinator-report";
+import type { discoverRepositories } from "./repository-discovery";
 import { GithubSnapshots } from "./snapshot-reader";
 import { PreviewMap } from "../cache/preview-map";
 import { requiresAttention } from "../maintenance/attention";
@@ -40,6 +41,7 @@ export class GithubReadPort implements MaintenanceReadPort {
     private actor?: string,
     private cache?: ResponseCache,
     onDefaults?: (defaults: RepositoryDefault[]) => void,
+    discovery?: typeof discoverRepositories,
   ) {
     this.#reports = new ResourceCache(cache, now);
     this.#snapshots = new GithubSnapshots(
@@ -49,6 +51,7 @@ export class GithubReadPort implements MaintenanceReadPort {
       actor,
       cache,
       onDefaults,
+      discovery,
     );
   }
   seed(id: string) {

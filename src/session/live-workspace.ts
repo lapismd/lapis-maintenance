@@ -6,42 +6,63 @@ import { GithubActivityPort } from "../github/activity-port";
 import { overviewOf } from "../github/review-mapping";
 import type { GithubTransport } from "../github/transport";
 import type { GithubReadPort } from "../github/read-port";
-import type { GithubCommandPort } from "../github/command-port";
+import type { MaintenanceCommandPort } from "../maintenance/types";
+import type { ReviewReadPort } from "../maintenance/review/types";
+import type { ActivityReadPort } from "../maintenance/activity/types";
+import type { DispatchPort } from "../maintenance/dispatch/types";
 import { DispatchReads } from "../github/dispatch-reads";
 import { DispatchController } from "../maintenance/dispatch/controller.svelte";
 import type { MaintenanceController } from "../maintenance/controller.svelte";
 import type { ResponseCache } from "../cache/response-cache";
+type ReviewResources = ReviewReadPort & {
+  prefetch(id: string, signal: AbortSignal): Promise<void>;
+  dispose(): void;
+  drain(): Promise<void>;
+};
+type ActivityResources = ActivityReadPort & {
+  dispose(): void;
+  drain(): Promise<void>;
+};
+type WorkspaceReader = Pick<
+  GithubReadPort,
+  "seed" | "remember" | "version" | "hold" | "readDetails"
+>;
+export interface WorkspacePorts {
+  resources: ReviewResources;
+  events: ActivityResources;
+  dispatch: Pick<DispatchPort, "discover" | "target">;
+}
 export class LiveWorkspace {
   readonly dispatch: DispatchController;
   readonly review: ReviewController;
   readonly activity: ActivityController;
-  readonly resources: GithubReviewPort;
-  readonly events: GithubActivityPort;
+  readonly resources: ReviewResources;
+  readonly events: ActivityResources;
   constructor(
-    client: GithubTransport,
-    reader: GithubReadPort,
-    commands: GithubCommandPort,
+    client: GithubTransport | null,
+    reader: WorkspaceReader,
+    commands: MaintenanceCommandPort & { dispatch?: DispatchReads },
     inbox: MaintenanceController,
     cache: ResponseCache,
     actor: string,
     selection: () => string,
+    ports?: WorkspacePorts,
   ) {
-    const dispatch = new DispatchReads(client);
-    commands.dispatch = dispatch;
+    if (!client && !ports) throw new Error("Workspace ports are required.");
+    const dispatch = ports?.dispatch ?? new DispatchReads(client!);
+    if (dispatch instanceof DispatchReads) commands.dispatch = dispatch;
     this.dispatch = new DispatchController({
       discover: (repo, signal) => dispatch.discover(repo, signal),
       target: (repo, workflow, ref, signal) =>
         dispatch.target(repo, workflow, ref, signal),
       execute: (command, signal) => commands.execute(command, signal),
     });
-    this.resources = new GithubReviewPort(
-      client,
-      reader,
-      actor,
-      selection,
-      cache,
-    );
-    this.events = new GithubActivityPort(client, () => inbox.snapshot, cache);
+    this.resources =
+      ports?.resources ??
+      new GithubReviewPort(client!, reader, actor, selection, cache);
+    this.events =
+      ports?.events ??
+      new GithubActivityPort(client!, () => inbox.snapshot, cache);
     this.activity = new ActivityController(this.events);
     this.review = new ReviewController(
       () =>
