@@ -1,5 +1,7 @@
 # Dashboard
 
+The seven deprecated Deno roots in the reviewed coordinator monitoring exclusion list are absent from defaults, searchable selections, sidebar, Inbox and Operations, including retained offline observations. Their audit history remains stored; the active Lapis AI and Terminal replacements remain visible.
+
 The hosted deployment retains these components while ordinary reads use only
 synchronized server observations; repository defaults update from synchronized
 coverage after initial account collection, without a browser GitHub transport.

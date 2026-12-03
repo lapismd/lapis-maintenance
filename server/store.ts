@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { openMirror } from "./sync/mirror.mjs";
 import { setRepositories } from "./sync/github.mjs";
+import { activeRepository } from "../src/maintenance/retired-repositories";
 
 /** Extends the existing mirror; never drops AutoCraft snapshots or ledgers. */
 export function openStore(
@@ -31,7 +32,9 @@ export function repositoryNames(db: DatabaseSync): string[] {
         "SELECT repository FROM maintenance_repositories ORDER BY repository",
       )
       .all() as { repository: string }[]
-  ).map((row) => row.repository);
+  )
+    .map((row) => row.repository)
+    .filter(activeRepository);
 }
 export function hydrateRepositories(db: DatabaseSync) {
   const names = repositoryNames(db);
@@ -53,7 +56,7 @@ export function saveRepositories(
     const insert = db.prepare(
       "INSERT INTO maintenance_repositories VALUES (?,?)",
     );
-    for (const name of names) insert.run(name, now);
+    for (const name of names.filter(activeRepository)) insert.run(name, now);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");

@@ -1,5 +1,7 @@
 # Controller and ports
 
+Before exposing cached or freshly synchronized snapshots, project out the seven reviewed deprecated Deno repositories from repository, item and issue lists. Operations applies the same exclusion to coordinator rows and owner-scoped publications without altering the immutable source report or command authority.
+
 Hosted adapters preserve these controllers while consuming durable server
 observations. A missing resource remains loading through bounded same-origin
 polling; stale or failed collection is explicit and cannot authorize commands.

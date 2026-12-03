@@ -3,6 +3,7 @@
   import * as Accordion from "@lapismd/design-core/shadcn/accordion";
   import { Check, FolderGit2, Plus } from "@lucide/svelte";
   import { validRepository } from "../../github/models";
+  import { activeRepository } from "../../maintenance/retired-repositories";
   let {
     title,
     candidates,
@@ -21,10 +22,17 @@
   const rows = $derived(
     [...new Set(candidates)]
       .toSorted()
-      .filter((repo) => repo.toLowerCase().includes(query.toLowerCase())),
+      .filter(
+        (repo) =>
+          activeRepository(repo) &&
+          repo.toLowerCase().includes(query.toLowerCase()),
+      ),
   );
   const canAdd = $derived(
-    allowNew && validRepository(query) && !candidates.includes(query),
+    allowNew &&
+      validRepository(query) &&
+      activeRepository(query) &&
+      !candidates.includes(query),
   );
 </script>
 

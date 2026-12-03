@@ -4,6 +4,7 @@ import {
   type RepositoryActionState,
 } from "./repository-actions";
 import { OperatorReports } from "./operator-report.svelte";
+import { activeSnapshot } from "./retired-repositories";
 import { MaintenanceCommands } from "./commands.svelte";
 import { patchRepository } from "./repository-snapshot";
 import {
@@ -136,11 +137,11 @@ export class MaintenanceController {
         force,
         onProgress: (snapshot) => {
           if (!this.#disposed && generation === this.#readSequence)
-            this.snapshot = snapshot;
+            this.snapshot = activeSnapshot(snapshot);
         },
       });
       if (this.#disposed || generation !== this.#readSequence) return;
-      this.snapshot = snapshot;
+      this.snapshot = activeSnapshot(snapshot);
       this.phase = "ready";
       if (this.selectedId) {
         if (snapshot.items.some((i) => i.id === this.selectedId))

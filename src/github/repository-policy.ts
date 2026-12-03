@@ -1,4 +1,5 @@
 import { validRepository, type RepositoryDefault } from "./models";
+import { activeRepository } from "../maintenance/retired-repositories";
 
 const record = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -44,5 +45,7 @@ export function repositoryDefaults(config: unknown): RepositoryDefault[] {
     ))
       defaults.delete(repository);
   }
-  return [...defaults.values()];
+  return [...defaults.values()].filter((row) =>
+    activeRepository(row.repository),
+  );
 }

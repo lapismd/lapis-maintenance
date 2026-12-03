@@ -7,6 +7,7 @@
   import { Settings2 } from "@lucide/svelte";
   import type { MaintenanceSession } from "../../session/session.svelte";
   import { validRepository } from "../../github/models";
+  import { activeRepository } from "../../maintenance/retired-repositories";
   let {
     session,
   }: {
@@ -25,7 +26,7 @@
       text
         .split(/[\n,]/)
         .map((value) => value.trim())
-        .filter(Boolean),
+        .filter((value) => value && activeRepository(value)),
     ),
   ];
 </script>

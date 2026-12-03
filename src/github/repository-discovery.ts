@@ -1,5 +1,6 @@
 import type { RepositoryCoverage } from "../maintenance/types";
 import { repositoryDefaults } from "./repository-policy";
+import { activeRepository } from "../maintenance/retired-repositories";
 import {
   validRepository,
   type RepositoryDefault,
@@ -40,7 +41,11 @@ export async function discoverRepositories(
     defaults.map((entry) => [entry.repository, entry]),
   );
   for (const repository of preferences.additions)
-    if (validRepository(repository) && !repositories.has(repository))
+    if (
+      validRepository(repository) &&
+      activeRepository(repository) &&
+      !repositories.has(repository)
+    )
       repositories.set(repository, { repository });
   for (const repository of preferences.exclusions)
     repositories.delete(repository);

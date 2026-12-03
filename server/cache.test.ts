@@ -18,6 +18,24 @@ function store() {
   stores.push(db);
   return db;
 }
+it("omits deprecated Deno repositories from retained and newly saved discovery", () => {
+  const db = store();
+  db.prepare("INSERT INTO maintenance_repositories VALUES (?,?)").run(
+    "lapismd/ai-host",
+    Date.now(),
+  );
+  expect(repositoryNames(db)).toEqual([]);
+  saveRepositories(db, [
+    "lapismd/lapis-ai",
+    "lapismd/ai-controller",
+    "lapismd/agent-redaction",
+    "lapismd/lapis-terminal",
+  ]);
+  expect(repositoryNames(db)).toEqual([
+    "lapismd/lapis-ai",
+    "lapismd/lapis-terminal",
+  ]);
+});
 it("atomically replaces a shared cache key when background resource reads finish together", async () => {
   const db = store(),
     cache = new SqliteCache(db, "account");

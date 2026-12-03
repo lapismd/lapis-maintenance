@@ -1,5 +1,7 @@
 # Hosting and offline behavior
 
+Both PWA hosts omit deprecated Deno roots from retained presentation and new selection; hosted poller hydration uses the identical retirement policy. No history or user data is deleted as part of retiring these repository views.
+
 ## LM-HOST-001 — Static Pages PWA
 
 **Requirement.** The application MUST be installable as a static GitHub Pages PWA under
