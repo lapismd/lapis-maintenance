@@ -1,0 +1,64 @@
+x-common: &common
+  image: ${LAPIS_MAINTENANCE_IMAGE:?Set the qualified Maintenance image by sha256 digest}
+  restart: unless-stopped
+  init: false
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  read_only: true
+  tmpfs: [/tmp:mode=1777]
+  volumes:
+    - mirror:/data
+
+services:
+  dashboard:
+    <<: *common
+    expose: ["3005"]
+    environment:
+      LAPIS_ORIGIN: https://autocraft.lapis.md
+      LAPIS_OAUTH_CLIENT_ID: ${LAPIS_OAUTH_CLIENT_ID:?required}
+      LAPIS_OAUTH_CLIENT_SECRET: ${LAPIS_OAUTH_CLIENT_SECRET:?required}
+      LAPIS_SESSION_KEY: ${LAPIS_SESSION_KEY:?required}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3005/readyz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+  poller:
+    <<: *common
+    command: ["/app/dist-server/poller.mjs"]
+    environment:
+      LAPIS_GITHUB_READ_TOKEN: ${LAPIS_GITHUB_READ_TOKEN:?required}
+  backup:
+    <<: *common
+    command: ["/app/dist-server/backup.mjs"]
+    environment:
+      LAPIS_BACKUP_REMOTE: ${LAPIS_BACKUP_REMOTE:?required}
+      LAPIS_BACKUP_RECIPIENT: ${LAPIS_BACKUP_RECIPIENT:?required}
+      LAPIS_BACKUP_EXTRA_RECIPIENT: ${LAPIS_BACKUP_EXTRA_RECIPIENT:-}
+      RCLONE_CONFIG_LAPIS_TYPE: s3
+      RCLONE_CONFIG_LAPIS_PROVIDER: Other
+      RCLONE_CONFIG_LAPIS_ENDPOINT: ${LAPIS_S3_ENDPOINT:?required}
+      RCLONE_CONFIG_LAPIS_ACCESS_KEY_ID: ${LAPIS_S3_ACCESS_KEY_ID:?required}
+      RCLONE_CONFIG_LAPIS_SECRET_ACCESS_KEY: ${LAPIS_S3_SECRET_ACCESS_KEY:?required}
+      RCLONE_CONFIG_LAPIS_REGION: ${LAPIS_S3_REGION:-auto}
+      RCLONE_CONFIG_LAPIS_NO_CHECK_BUCKET: "true"
+      RCLONE_CONFIG: /dev/null
+
+volumes:
+  mirror:
+    external: true
+    name: yryp3sclksmdf5bhyldymkv7_mirror
+  # Historical ledgers stay intact and are never mounted by the replacement.
+  reviews:
+    external: true
+    name: yryp3sclksmdf5bhyldymkv7_reviews
+  operations:
+    external: true
+    name: yryp3sclksmdf5bhyldymkv7_operations

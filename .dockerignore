@@ -1,0 +1,14 @@
+.jj
+.git
+node_modules
+dist
+dist-hosted
+dist-server
+storybook-static
+spec/book
+.local
+.env*
+test-results
+playwright-report
+
+.qmd

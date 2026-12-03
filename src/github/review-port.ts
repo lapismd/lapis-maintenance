@@ -19,7 +19,10 @@ export class GithubReviewPort implements ReviewReadPort {
   readonly resources: ResourceCache;
   constructor(
     private client: GithubTransport,
-    private reader: GithubReadPort,
+    private reader: Pick<
+      GithubReadPort,
+      "seed" | "remember" | "version" | "hold" | "readDetails"
+    >,
     private actor: string,
     private selection: () => string,
     cache?: ResponseCache,

@@ -12,3 +12,5 @@
 - [Hosting and offline](hosting.md)
 - [Slice tracker](slices.md)
 - [Verification](verification.md)
+
+- [Hosted service](server.md)

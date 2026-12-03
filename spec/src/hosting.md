@@ -11,3 +11,18 @@
 - One worker supplies isolation headers and caches only the versioned public app asset inventory; authenticated requests, credentials, repository data, unknown URLs and Storybook never enter CacheStorage, and offline startup shows a reconnect shell without authentication or cached account data.
 - Bound isolation bootstrap waiting and reloads, including delayed worker registration, migrate the former isolation worker, and keep updates waiting for explicit reload without interrupting forms or commands, exposed as an accessible borderless icon-only Update control with a filled up arrow; preserve older clients, prune obsolete asset versions once they are no longer needed, and cache only the app's own assets.
 - Pinned CI verifies installation metadata, subpaths, hash/reload, offline/cache boundaries, settled reconnect authentication, migration and deferred updates before publishing checked main output; closed-app monitoring and a hosted service remain deferred; limited individually validated batches are governed by LM-ACT-003.
+
+## LM-HOST-002 — Hosted Maintenance PWA
+
+**Requirement.** The hosted application MUST use the same Maintenance components and controllers as Pages at [autocraft.lapis.md](https://autocraft.lapis.md), backed by server data and GitHub OAuth.
+
+Offline shell matching ignores workspace fragments on navigation requests. Initial worker installation never advertises an Update control; only a waiting replacement while the page already has a controller offers explicit activation.
+
+Hosted workflow discovery validates its numeric identity, branch/tag ref and
+commit before provider reads, alongside the existing fresh command authority.
+
+### Acceptance details
+
+- Root-based manifest, public versioned app assets and a public offline shell retain installation, hash routes, themes and explicit deferred updates; APIs and auth routes never enter CacheStorage.
+- Pages retains its subpath, token mode and fixture-only Storybook, while the hosted browser receives no GitHub credentials.
+- Deploy an immutable Maintenance image into the existing Coolify resource with retained mirror storage, encrypted backups and readiness/freshness checks; AI workers remain disabled during cutover and rollback.

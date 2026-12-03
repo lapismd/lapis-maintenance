@@ -11,7 +11,7 @@ export default mergeConfig(
           extends: true,
           test: {
             name: "unit",
-            include: ["src/**/*.test.ts"],
+            include: ["src/**/*.test.ts", "server/**/*.test.ts"],
             exclude: ["src/**/*.browser.test.ts"],
             environment: "node",
           },

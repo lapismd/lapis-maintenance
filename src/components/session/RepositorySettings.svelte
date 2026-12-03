@@ -12,7 +12,9 @@
     session,
   }: {
     session: Pick<MaintenanceSession, "selection" | "configure"> &
-      Partial<Pick<MaintenanceSession, "repositoryDefaults">>;
+      Partial<Pick<MaintenanceSession, "repositoryDefaults">> & {
+        discoveryLabel?: string;
+      };
   } = $props();
   let open = $state(false),
     additions = $state(""),
@@ -68,8 +70,9 @@
   <Dialog.Content>
     <Dialog.Header
       ><Dialog.Title>Repository settings</Dialog.Title><Dialog.Description
-        >Defaults follow dependency-automation's current allowlist. Select
-        repositories below or enter additional owner/repository names.</Dialog.Description
+        >{session.discoveryLabel ??
+          "Defaults follow dependency-automation’s current allowlist."} Select repositories
+        below or enter additional owner/repository names.</Dialog.Description
       ></Dialog.Header
     >
     <fieldset class="repository-defaults">

@@ -77,6 +77,8 @@ It supplies host-owned refresh, navigation and manual-workflow discovery to
 Operations without allowing coordinator report content to create command
 authority.
 
+Hosted adapters supply the same independent review resources and command contracts with shared host-owned controllers, prefetch and disposal.
+
 ### Acceptance details
 
 - Session-owned live adapters cache overview, current-head checks, pending approvals and paginated activity independently, showing warm previews synchronously and retaining stale content while revalidating; changed heads clear mismatched checks and optional failures do not remove unrelated capabilities.

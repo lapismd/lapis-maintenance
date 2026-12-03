@@ -78,6 +78,8 @@ async function asset(request) {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  // Installed start URLs and workspace hashes identify the same public shell.
+  url.hash = "";
   if (
     request.method !== "GET" ||
     request.headers.has("Authorization") ||

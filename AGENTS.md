@@ -5,6 +5,20 @@ Apply the parent workspace guidance. This repository owns the maintenance UI,
 controller, adapters, and hosting configuration; shared component fixes belong
 to their owning Design Core or Agent/Repository UI package.
 
+## Hosted replacement — 2026-12-03
+
+The user authorized the server-backed Maintenance replacement and production
+cutover at autocraft.lapis.md, with the existing Pages token PWA retained.
+
+- Keep one set of presentation components/controllers with injectable host ports;
+  server transports, OAuth credentials, durable sync and commands belong in server/.
+- The dedicated poller remains read-only; only explicit user commands use server-held
+  GitHub user authorization with the existing fresh preflight and immutable targets.
+- Both deployments exclude AI queues/workers; retain the old fork and ledgers only
+  as reference and never restore workers during rollback.
+- Qualification includes both PWA bases, hosted server tests, cold image acceptance,
+  normal functional/accessibility lanes and the specification gate; no screenshots.
+
 ## Current follow-up boundary — 2026-11-14
 
 The user approved continuing the reviewed UI into the real application on

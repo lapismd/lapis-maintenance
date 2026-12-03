@@ -5,13 +5,13 @@ import type {
 } from "../maintenance/review/types";
 import type { MaintenanceCommandPort } from "../maintenance/types";
 import type { GithubReadPort } from "./read-port";
-import type { GithubReviewPort } from "./review-port";
+import type { ReviewReadPort } from "../maintenance/review/types";
 import type { MaintenanceController } from "../maintenance/controller.svelte";
 import { retainedCommandTarget } from "./review-target";
 export class GithubReviewCommands implements ReviewCommandPort {
   constructor(
-    private reader: GithubReadPort,
-    private resources: GithubReviewPort,
+    private reader: Pick<GithubReadPort, "seed" | "remember">,
+    private resources: ReviewReadPort,
     private commands: MaintenanceCommandPort,
     private inbox: MaintenanceController,
   ) {}

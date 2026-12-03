@@ -31,6 +31,7 @@ export class GithubSnapshots {
     private actor?: string,
     private cache?: ResponseCache,
     private onDefaults?: (defaults: RepositoryDefault[]) => void,
+    private discovery = discoverRepositories,
   ) {
     this.scopes = new RepositoryRefreshes(
       client,
@@ -89,7 +90,7 @@ export class GithubSnapshots {
         );
         if (fresh) {
           if (this.onDefaults) {
-            const discovered = await discoverRepositories(
+            const discovered = await this.discovery(
               this.client,
               selection,
               signal,
@@ -109,7 +110,7 @@ export class GithubSnapshots {
           validatedAt = Math.min(validatedAt, time);
         },
       };
-      const { repositories, coverage, defaults } = await discoverRepositories(
+      const { repositories, coverage, defaults } = await this.discovery(
         this.client,
         selection,
         signal,
