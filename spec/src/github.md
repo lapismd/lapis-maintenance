@@ -72,13 +72,12 @@ the immutable holds, waits, qualification and ownership fields remain authority.
 - Unsupported, missing, malformed, older-than-24-hour, future-dated and policy-revision-mismatched reports remain explicit and never authorize writes.
 - Expose only the versioned public report contract, keep private coverage opaque and preserve browser credentials within the existing session transport without forwarding them to coordinator Actions.
 
-## LM-GH-005 — Read-only AutoCraft queue evidence
+## LM-GH-005 — Retired AI queue
 
-**Requirement.** The authenticated host MUST lazily read the private AutoCraft operations report as bounded presentation evidence without granting command authority.
+**Requirement.** Both Maintenance hosts MUST exclude AI queue presentation and inference services.
 
 ### Acceptance details
 
-- Resolve the private report branch to immutable bytes through the existing user-token transport, retain report/worker source identities separately, compare the worker source to current main and match the SHA-256 digest of its operations policy.
-- Validate schema, kind, exact PR/workflow URLs, immutable heads, typed receipt identities/outcomes/times, duplicate targets, coverage and field bounds within 512 KiB; discard unknown fields before caching.
-- Label reports older than thirty minutes, future-dated by over one minute or policy-mismatched as stale; missing, denied, unsupported or unverifiable evidence remains explicit without granting command authority or disabling manual controls.
-- Keep raw bytes out of response persistence, age-check token-partitioned validated projections and cancel/fence superseded or disconnected requests independently of coordinator loading and cached inbox startup.
+- Operations retains dependency/release evidence, open issues and explicit manual controls.
+- No queue panel, private AutoCraft report read or background AI request starts during mounting, navigation or refresh.
+- Historical source and verification records remain reference evidence, never an execution path.

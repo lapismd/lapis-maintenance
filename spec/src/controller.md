@@ -44,11 +44,8 @@ Application build identity is static public presentation metadata under
 LM-UI-001, independent of repository/card revisions and command authority. Its
 short commit label links to the full application source commit.
 
-AutoCraft queue evidence has its own lazy, cancellable host resource alongside
-coordinator evidence. Operations navigation/refresh may request both independently;
-a failed coordinator read does not prevent AutoCraft presentation. Clear both on
-disconnect and fence stale completions after disposal. Neither report changes
-command capabilities or the immutable targets captured by existing manual controls.
+The 2026-12-03 migration retires AutoCraft queue resources. Coordinator resources
+remain independently cancellable; no AI resource starts on refresh or navigation.
 
 ### Acceptance details
 
