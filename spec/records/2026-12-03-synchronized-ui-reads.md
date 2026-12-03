@@ -33,6 +33,17 @@ checks with QMD semantic search available. Canonical atomicity and chapter
 mapping diagnostics exposed during the specification expansion were corrected
 without changing the gates.
 
-Cold immutable image and production deployment qualification remain pending;
-the existing GitHub repository-consent approval is still required for real
-signed-in account acceptance.
+## Release and production evidence
+
+- PR #31 merged exact checked head `ff2e07bd6b13d43d39e77ccafa9c88ae792b2d9f`; source run `47204965439` passed check and cold image acceptance.
+- Main `e32aea1540b9f08e0c7e0d1a538ecdc6eb44450e` passed all check/image/Pages jobs in run `47206052996` and published `ghcr.io/lapismd/lapis-maintenance@sha256:f8d7a3de929a45b030dae0e3751d7b6435e441794bf792d9fe7930d7c35c55ca`.
+- An isolated production mirror copy ran this image against live GitHub with the existing read-only credential and an in-memory qualification identity; all 31 repositories were available, and after stopping the collector four synchronized resources were served with zero provider calls while an uncollected resource returned 202, with database integrity preserved.
+- Coolify deployment `serofpeueftvegnubtth5dzf` finished at 21:36 UTC on 2026-12-03, preserving the mirror volume and running only dashboard/poller/backup on this immutable image.
+- Production readiness and freshness returned 200 with all 31 repositories and one active account snapshot fresh, and all 18 account display resources were collected; this is backend account evidence, while browser sign-in/installation acceptance remains separate.
+
+Intermittent resource refresh failures in production were reproduced on a private
+mirror/auth snapshot as `UNIQUE constraint failed` on a shared response key.
+The provider reads succeeded; the old cache awaited deletion before insertion,
+allowing two concurrent completions to collide. `server/cache.test.ts` concurrent
+replacement had one failure before atomic upsert and zero after, retaining entry
+and account limits. Cache-fix release evidence is recorded with its pull request.

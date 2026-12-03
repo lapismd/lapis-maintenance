@@ -18,6 +18,26 @@ function store() {
   stores.push(db);
   return db;
 }
+it("atomically replaces a shared cache key when background resource reads finish together", async () => {
+  const db = store(),
+    cache = new SqliteCache(db, "account");
+  await Promise.all(
+    Array.from({ length: 8 }, (_, i) =>
+      cache.put("shared-detail", {
+        body: { revision: i },
+        fetchedAt: Date.now(),
+      }),
+    ),
+  );
+  expect((await cache.get("shared-detail"))?.body).toEqual({ revision: 7 });
+  expect(
+    db
+      .prepare(
+        "SELECT count(*) AS n FROM maintenance_responses WHERE partition='account' AND key='shared-detail'",
+      )
+      .get()!.n,
+  ).toBe(1);
+});
 it("shares only current provider-independent facts and isolates account authority", async () => {
   const db = store(),
     mirror = new SqliteCache(db, "mirror"),
