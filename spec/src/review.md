@@ -6,6 +6,12 @@
 
 The shared repository navigation and Run workflow picker follow LM-UI-004; the main PR shell preserves branch-status filters when returning to its board.
 
+Repository-name links throughout Operations use the same host-owned landing-page
+navigation as sidebar selection. The review host closes any selected PR workspace
+and inspector before displaying the chosen repository. Plain, modified and
+new-tab link activation retain the canonical repository hash route; immutable
+commit, branch, manifest and GitHub resource links remain external.
+
 PR descriptions render through public full-width Markdown content, without Mira's
 centered note column. Headings, links, lists, tables and code retain semantic
 formatting, comment markers stay hidden, safe HTML policy keeps active content

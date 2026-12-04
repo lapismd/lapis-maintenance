@@ -1,6 +1,8 @@
 <script lang="ts">
   import { PackageCheck } from "@lucide/svelte";
-  import * as Table from "@lapismd/design-core/shadcn/table";
+  import { RelativeTime } from "@lapismd/design-core/shadcn/relative-time";
+  import MaintenanceList from "../maintenance-list/MaintenanceList.svelte";
+  import MaintenanceListRow from "../maintenance-list/MaintenanceListRow.svelte";
   import { RepositoryIdentifiers } from "@lapismd/repository-ui/jj";
   import { copyIdentifier } from "../../maintenance/copy-identifier";
   import { publicationGroups } from "../../maintenance/publication-groups";
@@ -29,44 +31,69 @@
         summary={`${group.publications.length} verified package versions`}
         status="published"
         icon={PackageCheck}
+        detailsInset={false}
       >
         {#if !group.repository}<p class="operations-muted">
             The report does not identify a unique repository for these packages.
           </p>{/if}
-        <Table.Root
-          aria-label={`Verified versions for ${group.repository ?? "unassigned packages"}`}
+        <MaintenanceList
+          items={group.publications}
+          label={`Verified versions for ${group.repository ?? "unassigned packages"}`}
+          noun="versions"
+          storageKey={`publications:${group.repository ?? "unassigned"}`}
+          columns={[
+            {
+              id: "name",
+              label: "Package",
+              value: (publication) => publication.name,
+              sortable: true,
+            },
+            {
+              id: "version",
+              label: "Version",
+              value: (publication) => publication.version,
+              sortable: true,
+            },
+          ]}
+          identify={(publication) =>
+            `${publication.name}:${publication.version}:${publication.integrity}`}
+          emptyMessage="No verified versions match these filters."
         >
-          <Table.Header
-            ><Table.Row
-              ><Table.Head>Package</Table.Head><Table.Head>Version</Table.Head
-              ><Table.Head>Verification</Table.Head></Table.Row
-            ></Table.Header
-          >
-          <Table.Body>
-            {#each group.publications as publication (`${publication.name}:${publication.version}:${publication.integrity}`)}
-              <Table.Row>
-                <Table.Cell>{publication.name}</Table.Cell>
-                <Table.Cell
-                  ><a
-                    class="operations-inline-link"
-                    href={`https://www.npmjs.com/package/${encodeURIComponent(publication.name)}/v/${encodeURIComponent(publication.version)}`}
-                    target="_blank"
-                    rel="noopener noreferrer">{publication.version}</a
-                  ></Table.Cell
+          {#snippet row(publication, expanded)}
+            <MaintenanceListRow {expanded} tone="success">
+              {#snippet leading()}<PackageCheck size={16} />{/snippet}
+              {#snippet title()}
+                <span>{publication.name}</span>
+                <a
+                  href={`https://www.npmjs.com/package/${encodeURIComponent(publication.name)}/v/${encodeURIComponent(publication.version)}`}
+                  target="_blank"
+                  rel="noopener noreferrer">{publication.version}</a
                 >
-                <Table.Cell
-                  ><RepositoryIdentifiers
-                    placement="inline"
-                    copyText={copyIdentifier}
-                    commitId={publication.integrity}
-                    commitLabel="package integrity"
-                    commitChipLabel="Integrity"
-                  /></Table.Cell
-                >
-              </Table.Row>
-            {/each}
-          </Table.Body>
-        </Table.Root>
+              {/snippet}
+              {#snippet metadata()}
+                {#if publication.publishedAt}<span
+                    >Published <RelativeTime
+                      timestamp={publication.publishedAt}
+                    /></span
+                  >{:else}<span>Publication date unavailable</span>{/if}
+                {#if publication.registryObservedAt}<span
+                    >Registry checked <RelativeTime
+                      timestamp={publication.registryObservedAt}
+                    /></span
+                  >{/if}
+              {/snippet}
+              {#snippet trailing()}
+                <RepositoryIdentifiers
+                  placement="inline"
+                  copyText={copyIdentifier}
+                  commitId={publication.integrity}
+                  commitLabel="package integrity"
+                  commitChipLabel="Integrity"
+                />
+              {/snippet}
+            </MaintenanceListRow>
+          {/snippet}
+        </MaintenanceList>
       </OperationsTimelineItem>
     {:else}<li class="operations-empty">
         No verified publications in this view.

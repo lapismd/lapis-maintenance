@@ -70,7 +70,6 @@ it("starts with attention open, moves Operations filters into the header and gro
       /^Automation decisions/,
       /^Verified publications/,
       /^Open GitHub issues/,
-      /^Coverage gaps/,
     ])
       await expect
         .element(page.getByRole("button", { name }))
@@ -91,11 +90,11 @@ it("starts with attention open, moves Operations filters into the header and gro
         exact: true,
       })
       .click();
-    const table = page.getByRole("table", {
+    const table = page.getByRole("region", {
       name: "Verified versions for lapismd/mira-mde",
     });
     await expect.element(table).toBeVisible();
-    expect(table.element().querySelectorAll("tbody tr")).toHaveLength(2);
+    expect(table.element().querySelectorAll("li")).toHaveLength(2);
     await expect
       .element(page.getByRole("link", { name: "0.0.2", exact: true }))
       .toHaveAttribute(
@@ -113,7 +112,7 @@ it("starts with attention open, moves Operations filters into the header and gro
         }),
       )
       .toBeVisible();
-    expect(table.element().querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(table.element().querySelectorAll("li")).toHaveLength(1);
     expect(execute).not.toHaveBeenCalled();
   } finally {
     controller.dispose();

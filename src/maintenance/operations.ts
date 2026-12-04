@@ -1,3 +1,4 @@
+import { collectionNode } from "./coordinator-coverage";
 import { scopedEvidence } from "./scoped-admission";
 import { activeRepository } from "./retired-repositories";
 import type { CoordinatorEvidence, WaveNode } from "./operator-types";
@@ -46,14 +47,35 @@ export function operationsScope(
     (!repositories.length || repositories.includes(repository)) &&
     (!query ||
       `${repository} ${text}`.toLowerCase().includes(query.toLowerCase()));
+  const report = evidence ? scopedEvidence(evidence).report : undefined;
   const nodes =
-    (evidence ? scopedEvidence(evidence).report : undefined)?.nodes.filter(
-      (n) =>
+    report?.nodes
+      .map((n) => collectionNode(n, !!report.coverage.length))
+      .filter((n) =>
         matches(
           n.repository,
           `${n.status} ${n.acceptance.reason} ${n.ownership.reason} ${n.holds.join(" ")} ${JSON.stringify(n.attention ?? [])} ${n.scopedAdmission ? JSON.stringify(n.scopedAdmission) : ""}`,
         ),
-    ) ?? [];
+      ) ?? [];
+  const coverage =
+    report?.coverage.filter((gap) => {
+      const text = `Coordinator collection dependency planning ${gap.reason}`;
+      const affected =
+        gap.scope === "dependency-chain"
+          ? new Set(gap.affectedRepositories ?? [])
+          : null;
+      return (
+        report.nodes.some(
+          (node) =>
+            (!affected || affected.has(node.repository)) &&
+            matches(node.repository, text),
+        ) ||
+        (!report.nodes.length &&
+          !repositories.length &&
+          !states.length &&
+          (!query || text.toLowerCase().includes(query.toLowerCase())))
+      );
+    }) ?? [];
   const issues =
     snapshot?.issues?.filter((i) => matches(i.repository, i.title)) ?? [];
   return {
@@ -61,6 +83,8 @@ export function operationsScope(
     nodes,
     issues,
     attention: nodes.filter(operationNeedsAttention),
+    coverage,
+    collectionAttention: coverage.length ? 1 : 0,
   };
 }
 export function operationTone(status: string) {

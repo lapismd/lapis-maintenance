@@ -24,6 +24,7 @@
     scoped = false,
     refreshError = "",
     currentState = false,
+    collectionCoverage,
   }: {
     part?: "page" | "attention" | "footer";
     shell?: boolean;
@@ -37,6 +38,7 @@
     scoped?: boolean;
     refreshError?: string;
     currentState?: boolean;
+    collectionCoverage?: "global" | "dependency-chain";
   } = $props();
   const snapshot = untrack(() =>
     scoped
@@ -47,13 +49,58 @@
   );
   snapshot.coordinator!.state = untrack(() => state);
   untrack(() => {
+    if (!collectionCoverage) return;
+    const report = snapshot.coordinator!.report!;
+    report.nodes = report.nodes.slice(0, 2).map((node) => ({
+      ...node,
+      status: "held",
+      updates: [],
+      waits: [],
+      branchHolds: [],
+      holds: ["incomplete public source coverage"],
+      acceptance: { state: "qualified", reason: "Current checks passed." },
+      ownership: { state: "bot-owned", reason: "No manual branch work." },
+      attention: [
+        {
+          code: "explicit-hold",
+          category: "other",
+          summary: "incomplete public source coverage",
+          detail: "incomplete public source coverage",
+          remediation:
+            "Review this hold in the source repository, then refresh coordinator evidence.",
+        },
+      ],
+    }));
+    const source = report.nodes[0]!;
+    report.coverage = [
+      {
+        opaqueId: "d".repeat(64),
+        reason:
+          collectionCoverage === "global"
+            ? "source unavailable; held"
+            : "source metadata unavailable; ownership verified",
+        scope: collectionCoverage,
+        affectedRepositories: report.nodes.map((n) => n.repository),
+        ...(collectionCoverage === "dependency-chain"
+          ? { repository: source.repository, sourceSha: source.sourceSha }
+          : {}),
+      },
+    ];
+    report.operations = [];
+    report.releases = [];
+    report.publications = [];
+    snapshot.issues = [];
+  });
+  untrack(() => {
     if (!currentState || !snapshot.coordinator?.report) return;
-    snapshot.coordinator.report.publications.push({
-      name: "@example/foundation",
-      version: "1.0.1",
-      integrity: "sha512-fixture",
-    });
-    snapshot.coordinator.report.releases[0]!.version = "1.0.1";
+    if (!collectionCoverage) {
+      snapshot.coordinator.report.publications.push({
+        name: "@example/foundation",
+        version: "1.0.1",
+        integrity: "sha512-fixture",
+      });
+      snapshot.coordinator.report.releases[0]!.version = "1.0.1";
+    }
     snapshot.repositories = snapshot.coordinator.report.nodes.map((node) => ({
       repository: node.repository,
       available: true,

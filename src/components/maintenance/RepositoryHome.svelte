@@ -122,6 +122,7 @@
     </Tabs.Content>
     <Tabs.Content value="pull-requests" class="review-tab-content"
       ><RepositoryQueue
+        repository={home.repository}
         items={home.pullRequests}
         kind="pull-request"
         now={controller.snapshot?.fetchedAt}
@@ -130,6 +131,7 @@
     >
     <Tabs.Content value="workflows" class="review-tab-content"
       ><RepositoryQueue
+        repository={home.repository}
         items={home.workflows}
         kind="workflow"
         now={controller.snapshot?.fetchedAt}
@@ -137,7 +139,10 @@
       /></Tabs.Content
     >
     <Tabs.Content value="releases" class="review-tab-content">
-      {#if home.releases.length}<RepositoryReleases releases={home.releases} />
+      {#if home.releases.length}<RepositoryReleases
+          releases={home.releases}
+          repository={home.repository}
+        />
       {:else}
         <p class="review-muted">
           No coordinator release is recorded for this repository.

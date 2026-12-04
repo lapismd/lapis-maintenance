@@ -30,7 +30,9 @@
       controller.query,
     ),
   );
-  const count = $derived(scope.attention.length + scope.issues.length);
+  const count = $derived(
+    scope.attention.length + scope.issues.length + scope.collectionAttention,
+  );
 </script>
 
 <div class="maintenance-navigation-entry">

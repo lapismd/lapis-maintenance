@@ -33,12 +33,15 @@
         >
       </span>
       <Badge
-        aria-label={`${scope.attention.length + scope.issues.length} items need attention`}
+        aria-label={`${scope.attention.length + scope.issues.length + scope.collectionAttention} items need attention`}
         variant="secondary"
-        >{scope.attention.length + scope.issues.length}</Badge
+        >{scope.attention.length +
+          scope.issues.length +
+          scope.collectionAttention}</Badge
       >
       <span class="operations-attention-counts"
-        >{scope.attention.length} operations · {scope.issues.length} open issues</span
+        >{scope.attention.length} operations · {scope.issues.length} open issues{#if scope.collectionAttention}
+          · 1 collection problem{/if}</span
       >
       <Button
         variant="ghost"

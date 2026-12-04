@@ -26,6 +26,10 @@
   import OperationsEvidence from "./OperationsEvidence.svelte";
   import OperationsStatus from "./OperationsStatus.svelte";
   import "./operations.css";
+  import {
+    repositoryNavigation,
+    provideRepositoryNavigation,
+  } from "../maintenance/repository-navigation";
   let {
     controller,
     dispatch,
@@ -35,6 +39,10 @@
     dispatch?: DispatchController;
     sessionMode?: "demo" | "github";
   } = $props();
+  if (!repositoryNavigation())
+    provideRepositoryNavigation((repository) =>
+      controller.openRepository(repository),
+    );
   const disclosures = new OperationsDisclosures();
   setContext(operationsDisclosureKey, disclosures);
   const rawEvidence = $derived(
@@ -104,6 +112,7 @@
       {#if report}<OperationsReport
           {report}
           nodes={scope.nodes}
+          coverage={scope.coverage}
           matches={scope.matches}
           {controller}
           evidenceState={evidence?.state ?? "unavailable"}

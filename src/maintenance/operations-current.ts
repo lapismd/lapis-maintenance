@@ -145,6 +145,8 @@ export function currentCoordinatorPresentation(
   current: CurrentRepositoryOperation,
 ): CurrentCoordinatorPresentation {
   const summary = attentionReason(node);
+  if (node.status === "collection-wait")
+    return { status: node.status, summary };
   if (
     !current.pullRequests.known ||
     current.pullRequests.count > 0 ||

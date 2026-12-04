@@ -1,10 +1,5 @@
 <script lang="ts">
-  import {
-    Rocket,
-    GitBranch,
-    GitCommitHorizontal,
-    CircleAlert,
-  } from "@lucide/svelte";
+  import { Rocket, GitBranch, GitCommitHorizontal } from "@lucide/svelte";
   import type { WaveReport, WaveNode } from "../../maintenance/operator-types";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
@@ -24,10 +19,12 @@
   import OperationsTimelineItem from "./OperationsTimelineItem.svelte";
   import OperationsStatus from "./OperationsStatus.svelte";
   import { repositoryDecisions } from "../../maintenance/operation-decisions";
+  import OperationsCoverage from "./OperationsCoverage.svelte";
   import OperationsPublications from "./OperationsPublications.svelte";
   let {
     report,
     nodes,
+    coverage = report.coverage,
     matches,
     controller,
     evidenceState,
@@ -35,6 +32,7 @@
   }: {
     report: WaveReport;
     nodes: WaveNode[];
+    coverage?: WaveReport["coverage"];
     matches: (repository: string, text?: string) => boolean;
     controller: MaintenanceController;
     evidenceState: string;
@@ -58,10 +56,13 @@
 <OperationsSection
   title="Downstream progress and attention"
   defaultOpen
-  count={nodes.length}
+  count={nodes.length + (coverage.length ? 1 : 0)}
   icon={GitBranch}
 >
   <ol class="operations-timeline">
+    {#if coverage.length}<OperationsCoverage
+        report={{ ...report, coverage }}
+      />{/if}
     {#each nodes as node}{@const attention =
         primaryAttention(node)}{@const current = currentRepositoryOperation(
         controller.snapshot,
@@ -199,17 +200,3 @@
   </ol>
 </OperationsSection>
 <OperationsPublications {report} {matches} />
-{#if report.coverage.length}<OperationsSection
-    title="Coverage gaps"
-    count={report.coverage.length}
-    icon={CircleAlert}
-  >
-    <ol class="operations-timeline">
-      {#each report.coverage as gap}<OperationsTimelineItem
-          title={gap.opaqueId}
-          summary="Source coverage is incomplete"
-          status="unavailable"
-          icon={CircleAlert}><p>{gap.reason}</p></OperationsTimelineItem
-        >{/each}
-    </ol>
-  </OperationsSection>{/if}

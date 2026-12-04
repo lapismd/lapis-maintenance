@@ -1,5 +1,19 @@
 # GitHub and token sessions
 
+Coordinator coverage accepts legacy opaque id/reason pairs and bounded typed global or dependency-chain receipts. Scoped sources and every affected repository must exist in the validated public node set, with matching immutable source coordinates. Unrecognized scope, extra/private coordinates, invalid arrays or inconsistent revisions fail closed before display.
+
+Optional publication and registry-observation timestamps are accepted only as
+valid ISO instants within the report's clock bound. Legacy receipts remain
+supported without invented dates. This metadata travels through the existing
+background coordinator report collection and synchronized display transport.
+
+Table presentation preferences persist separately from account credentials and
+synced snapshots, scoped by table and repository. The session-owned preference
+adapter validates and bounds stored fields, catches denied or full browser
+storage, and never persists command targets or cached resource bodies.
+Searchable table filters restore the same selected values and sort order after
+remount; their transient Command View search query is never stored.
+
 Deprecated Deno repositories remain excluded even when present in older source policy defaults or explicitly saved additions. Read selection is filtered by the same reviewed retirement set used by server discovery and presentation; active replacement repositories retain ordinary discovery and validation.
 
 Hosted display adapters poll only same-origin synchronized resource results when

@@ -100,6 +100,9 @@
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
+.operations-row-details[data-inset="false"] {
+  margin-inline: 2rem 0;
+}
 .operations-observed-at {
   display: block;
   margin-block-end: 0.5rem;
@@ -117,6 +120,9 @@
   }
   .operations-row-details {
     margin-inline-start: 2.65rem;
+  }
+  .operations-row-details[data-inset="false"] {
+    margin-inline-start: 1.75rem;
   }
   .operations-timeline > .operations-timeline-row:not(:last-child)::before {
     inset-inline-start: 1.37rem;

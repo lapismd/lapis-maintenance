@@ -34,6 +34,52 @@ it("validates optional publication ownership while preserving legacy receipts", 
   );
 });
 describe("coordinator report boundary", () => {
+  it("validates publication and registry observation dates without inventing them for legacy receipts", () => {
+    const publication = {
+      name: "@example/ui",
+      version: "1.0.0",
+      integrity: "sha512-fixture",
+      publishedAt: "2026-11-14T12:30:00.000Z",
+      registryObservedAt: new Date(now).toISOString(),
+    };
+    expect(
+      parseCoordinatorReport(
+        { ...report(), publications: [publication] },
+        revision,
+        now,
+      ).state,
+    ).toBe("current");
+    for (const field of ["publishedAt", "registryObservedAt"] as const) {
+      for (const invalid of [
+        "not-a-date",
+        "2099-01-01T00:00:00.000Z",
+        "2026-02-31T12:30:00.000Z",
+      ]) {
+        expect(
+          parseCoordinatorReport(
+            {
+              ...report(),
+              publications: [{ ...publication, [field]: invalid }],
+            },
+            revision,
+            now,
+          ).state,
+        ).toBe("unavailable");
+      }
+    }
+    const legacy = {
+      name: publication.name,
+      version: publication.version,
+      integrity: publication.integrity,
+    };
+    expect(
+      parseCoordinatorReport(
+        { ...report(), publications: [legacy] },
+        revision,
+        now,
+      ).report?.publications[0]?.publishedAt,
+    ).toBeUndefined();
+  });
   it("accepts a current version1 public report", () =>
     expect(parseCoordinatorReport(report(), revision, now).state).toBe(
       "current",
@@ -117,5 +163,52 @@ it("rejects invalid or future decision times before selecting latest repository 
     expect(parseCoordinatorReport(value, revision, now).state).toBe(
       "unavailable",
     );
+  }
+});
+
+it("validates scoped collection receipts against public report nodes", () => {
+  const node = {
+    visibility: "public",
+    repository: "lapismd/source",
+    sourceSha: revision,
+    operationId: "op",
+    status: "held",
+    holds: ["incomplete public source coverage"],
+    waits: [],
+    updates: [],
+    acceptance: { state: "unknown", reason: "collection" },
+    ownership: { state: "unknown", reason: "collection" },
+  };
+  const value = {
+    ...report(),
+    nodes: [node],
+    coverage: [
+      {
+        opaqueId: "c".repeat(64),
+        reason: "source metadata unavailable; ownership verified",
+        scope: "dependency-chain",
+        repository: node.repository,
+        sourceSha: revision,
+        affectedRepositories: [node.repository],
+      },
+    ],
+  };
+  expect(parseCoordinatorReport(value, revision, now).state).toBe("current");
+  for (const patch of [
+    { scope: "private" },
+    { repository: "lapismd/private" },
+    { sourceSha: "d".repeat(40) },
+    { affectedRepositories: [] },
+    { affectedRepositories: ["lapismd/private"] },
+    { affectedRepositories: [node.repository, node.repository] },
+    { privateRepository: "confidential" },
+  ]) {
+    expect(
+      parseCoordinatorReport(
+        { ...value, coverage: [{ ...value.coverage[0], ...patch }] },
+        revision,
+        now,
+      ).state,
+    ).toBe("unavailable");
   }
 });

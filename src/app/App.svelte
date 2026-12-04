@@ -20,12 +20,15 @@
   } from "../session/device-store";
   import { startReviewRefresh } from "../session/review-refresh";
   import { startVisibleRefresh } from "../session/visible-refresh";
+  import { BrowserTablePreferenceStore } from "../session/table-preferences";
+  import { provideTablePreferences } from "../components/maintenance-list/preferences-context";
   import {
     BrowserThemePreferenceStore,
     parseThemePreference,
     themePreferenceKey,
   } from "../session/theme-preference";
   let { pwa }: { pwa?: PwaController } = $props();
+  provideTablePreferences(new BrowserTablePreferenceStore());
   let offline = $state(!navigator.onLine);
   let restored = false;
   const hosted = import.meta.env.VITE_MAINTENANCE_HOST === "server";

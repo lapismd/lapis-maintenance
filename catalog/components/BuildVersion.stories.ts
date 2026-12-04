@@ -39,8 +39,10 @@ export const CommitLink: Story = {
     const subtitle = brand
       .querySelector(".maintenance-brand-sub")!
       .getBoundingClientRect();
-    await expect(rect.left + rect.width / 2).toBeCloseTo(
-      subtitle.left + subtitle.width / 2,
+    const label = canvasElement.ownerDocument.createRange();
+    label.selectNodeContents(version);
+    await expect(label.getBoundingClientRect().left).toBeCloseTo(
+      subtitle.left,
       0,
     );
     await expect(rect.top).toBeGreaterThanOrEqual(subtitle.bottom);

@@ -4,6 +4,9 @@ The application prebundles its public Accordion and Table component entry points
 with the existing Svelte runtime so cold app, browser and Storybook imports share
 one runtime. Operations/settings qualification includes the new disclosure,
 search and grouped-publication interactions without updating screenshot baselines.
+The shared maintenance list prebundles the public ToggleGroup entry before cold
+browser and Storybook startup. The 2026-12-04 table redesign pauses for local
+Storybook review before any PR, publication or deployment.
 
 ## LM-GOV-001 — Specification and reviewed delivery
 

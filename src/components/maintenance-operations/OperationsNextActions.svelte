@@ -143,7 +143,10 @@
           : "Open qualification issues"}</a
       >{/if}
   </div>
-  {#if category === "source-preparation"}<p class="operations-muted">
+  {#if node.status === "collection-wait"}<p class="operations-muted">
+      Dependency planning is waiting for coordinator collection. Recovery
+      details are in the Coordinator collection item.
+    </p>{:else if category === "source-preparation"}<p class="operations-muted">
       Preparation is blocked before a PR can be created. Follow the source
       change described above; rerunning a workflow cannot extend its supported
       scope.

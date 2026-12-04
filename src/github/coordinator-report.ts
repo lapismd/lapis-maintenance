@@ -1,3 +1,4 @@
+import { validCoverage } from "../maintenance/coordinator-coverage";
 import {
   validOptionalScope,
   invalidScopeReason,
@@ -27,6 +28,21 @@ const strings = (v: unknown) => list(v) && v.every(string);
 const stateReason = (v: unknown) =>
   object(v) && string(v.state) && string(v.reason);
 const repository = (v: unknown): v is string => string(v) && validRepository(v);
+const optionalTimestamp = (value: unknown, observedAt: unknown) => {
+  if (value === undefined) return true;
+  if (
+    !string(value) ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)
+  )
+    return false;
+  const time = Date.parse(value);
+  return (
+    Number.isFinite(time) &&
+    time <= Date.parse(String(observedAt)) + 60_000 &&
+    new Date(time).toISOString().replace(".000Z", "Z") ===
+      value.replace(".000Z", "Z")
+  );
+};
 /** Validate before exposing data; unsupported revisions never become current evidence. */
 export function parseCoordinatorReport(
   value: unknown,
@@ -114,9 +130,7 @@ export function parseCoordinatorReport(
   if (!nodes.every(validOptionalScope))
     return { state: "unavailable", reason: invalidScopeReason };
   if (
-    coverage.some(
-      (c) => !object(c) || !string(c.opaqueId) || !string(c.reason),
-    ) ||
+    coverage.some((c) => !validCoverage(c, nodes)) ||
     releases.some(
       (r) =>
         !object(r) ||
@@ -140,7 +154,9 @@ export function parseCoordinatorReport(
         !string(p.name) ||
         !string(p.version) ||
         !string(p.integrity) ||
-        (p.repository !== undefined && !repository(p.repository)),
+        (p.repository !== undefined && !repository(p.repository)) ||
+        !optionalTimestamp(p.publishedAt, value.observedAt) ||
+        !optionalTimestamp(p.registryObservedAt, value.observedAt),
     ) ||
     operations.some(
       (o) =>

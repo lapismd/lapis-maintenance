@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as CommandView from "@lapismd/design-core/shadcn/command-view";
   import * as Accordion from "@lapismd/design-core/shadcn/accordion";
-  import { Check, FolderGit2, Plus } from "@lucide/svelte";
+  import { SquareCheck, FolderGit2, Plus } from "@lucide/svelte";
   import { validRepository } from "../../github/models";
   import { activeRepository } from "../../maintenance/retired-repositories";
   let {
@@ -74,12 +74,15 @@
                   aria-selected={selected.includes(repository)}
                 >
                   <CommandView.ItemIcon
-                    ><FolderGit2 aria-hidden="true" /></CommandView.ItemIcon
+                    data-repository-selected={selected.includes(repository)
+                      ? "true"
+                      : "false"}
                   >
+                    {#if selected.includes(repository)}<SquareCheck
+                        aria-hidden="true"
+                      />{:else}<FolderGit2 aria-hidden="true" />{/if}
+                  </CommandView.ItemIcon>
                   <CommandView.ItemLabel>{repository}</CommandView.ItemLabel>
-                  {#if selected.includes(repository)}<Check
-                      aria-hidden="true"
-                    />{/if}
                 </div>{/snippet}
             </CommandView.Item>
           {/each}

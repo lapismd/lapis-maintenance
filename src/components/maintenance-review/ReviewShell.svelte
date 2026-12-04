@@ -1,11 +1,10 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
-  import { onDestroy, untrack } from "svelte";
+  import { onDestroy, untrack, type Snippet } from "svelte";
   import { AppShell, AppShellController } from "@lapismd/design-core/shell";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { Badge } from "@lapismd/design-core/shadcn/badge";
   import * as Breadcrumb from "@lapismd/design-core/shadcn/breadcrumb";
-  import { ArrowLeft, RefreshCw } from "@lucide/svelte";
+  import { ArrowLeft, RefreshCw, Play } from "@lucide/svelte";
   import type { PersonalProfile } from "@lapismd/repository-ui/settings";
   import MaintenanceNavigation from "../maintenance/MaintenanceNavigation.svelte";
   import MaintenanceToolbar from "../maintenance/MaintenanceToolbar.svelte";
@@ -18,7 +17,6 @@
   import type { ActivityController } from "../../maintenance/activity/controller.svelte";
   import DispatchDialog from "../maintenance-dispatch/DispatchDialog.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
-  import { Play } from "@lucide/svelte";
   import ReviewWorkspace from "./ReviewWorkspace.svelte";
   import ReviewInspector from "./ReviewInspector.svelte";
   import ReviewStatus from "./ReviewStatus.svelte";
@@ -28,6 +26,7 @@
   import "./review.css";
   import { provideFeedback } from "../feedback/context";
   import FeedbackHost from "../feedback/FeedbackHost.svelte";
+  import { provideRepositoryNavigation } from "../maintenance/repository-navigation";
   const feedback = provideFeedback();
   let {
     inbox,
@@ -111,6 +110,7 @@
     review.clearSelection();
     back();
   }
+  provideRepositoryNavigation(openRepository);
   onDestroy(() => void shell.dispose());
 </script>
 
