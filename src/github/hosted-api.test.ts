@@ -33,3 +33,38 @@ it("never polls or replays a command after an unexpected pending response", asyn
   ).rejects.toThrow("Unexpected server response");
   expect(send).toHaveBeenCalledTimes(1);
 });
+it("settles endless pending reads and hanging response bodies within twenty seconds", async () => {
+  vi.useFakeTimers();
+  for (const response of [
+    () => Promise.resolve(Response.json({ pending: true }, { status: 202 })),
+    () => Promise.resolve(new Response(new ReadableStream({ start() {} }))),
+  ]) {
+    const send = vi.fn<typeof fetch>(response);
+    const pending = new HostedApi(send).request(
+      "review",
+      {},
+      new AbortController().signal,
+    );
+    const assertion = expect(pending).rejects.toThrow(
+      /synchroniz|did not finish/,
+    );
+    await vi.advanceTimersByTimeAsync(20_001);
+    await assertion;
+    expect(vi.getTimerCount()).toBe(0);
+  }
+});
+it("bounds a lost connection and preserves caller cancellation without replay", async () => {
+  vi.useFakeTimers();
+  const send = vi.fn<typeof fetch>(() => new Promise(() => {}));
+  const api = new HostedApi(send);
+  const pending = api.identity(new AbortController().signal);
+  const assertion = expect(pending).rejects.toThrow("did not finish");
+  await vi.advanceTimersByTimeAsync(20_001);
+  await assertion;
+  const command = api.request("command", {}, new AbortController().signal);
+  const uncertain = expect(command).rejects.toThrow("outcome may be uncertain");
+  await vi.advanceTimersByTimeAsync(60_001);
+  await uncertain;
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(vi.getTimerCount()).toBe(0);
+});

@@ -8,7 +8,7 @@ export function startReviewRefresh(
       page.visibilityState !== "visible" ||
       !review.selectedId ||
       review.pending ||
-      review.resources.checks.loading
+      Object.values(review.resources).some((resource) => resource.loading)
     )
       return;
     if (

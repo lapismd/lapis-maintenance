@@ -1,5 +1,7 @@
 # Dashboard
 
+Compact inspector approval loading uses a short text status without a skeleton. Failed initial reads keep a visible explanation and Retry control in the affected section.
+
 Recovery details identify the originating admitted operation separately from the
 latest planning decision. They explain why no recorded PR outcome blocks replay,
 show the originating run and target packages, and distinguish retained branch

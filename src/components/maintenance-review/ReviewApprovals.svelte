@@ -33,6 +33,7 @@
       >
     </header>{/if}
   <ReviewResource
+    {compact}
     resourceKey={controller.selectedId ?? "none"}
     state={controller.resources.approvals}
     label="Approvals"

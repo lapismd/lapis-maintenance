@@ -193,3 +193,34 @@ it("rejects a substituted GitHub numeric identity", async () => {
   await expect(auth.identity(session)).rejects.toMatchObject({ status: 401 });
   expect(store.session(cookie)).toBeUndefined();
 });
+it("retains sign-in during rate limits and transient failures but revokes invalid credentials", async () => {
+  const store = new AuthStore(":memory:", key);
+  cleanup.push(() => store.close());
+  const cookie = store.create(user, "fixture"),
+    session = store.session(cookie)!;
+  for (const status of [403, 429, 503]) {
+    const auth = new Authentication(store, config, async () =>
+      Response.json(
+        {},
+        {
+          status,
+          headers: {
+            "x-ratelimit-reset": String(Math.ceil(Date.now() / 1000) + 3600),
+          },
+        },
+      ),
+    );
+    await expect(auth.identity(session)).rejects.toMatchObject({
+      status: 503,
+      retryAt: expect.any(Number),
+    });
+    expect(store.session(cookie)).toBeDefined();
+  }
+  const invalid = new Authentication(store, config, async () =>
+    Response.json({}, { status: 401 }),
+  );
+  await expect(invalid.identity(session)).rejects.toMatchObject({
+    status: 401,
+  });
+  expect(store.session(cookie)).toBeUndefined();
+});
