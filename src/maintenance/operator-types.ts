@@ -104,6 +104,8 @@ export interface WaveReport {
     version: string;
     integrity: string;
     repository?: string;
+    publishedAt?: string;
+    registryObservedAt?: string;
   }[];
   operations: {
     id: string;

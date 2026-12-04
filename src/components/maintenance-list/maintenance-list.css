@@ -1,0 +1,169 @@
+.maintenance-list {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+.maintenance-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  min-height: 3rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--muted) 55%, var(--card));
+}
+.maintenance-list-count {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.maintenance-list-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.maintenance-list-filter-count {
+  display: grid;
+  place-items: center;
+  min-width: 1.2rem;
+  border-radius: 1rem;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.maintenance-list-rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.maintenance-list-rows > li + li {
+  border-top: 1px solid var(--border);
+}
+.maintenance-list-row {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+}
+.maintenance-list-row:hover,
+.maintenance-list-row:focus-within {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.maintenance-list-mark {
+  display: flex;
+  padding-top: 0.2rem;
+  color: var(--muted-foreground);
+}
+.maintenance-list-row[data-tone="success"] .maintenance-list-mark {
+  color: var(--chart-2);
+}
+.maintenance-list-row[data-tone="failure"] .maintenance-list-mark {
+  color: var(--destructive);
+}
+.maintenance-list-row[data-tone="waiting"] .maintenance-list-mark {
+  color: var(--muted-foreground);
+}
+.maintenance-list-copy {
+  min-width: 0;
+}
+.maintenance-list-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.maintenance-list-title > a,
+.maintenance-list-title > button {
+  color: inherit;
+  text-decoration: none;
+}
+.maintenance-list-title > button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.maintenance-list-title > a:hover,
+.maintenance-list-title > button:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.maintenance-list-title > a:focus-visible,
+.maintenance-list-title > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.maintenance-list-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  margin-top: 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.maintenance-list-trailing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.maintenance-list-trailing > a {
+  color: var(--muted-foreground);
+}
+.maintenance-list[data-density="compact"] .maintenance-list-row {
+  align-items: center;
+  padding-block: 0.5rem;
+}
+.maintenance-list[data-density="compact"] .maintenance-list-mark {
+  padding-top: 0;
+}
+.maintenance-list[data-density="compact"] .maintenance-list-title {
+  font-size: 0.8125rem;
+}
+.maintenance-list-inset {
+  margin: 1rem 2rem 1.5rem;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .maintenance-list-inset {
+    margin-inline: 1rem;
+  }
+}
+@media (max-width: 480px) {
+  .maintenance-list-header {
+    padding-inline: 0.5rem;
+    gap: 0.35rem;
+  }
+  .maintenance-list-controls {
+    justify-content: flex-start;
+  }
+  .maintenance-list-row {
+    gap: 0.5rem;
+    padding-inline: 0.65rem;
+  }
+  .maintenance-list-trailing {
+    grid-column: 2 / -1;
+    justify-content: flex-start;
+  }
+  .maintenance-list-trailing:has(> a:only-child) {
+    grid-column: auto;
+  }
+}

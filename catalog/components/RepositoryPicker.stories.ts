@@ -22,6 +22,39 @@ export const Compact: Story = {
   render: () => ({ Component: Demo, props: { part: "picker", compact: true } }),
 };
 
+export const SelectionIcon: Story = {
+  render: () => ({ Component: Demo, props: { part: "picker" } }),
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      c.getByRole("button", { name: "Filter repositories: All repositories" }),
+    );
+    const option = await body.findByRole("option", {
+      name: "lapismd/plugin-registry",
+    });
+    const icon = option.querySelector('[data-slot="command-view-item-icon"]')!;
+    const before = option.getBoundingClientRect();
+    const leading = icon.getBoundingClientRect();
+    await userEvent.click(option);
+    await expect(option).toHaveAttribute("aria-selected", "true");
+    await expect(icon).toHaveAttribute("data-repository-selected", "true");
+    await expect(option.querySelector(":scope > svg")).toBeNull();
+    await expect(option.getBoundingClientRect().height).toBeCloseTo(
+      before.height,
+      0,
+    );
+    await expect(icon.getBoundingClientRect().left).toBeCloseTo(
+      leading.left,
+      0,
+    );
+    await userEvent.click(option);
+    await expect(option).toHaveAttribute("aria-selected", "false");
+    await expect(icon).toHaveAttribute("data-repository-selected", "false");
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
 export const BranchFilter: Story = {
   render: () => ({ Component: Demo, props: { part: "picker", compact: true } }),
   play: async ({ canvasElement }) => {

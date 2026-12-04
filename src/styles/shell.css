@@ -278,7 +278,7 @@ body {
   grid-row: 2;
   justify-self: stretch;
   display: block;
-  text-align: center;
+  text-align: start;
   padding: 0;
   color: var(--muted-foreground);
   font-size: 0.6rem;

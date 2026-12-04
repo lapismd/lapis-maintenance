@@ -4,7 +4,7 @@
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as Popover from "@lapismd/design-core/shadcn/popover";
   import * as CommandView from "@lapismd/design-core/shadcn/command-view";
-  import { Check, ChevronDown, FolderGit2 } from "@lucide/svelte";
+  import { SquareCheck, ChevronDown, FolderGit2, Layers } from "@lucide/svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   let {
     controller,
@@ -99,11 +99,14 @@
                 role="option"
                 aria-selected={!controller.repositories.length}
               >
+                <CommandView.ItemIcon
+                  >{#if !controller.repositories.length}<SquareCheck
+                      aria-hidden="true"
+                    />{:else}<Layers
+                      aria-hidden="true"
+                    />{/if}</CommandView.ItemIcon
+                >
                 <CommandView.ItemLabel>All repositories</CommandView.ItemLabel>
-                {#if !controller.repositories.length}<Check
-                    size={16}
-                    aria-hidden="true"
-                  />{/if}
               </div>
             {/snippet}
           </CommandView.Item>
@@ -124,11 +127,17 @@
                   )}
                 >
                   <CommandView.ItemIcon
-                    ><FolderGit2
-                      size={16}
-                      aria-hidden="true"
-                    /></CommandView.ItemIcon
+                    data-repository-selected={controller.repositories.includes(
+                      repo.repository,
+                    )
+                      ? "true"
+                      : "false"}
                   >
+                    {#if controller.repositories.includes(repo.repository)}<SquareCheck
+                        size={16}
+                        aria-hidden="true"
+                      />{:else}<FolderGit2 size={16} aria-hidden="true" />{/if}
+                  </CommandView.ItemIcon>
                   <CommandView.ItemLabel
                     >{repo.repository}</CommandView.ItemLabel
                   >
@@ -136,10 +145,6 @@
                     repository={repo}
                     id={`${id}-${repo.repository}`}
                   />
-                  {#if controller.repositories.includes(repo.repository)}<Check
-                      size={16}
-                      aria-hidden="true"
-                    />{/if}
                 </div>
               {/snippet}
             </CommandView.Item>

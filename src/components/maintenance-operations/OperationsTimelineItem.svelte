@@ -16,6 +16,7 @@
     secondaryStatus,
     icon: Icon = CircleDot,
     attentionCategory,
+    detailsInset = true,
     children,
   }: {
     title: string;
@@ -24,6 +25,7 @@
     secondaryStatus?: string;
     icon?: typeof CircleDot;
     attentionCategory?: string;
+    detailsInset?: boolean;
     children: Snippet;
   } = $props();
   const disclosure = useOperationsDisclosure(() => false);
@@ -62,7 +64,7 @@
         </Button>{/snippet}</Collapsible.Trigger
     >
     <Collapsible.Content
-      ><div class="operations-row-details">
+      ><div class="operations-row-details" data-inset={detailsInset}>
         {@render children()}
       </div></Collapsible.Content
     >

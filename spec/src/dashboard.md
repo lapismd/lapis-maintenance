@@ -8,6 +8,14 @@ coverage after initial account collection, without a browser GitHub transport.
 
 ## LM-UI-001 — Complete maintenance screen
 
+Repository pickers replace the leading repository glyph with a checkbox glyph
+when selected, preserving the same row geometry and selected option semantics;
+they do not append a second tick. Repository-name links open the in-app repository
+landing page through host navigation. Explicit GitHub and immutable resource
+links retain their external targets. Publication lists begin just after the
+timeline divider with a small gutter and no additional right inset. The sidebar
+version label starts at the same left edge as the Maintenance subtitle.
+
 **Requirement.** The dashboard MUST use public Design Core AppShell and controls for a responsive,
 accessible action inbox with light and dark themes.
 
@@ -93,8 +101,25 @@ its search/repository/default-branch-state filters from a header icon. Only the
 downstream attention section starts expanded; the others remain individually
 expandable and the explicit fold/expand-all control still applies to every row.
 Verified publications group by their validated public source repository, showing
-all matching package versions and integrity receipts in an expanded table;
-unknown ownership stays explicit and all filtering uses stored observations.
+all matching package versions and integrity receipts in a shared bordered list.
+The GitHub-style header exposes a result count, dropdown filters and a two-button
+compact/expanded row toggle. Expanded rows include secondary evidence; compact
+rows retain identity, version, status and copy/open controls. Repository landing
+page queues and releases compose this same list, header and row presentation.
+Filters combine across fields, preserve density and remain clearable with zero
+matches; hidden filters are cleared. Unknown ownership stays explicit and all
+filtering, sorting and density changes use stored observations without reads or
+writes. Fixture-only component and complete-screen stories are reviewed locally
+before creating a PR for this change; visual baselines remain untouched.
+The production host stores row density, active filters, sort order and shown
+header filters in bounded, validated localStorage preferences scoped by table and
+repository. Restoring or changing a view never restores credentials, row bodies
+or commands. Invalid or unavailable storage falls back to a working session view;
+automatic stories use injected in-memory preferences rather than browser storage.
+Expanded publication rows show the npm publication date and exact-registry
+observation time from optional validated report metadata, with exact timestamps
+available through RelativeTime. Missing dates are explicitly unavailable; the
+report timestamp never substitutes for a package's publication date.
 
 The LM-OPS-001 read-only SDK view labels its timeline status as SDK-only and shows
 deferred package coordinates, private/prerequisite holds and upstream waits in

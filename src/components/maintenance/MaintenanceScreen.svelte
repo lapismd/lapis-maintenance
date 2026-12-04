@@ -12,6 +12,7 @@
   import type { PersonalProfile } from "@lapismd/repository-ui/settings";
   import { provideFeedback } from "../feedback/context";
   import FeedbackHost from "../feedback/FeedbackHost.svelte";
+  import { provideRepositoryNavigation } from "./repository-navigation";
   const feedback = provideFeedback();
   let {
     controller,
@@ -36,6 +37,9 @@
     notice?: string;
     settings?: Snippet;
   } = $props();
+  provideRepositoryNavigation((repository) =>
+    controller.openRepository(repository),
+  );
   const shell = new AppShellController({
     leftWidth: 224,
     rightWidth: 440,
