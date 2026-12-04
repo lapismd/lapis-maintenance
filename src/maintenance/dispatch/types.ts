@@ -48,3 +48,8 @@ export interface DispatchPort {
     signal: AbortSignal,
   ): Promise<CommandResult>;
 }
+export interface DispatchPreset {
+  path: string;
+  ref: string;
+  values: Record<string, string>;
+}

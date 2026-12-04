@@ -36,6 +36,13 @@ follow the same toast policy, preserving the workflow target link and input form
 
 Server-backed request identities remain unique across controller remounts and browser reloads, while retries of one request retain its identity.
 
+A validated recovery assessment may preselect the coordinator's existing
+reconciliation workflow on main and prefill the exact originating operation,
+current state revision and source. Opening it remains read-only and requires
+explicit input-form submission, fresh workflow/commit preflight and the existing
+coordinator recovery guards. Blocked, unavailable or stale assessments explain
+the blocker and link the original run instead of offering a retry.
+
 ### Acceptance details
 
 - One explicit batch activation captures each eligible repository, source SHA, run attempt and environment; environment approval comments default empty, with eligibility from live command ports rather than coordinator reports.

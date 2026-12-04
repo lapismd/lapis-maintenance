@@ -1,4 +1,5 @@
 import { scopedEvidence } from "./scoped-admission";
+import { recoveryOperations } from "./operation-recovery";
 import type { CoordinatorEvidence, WaveReport } from "./operator-types";
 export type OperationDecision = WaveReport["operations"][number];
 export interface RepositoryDecision {
@@ -42,9 +43,17 @@ export function compactCoordinatorEvidence(
     operationHistory: "latest-and-previous",
     report: {
       ...evidence.report,
-      operations: repositoryDecisions(evidence.report.operations).flatMap(
-        ({ current, previous }) => (previous ? [previous, current] : [current]),
-      ),
+      operations: [
+        ...new Map(
+          [
+            ...recoveryOperations(evidence.report),
+            ...repositoryDecisions(evidence.report.operations).flatMap(
+              ({ current, previous }) =>
+                previous ? [previous, current] : [current],
+            ),
+          ].map((operation) => [operation.id, operation]),
+        ).values(),
+      ],
     },
   };
 }

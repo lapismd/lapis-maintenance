@@ -1,4 +1,5 @@
 import { validCoverage } from "../maintenance/coordinator-coverage";
+import { validRecovery } from "../maintenance/operation-recovery";
 import {
   validOptionalScope,
   invalidScopeReason,
@@ -129,6 +130,8 @@ export function parseCoordinatorReport(
     return unavailable();
   if (!nodes.every(validOptionalScope))
     return { state: "unavailable", reason: invalidScopeReason };
+  if (!nodes.every((node) => validRecovery(node, operations)))
+    return unavailable();
   if (
     coverage.some((c) => !validCoverage(c, nodes)) ||
     releases.some(
@@ -162,6 +165,8 @@ export function parseCoordinatorReport(
       (o) =>
         !object(o) ||
         !string(o.id) ||
+        (o.runId !== undefined &&
+          (typeof o.runId !== "string" || !/^\d{1,20}$/.test(o.runId))) ||
         !repository(o.repository) ||
         !sha(o.sourceSha) ||
         !sha(o.policyRevision) ||

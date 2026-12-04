@@ -12,6 +12,7 @@
   import OperationsStatus from "./OperationsStatus.svelte";
   import OperationsNextActions from "./OperationsNextActions.svelte";
   import OperationsAttentionItem from "./OperationsAttentionItem.svelte";
+  import OperationsRecovery from "./OperationsRecovery.svelte";
   import "./operations-details.css";
   let {
     node,
@@ -60,6 +61,7 @@
     {/if}{node.admittedUpdates?.length ?? "unavailable"} admitted
   </dd>
 </dl>
+<OperationsRecovery {node} {controller} {dispatch} />
 {#if node.scopedAdmission}<OperationsScopedDetails
     scope={node.scopedAdmission}
     selected={node.updates.length}
@@ -75,7 +77,10 @@
         match is unverified.
       </p>{/if}
     <ul>
-      {#each node.attention as item}<OperationsAttentionItem {item} />{/each}
+      {#each node.attention as item}<OperationsAttentionItem
+          {item}
+          {policy}
+        />{/each}
     </ul>
   </section>{:else if node.holds.length || node.branchHolds?.length}<section
     class="operations-detail-section"

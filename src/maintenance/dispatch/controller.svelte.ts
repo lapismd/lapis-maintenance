@@ -3,6 +3,7 @@ import type {
   DispatchWorkflow,
   DispatchRef,
   DispatchTarget,
+  DispatchPreset,
 } from "./types";
 import type { MaintenanceCommand, CommandResult } from "../types";
 import { validateInputs } from "./input-validation";
@@ -26,7 +27,7 @@ export class DispatchController {
   #generation = 0;
   #disposed = false;
   constructor(private port: DispatchPort) {}
-  async show(repository: string) {
+  async show(repository: string, preset?: DispatchPreset) {
     if (this.#disposed || this.pending) return;
     this.open = true;
     this.repository = repository;
@@ -57,6 +58,27 @@ export class DispatchController {
             : "Could not discover workflows.";
     } finally {
       if (this.#current(generation, request)) this.loading = false;
+    }
+    if (!preset || !this.#current(generation, request) || this.error) return;
+    const workflow = this.workflows.find((w) => w.path === preset.path);
+    if (!workflow || !this.refs.some((r) => r.ref === preset.ref)) {
+      this.error =
+        "The requested workflow or ref is unavailable. Refresh its contract.";
+      return;
+    }
+    const selection = this.#generation + 1;
+    const selected = await this.select(String(workflow.id), preset.ref);
+    if (!selected || this.#disposed || this.#generation !== selection) return;
+    try {
+      this.values = validateInputs(
+        selected.inputs,
+        { ...this.values, ...preset.values },
+        selected.environments,
+      );
+    } catch (error) {
+      this.target = null;
+      this.error =
+        error instanceof Error ? error.message : "Invalid workflow preset.";
     }
   }
   async select(workflowId = this.workflowId, ref = this.ref) {
@@ -91,6 +113,7 @@ export class DispatchController {
           i.default ?? (i.type === "boolean" ? "false" : ""),
         ]),
       );
+      return target;
     } catch (error) {
       if (this.#current(generation, request))
         this.error =

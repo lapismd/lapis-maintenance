@@ -1,5 +1,11 @@
 # Controller and ports
 
+Recovery assessments remain advisory presentation. A workflow preset selects
+only freshly discovered workflow/ref definitions and declared inputs; opening
+the form performs no write. Changed or unavailable contracts reject the preset.
+Referenced unresolved operations survive bounded history compaction without
+changing latest/previous decision selection.
+
 Coverage presentation is a read-only projection: legacy and typed global collection holds are removed only from display rows when the report supplies corresponding coverage evidence. Original report holds, operations and command authority remain unchanged. Typed dependency-chain scope must reference public report nodes and the exact source revision; invalid or unknown coverage fields reject the report. Missing ownership remains a global collection problem, never a claim of independent progress.
 
 Before exposing cached or freshly synchronized snapshots, project out the seven reviewed deprecated Deno repositories from repository, item and issue lists. Operations applies the same exclusion to coordinator rows and owner-scoped publications without altering the immutable source report or command authority.

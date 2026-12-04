@@ -59,6 +59,20 @@ export interface WaveNode {
   repository: string;
   sourceSha: string;
   operationId: string;
+  recovery?: {
+    operationId: string;
+    sourceSha: string;
+    runId?: string;
+    runConclusion?: string;
+    failureKind?:
+      | "app-access"
+      | "app-credentials"
+      | "coordinator-audit"
+      | "source-revalidation"
+      | "dependency-update";
+    mode: "retry-empty" | "reconcile-partial" | "blocked" | "unavailable";
+    reason: string;
+  };
   status: string;
   holds: string[];
   attention?: AttentionItem[];
@@ -116,6 +130,7 @@ export interface WaveReport {
   }[];
   operations: {
     id: string;
+    runId?: string;
     repository: string;
     sourceSha: string;
     policyRevision: string;
