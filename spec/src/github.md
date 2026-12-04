@@ -1,5 +1,12 @@
 # GitHub and token sessions
 
+Optional recovery assessments MUST bind to a public node's exact unresolved
+hold and a same-repository retained operation, source and originating run.
+Unknown fields, invalid coordinates, unsupported modes and inconsistent
+operation/run references reject the report before any recovery action appears.
+Stale evidence cannot prepare a recovery preset. The coordinator remains the
+authority for state CAS, source proof and branch ownership at execution time.
+
 Coordinator coverage accepts legacy opaque id/reason pairs and bounded typed global or dependency-chain receipts. Scoped sources and every affected repository must exist in the validated public node set, with matching immutable source coordinates. Unrecognized scope, extra/private coordinates, invalid arrays or inconsistent revisions fail closed before display.
 
 Optional publication and registry-observation timestamps are accepted only as

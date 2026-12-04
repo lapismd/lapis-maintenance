@@ -41,6 +41,7 @@
   const actionRepository = $derived(attention?.repository ?? node.repository);
   const coordinatorAction = $derived(
     !!dispatch &&
+      !node.recovery &&
       evidenceState === "current" &&
       ["branch-reconciliation", "rollout"].includes(category ?? ""),
   );
@@ -48,9 +49,11 @@
     !!dispatch &&
       evidenceState === "current" &&
       ["publication", "qualification"].includes(category ?? "") &&
-      !["channel-admission", "publisher-policy"].includes(
-        attention?.code ?? "",
-      ),
+      ![
+        "channel-admission",
+        "publisher-policy",
+        "publication-verification",
+      ].includes(attention?.code ?? ""),
   );
   function show(kind: ItemKind) {
     controller.repositories = [node.repository];
@@ -155,7 +158,7 @@
       required before automation can act.
     </p>{:else if category === "product-constraint"}<p class="operations-muted">
       Product qualification owns this hold; coordinator replay cannot waive it.
-    </p>{:else if !item && !coordinatorAction && !repositoryAction}<p
+    </p>{:else if !node.recovery && !item && !coordinatorAction && !repositoryAction}<p
       class="operations-muted"
     >
       No safe automated action is currently available. Use the remediation and

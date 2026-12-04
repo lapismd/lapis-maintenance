@@ -67,6 +67,53 @@ it("does not publish a late outcome into a retired session", async () => {
   expect(controller.result).toBeNull();
 });
 
+it("opens a discovered workflow preset without dispatching and validates declared inputs", async () => {
+  const execute = vi.fn(),
+    definition = {
+      ...target,
+      inputs: [
+        {
+          name: "operation",
+          description: "Operation",
+          type: "string" as const,
+          required: true,
+        },
+      ],
+    };
+  const controller = new DispatchController({
+    discover: async () => ({
+      workflows: [target.workflow],
+      refs: [target.ref],
+      warnings: [],
+    }),
+    target: async () => definition,
+    execute,
+  });
+  await controller.show("a/b", {
+    path: target.workflow.path,
+    ref: target.ref.ref,
+    values: { operation: "exact-id" },
+  });
+  expect(controller.target).toEqual(definition);
+  expect(controller.values).toEqual({ operation: "exact-id" });
+  expect(execute).not.toHaveBeenCalled();
+  await controller.show("a/b", {
+    path: target.workflow.path,
+    ref: target.ref.ref,
+    values: { unknown: "value" },
+  });
+  expect(controller.error).toMatch(/undeclared/);
+  expect(controller.target).toBeNull();
+  await controller.show("a/b", {
+    path: ".github/workflows/missing.yml",
+    ref: target.ref.ref,
+    values: {},
+  });
+  expect(controller.error).toMatch(/unavailable/);
+  expect(execute).not.toHaveBeenCalled();
+  controller.dispose();
+});
+
 it("retains dispatch inputs on a definite rejection and retries only on explicit submission", async () => {
   const definition = {
     ...target,

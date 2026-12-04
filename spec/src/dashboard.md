@@ -1,5 +1,11 @@
 # Dashboard
 
+Recovery details identify the originating admitted operation separately from the
+latest planning decision. They explain why no recorded PR outcome blocks replay,
+show the originating run and target packages, and distinguish retained branch
+review from an eligible guarded retry. The bounded report projection preserves
+an explicitly referenced blocking operation alongside latest/previous decisions.
+
 Coordinator source-collection gaps appear once in the expanded attention section with their affected scope, collector-owned remediation and reconciliation retry status. Known public sources link to internal repository pages; unknown/private source coordinates stay opaque. Repository rows show collection waits without duplicating source-code repair instructions. A shared collection problem counts once in navigation and the Inbox summary. Other repository holds remain visible.
 
 The seven deprecated Deno roots in the reviewed coordinator monitoring exclusion list are absent from defaults, searchable selections, sidebar, Inbox and Operations, including retained offline observations. Their audit history remains stored; the active Lapis AI and Terminal replacements remain visible.

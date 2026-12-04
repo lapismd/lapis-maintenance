@@ -3,7 +3,7 @@
   import { ExternalLink, FileCode, GitBranch, Package } from "@lucide/svelte";
   import type { AttentionItem } from "../../maintenance/operator-types";
   import OperationsSource from "./OperationsSource.svelte";
-  let { item }: { item: AttentionItem } = $props();
+  let { item, policy }: { item: AttentionItem; policy?: string } = $props();
   const fileUrl = (path: string) =>
     `https://github.com/${item.repository}/blob/${item.sourceSha}/${path.split("/").map(encodeURIComponent).join("/")}`;
 </script>
@@ -34,7 +34,7 @@
           aria-hidden="true"
         /></a
       >{/if}
-    {#if item.category === "source-preparation" && item.repository && item.sourceSha}<a
+    {#if item.category === "source-preparation" && item.code !== "changesets-onboarding" && item.repository && item.sourceSha}<a
         href={fileUrl(".github/dependency-automation/canonical-intake.json")}
         target="_blank"
         rel="noopener noreferrer"
@@ -42,6 +42,31 @@
           size={12}
           aria-hidden="true"
         /></a
+      >{/if}
+    {#if item.code === "changesets-onboarding" && item.repository}<a
+        href={`https://github.com/${item.repository}/issues?q=is%3Aissue+is%3Aopen+Changesets`}
+        target="_blank"
+        rel="noopener noreferrer"
+        ><FileCode size={13} aria-hidden="true" />Review Changesets onboarding<ExternalLink
+          size={12}
+          aria-hidden="true"
+        /></a
+      >{/if}
+    {#if policy && ["channel-admission", "publisher-policy"].includes(item.code)}<a
+        href={`https://github.com/lapismd/dependency-automation/blob/${policy}/config/${item.code === "channel-admission" ? "channels" : "publications"}.json`}
+        target="_blank"
+        rel="noopener noreferrer"
+        ><FileCode size={13} aria-hidden="true" />Review {item.code ===
+        "channel-admission"
+          ? "channel"
+          : "publisher"} policy<ExternalLink size={12} aria-hidden="true" /></a
+      >{/if}
+    {#if item.code === "publication-verification" && item.repository}<a
+        href={`https://github.com/${item.repository}/actions`}
+        target="_blank"
+        rel="noopener noreferrer"
+        ><ExternalLink size={13} aria-hidden="true" />Inspect publication
+        workflows</a
       >{/if}
     {#if item.repository && item.branch}<a
         href={`https://github.com/${item.repository}/tree/${item.branch.split("/").map(encodeURIComponent).join("/")}`}
