@@ -42,7 +42,7 @@ export const RepositoryNavigation: Story = {
     ).toHaveAttribute("href", "https://github.com/example/foundation");
   },
 };
-async function openPublications(canvasElement: HTMLElement) {
+async function openPublications(canvasElement: HTMLElement, count = 12) {
   const c = within(canvasElement);
   await userEvent.click(
     await c.findByRole("button", {
@@ -56,7 +56,7 @@ async function openPublications(canvasElement: HTMLElement) {
   );
   await userEvent.click(
     await c.findByRole("button", {
-      name: "example/design 12 verified package versions published",
+      name: `example/design ${count} verified package versions published`,
     }),
   );
   await userEvent.tab();
@@ -116,13 +116,13 @@ export const FilteredVersions: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(list.getByRole("button", { name: "Filter Package" }));
     await userEvent.click(
-      await body.findByRole("menuitemcheckbox", {
+      await body.findByRole("option", {
         name: "@example/agent-ui",
       }),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
-      expect(body.queryByRole("menu")).not.toBeInTheDocument(),
+      expect(body.queryByRole("combobox")).not.toBeInTheDocument(),
     );
     await expect(list.getAllByRole("listitem")).toHaveLength(6);
     await expect(list.getByRole("status")).toHaveTextContent(
@@ -134,26 +134,77 @@ export const FilteredVersions: Story = {
     await expect(list.getAllByRole("listitem")).toHaveLength(6);
   },
 };
+export const SearchableFilters: Story = {
+  args: { packageCount: 36 },
+  play: async ({ canvasElement }) => {
+    const list = await openPublications(canvasElement, 36);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(list.getByRole("button", { name: "Filter Package" }));
+    const search = await body.findByRole("combobox", {
+      name: "Search package",
+    });
+    await userEvent.type(search, "package-27");
+    await expect(
+      body.getByRole("option", { name: "@example/package-27" }),
+    ).toBeVisible();
+    await expect(
+      body.queryByRole("option", { name: "@example/package-26" }),
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(list.getAllByRole("listitem")).toHaveLength(1));
+    await expect(
+      body.getByRole("option", { name: "@example/package-27" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await userEvent.clear(search);
+    await userEvent.type(search, "no-matching-package");
+    await expect(body.getByText("No matching values.")).toBeVisible();
+    await userEvent.click(body.getByRole("button", { name: "Any package" }));
+    await expect(search).toHaveValue("");
+    await waitFor(() => expect(list.getAllByRole("listitem")).toHaveLength(36));
+    await userEvent.click(
+      body.getByRole("option", { name: "@example/package-27" }),
+    );
+    await userEvent.click(
+      body.getByRole("option", { name: "@example/package-28" }),
+    );
+    await expect(list.getAllByRole("listitem")).toHaveLength(2);
+    await userEvent.type(search, "package-27");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(body.queryByRole("combobox")).not.toBeInTheDocument(),
+    );
+    await userEvent.click(
+      list.getByRole("button", { name: "Filter Package 2" }),
+    );
+    await expect(
+      await body.findByRole("combobox", { name: "Search package" }),
+    ).toHaveValue("");
+    await expect(
+      body.getByRole("option", { name: "@example/package-28" }),
+    ).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Escape}");
+  },
+};
 export const HeaderControls: Story = {
   play: async ({ canvasElement }) => {
     const list = await openPublications(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(list.getByRole("button", { name: "Filter Version" }));
     await userEvent.click(
-      await body.findByRole("menuitemradio", { name: "Ascending" }),
+      await body.findByRole("radio", { name: "Ascending" }),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
-      expect(body.queryByRole("menu")).not.toBeInTheDocument(),
+      expect(body.queryByRole("combobox")).not.toBeInTheDocument(),
     );
     await expect(list.getAllByRole("link")[0]).toHaveTextContent("0.2.4");
     await userEvent.click(list.getByRole("button", { name: "Filter Package" }));
     await userEvent.click(
-      await body.findByRole("menuitemcheckbox", { name: "@example/agent-ui" }),
+      await body.findByRole("option", { name: "@example/agent-ui" }),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
-      expect(body.queryByRole("menu")).not.toBeInTheDocument(),
+      expect(body.queryByRole("combobox")).not.toBeInTheDocument(),
     );
     await expect(list.getAllByRole("listitem")).toHaveLength(6);
     await userEvent.click(

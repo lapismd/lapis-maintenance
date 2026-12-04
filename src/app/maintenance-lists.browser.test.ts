@@ -23,6 +23,57 @@ afterEach(async () => {
   document.body.replaceChildren();
 });
 
+it("searches a long publication filter, selects with the keyboard and clears an empty search", async () => {
+  const report = operatorFixture().coordinator!.report!;
+  report.publications = Array.from({ length: 36 }, (_, index) => ({
+    name: `@example/package-${index}`,
+    version: "1.0.0",
+    integrity: `sha512-${index}`,
+    repository: "example/design",
+  }));
+  render(OperationsPublications, { report, matches: () => true });
+  await page
+    .getByRole("button", { name: "Verified publications 1", exact: true })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "example/design 36 verified package versions published",
+      exact: true,
+    })
+    .click();
+  const list = page.getByRole("region", {
+    name: "Verified versions for example/design",
+    exact: true,
+  });
+  await list
+    .getByRole("button", { name: "Filter Package", exact: true })
+    .click();
+  const search = page.getByRole("combobox", {
+    name: "Search package",
+    exact: true,
+  });
+  await expect.element(search).toBeVisible();
+  await search.fill("package-27");
+  await expect
+    .element(
+      page.getByRole("option", { name: "@example/package-27", exact: true }),
+    )
+    .toBeVisible();
+  await expect
+    .element(
+      page.getByRole("option", { name: "@example/package-26", exact: true }),
+    )
+    .not.toBeInTheDocument();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(list.element().querySelectorAll("li")).toHaveLength(1);
+  await search.fill("no-matching-package");
+  await expect.element(page.getByText("No matching values.")).toBeVisible();
+  await page.getByRole("button", { name: "Any package", exact: true }).click();
+  await expect.element(search).toHaveValue("");
+  expect(list.element().querySelectorAll("li")).toHaveLength(36);
+  await userEvent.keyboard("{Escape}");
+});
+
 it("filters publication versions in a shared list and switches density without losing the filter", async () => {
   const report = operatorFixture().coordinator!.report!;
   report.publications = [
@@ -63,9 +114,7 @@ it("filters publication versions in a shared list and switches density without l
   await list
     .getByRole("button", { name: "Filter Package", exact: true })
     .click();
-  await page
-    .getByRole("menuitemcheckbox", { name: "@example/ui", exact: true })
-    .click();
+  await page.getByRole("option", { name: "@example/ui", exact: true }).click();
   await userEvent.keyboard("{Escape}");
   expect(list.element().querySelectorAll("li")).toHaveLength(2);
   await list
@@ -114,9 +163,7 @@ it("uses the same list controls on repository queues and retains immutable open 
     .getByRole("button", { name: "Filter Status", exact: true })
     .click();
   await expect
-    .element(
-      page.getByRole("menuitemcheckbox", { name: "Failed", exact: true }),
-    )
+    .element(page.getByRole("option", { name: "Failed", exact: true }))
     .toBeVisible();
 });
 
@@ -137,16 +184,14 @@ it("filters repository releases with the same header and keeps empty results rec
   await list
     .getByRole("button", { name: "Filter Status", exact: true })
     .click();
-  await page
-    .getByRole("menuitemcheckbox", { name: "published", exact: true })
-    .click();
+  await page.getByRole("option", { name: "published", exact: true }).click();
   await userEvent.keyboard("{Escape}");
   expect(list.element().querySelectorAll("li")).toHaveLength(1);
   await list
     .getByRole("button", { name: "Filter Release", exact: true })
     .click();
   await page
-    .getByRole("menuitemcheckbox", { name: "@example/theme", exact: true })
+    .getByRole("option", { name: "@example/theme", exact: true })
     .click();
   await userEvent.keyboard("{Escape}");
   await expect

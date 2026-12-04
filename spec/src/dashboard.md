@@ -102,10 +102,13 @@ downstream attention section starts expanded; the others remain individually
 expandable and the explicit fold/expand-all control still applies to every row.
 Verified publications group by their validated public source repository, showing
 all matching package versions and integrity receipts in a shared bordered list.
-The GitHub-style header exposes a result count, dropdown filters and a two-button
+The GitHub-style header exposes a result count, searchable Command View filters and a two-button
 compact/expanded row toggle. Expanded rows include secondary evidence; compact
 rows retain identity, version, status and copy/open controls. Repository landing
 page queues and releases compose this same list, header and row presentation.
+Each value filter supports keyboard search, leading checkbox selection icons and
+multiple selections without closing. Reset and sort controls remain available
+when search finds no matches; closing clears the query while preserving choices.
 Filters combine across fields, preserve density and remain clearable with zero
 matches; hidden filters are cleared. Unknown ownership stays explicit and all
 filtering, sorting and density changes use stored observations without reads or

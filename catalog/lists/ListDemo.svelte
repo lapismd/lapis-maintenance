@@ -15,12 +15,14 @@
     width,
     empty = false,
     preferences,
+    packageCount = 0,
   }: {
     surface?: "operations" | "repository" | "standalone";
     dark?: boolean;
     width?: number;
     empty?: boolean;
     preferences?: TablePreferencePort;
+    packageCount?: number;
   } = $props();
   const saved = new Map<string, TableView>();
   provideTablePreferences(
@@ -29,7 +31,7 @@
       write: (key, view) => saved.set(key, view),
     },
   );
-  const snapshot = untrack(() => listFixture(empty));
+  const snapshot = untrack(() => listFixture(empty, packageCount));
   const controller = new MaintenanceController(
     {
       readSnapshot: async () => snapshot,

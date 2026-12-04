@@ -33,12 +33,8 @@ it("restores density, filters, sorting and shown filters after remount from brow
     await list
       .getByRole("button", { name: "Filter Status", exact: true })
       .click();
-    await page
-      .getByRole("menuitemcheckbox", { name: "Failed", exact: true })
-      .click();
-    await page
-      .getByRole("menuitemradio", { name: "Descending", exact: true })
-      .click();
+    await page.getByRole("option", { name: "Failed", exact: true }).click();
+    await page.getByRole("radio", { name: "Descending", exact: true }).click();
     await userEvent.keyboard("{Escape}");
     await list
       .getByRole("button", { name: "Choose filter columns", exact: true })
@@ -66,9 +62,7 @@ it("restores density, filters, sorting and shown filters after remount from brow
       .getByRole("button", { name: "Filter Status 1", exact: true })
       .click();
     await expect
-      .element(
-        page.getByRole("menuitemradio", { name: "Descending", exact: true }),
-      )
+      .element(page.getByRole("radio", { name: "Descending", exact: true }))
       .toHaveAttribute("aria-checked", "true");
     await userEvent.keyboard("{Escape}");
   } finally {

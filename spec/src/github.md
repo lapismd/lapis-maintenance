@@ -9,6 +9,8 @@ Table presentation preferences persist separately from account credentials and
 synced snapshots, scoped by table and repository. The session-owned preference
 adapter validates and bounds stored fields, catches denied or full browser
 storage, and never persists command targets or cached resource bodies.
+Searchable table filters restore the same selected values and sort order after
+remount; their transient Command View search query is never stored.
 
 Deprecated Deno repositories remain excluded even when present in older source policy defaults or explicitly saved additions. Read selection is filtered by the same reviewed retirement set used by server discovery and presentation; active replacement repositories retain ordinary discovery and validation.
 

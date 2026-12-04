@@ -63,3 +63,28 @@ was introduced. Linux CI remains pending until the requested pre-PR review.
 
 The coordinator companion is committed locally at `ef293de325b58aa9fefcbf9f870a131173efda69`. Both repositories
 remain unpushed for the requested Storybook review.
+
+The searchable-filter follow-up first fails its exact long-list browser case
+because the old dropdown has no search combobox (one failure). The shared filter
+now composes public Command View and Popover controls, with keyboard selection,
+leading selection icons, multi-select, an empty-search message and an always
+available reset/sort footer. Search is transient; saved filter and sort
+preferences retain their existing table scopes. Qualification follows below.
+
+Final searchable-filter qualification: the exact long-list regression passes
+(one functional failure before, zero after), all five directly affected browser
+cases pass, and twelve table stories pass with accessibility enabled. During
+development an absent-option assertion used a visibility-only locator; it now
+asserts absence explicitly. The 36-package review story additionally proves
+multi-select, selected-state semantics, no-match recovery and query clearing on
+close without losing selections. The real browser-storage remount still restores
+selected filters and sort order with the new controls.
+
+Normal check passes with zero Svelte errors/warnings. All 317 unit, thirteen native
+sync/backup, 53 browser and 245 Storybook interaction/accessibility cases pass.
+Both app builds and static Storybook pass, retaining the existing Activity CSS
+and chunk-size warnings. The spec gate passes after adding the mapped session
+preference requirement alongside its remount test. No accessibility rule or
+visual baseline changed. The local review is open at
+`http://127.0.0.1:7510/?path=/story/maintenance-tables--searchable-filters`;
+push, PR, merge and deployment remain paused for user review.

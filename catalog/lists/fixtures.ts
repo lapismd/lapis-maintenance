@@ -5,7 +5,10 @@ import type {
 import { operatorFixture } from "../operations/fixtures";
 
 /** Invented review data, never a capture of private or live repository state. */
-export function listFixture(empty = false): MaintenanceSnapshot {
+export function listFixture(
+  empty = false,
+  packageCount = 0,
+): MaintenanceSnapshot {
   const snapshot = operatorFixture();
   const report = snapshot.coordinator!.report!;
   const repository = "example/design";
@@ -23,6 +26,13 @@ export function listFixture(empty = false): MaintenanceSnapshot {
       registryObservedAt: report.observedAt,
     })),
   );
+  if (packageCount) {
+    const publication = report.publications[0]!;
+    report.publications = Array.from({ length: packageCount }, (_, index) => ({
+      ...publication,
+      name: `@example/package-${String(index).padStart(2, "0")}`,
+    }));
+  }
   report.publications.push({
     name: "@example/editor",
     version: "1.4.2",

@@ -106,7 +106,9 @@ explicit group disclosure command or its local-choice preservation.
 The shared publication/repository list owns only local filter, sort, visible-field
 and row-density state. Both row modes preserve immutable package links, integrity
 copy values and item-open identities. Switching density retains filters and
-ordering; filtering to zero rows exposes a clear/reset path without provider
+ordering. Command View queries narrow only the available filter choices and
+never alter selections until activation; resetting clears both that filter and
+its query. Filtering to zero rows exposes a clear/reset path without provider
 requests or commands. Repository and Operations consumers supply domain data and
 row snippets to the same application-owned presentation component.
 
