@@ -112,6 +112,7 @@
       {#if report}<OperationsReport
           {report}
           nodes={scope.nodes}
+          coverage={scope.coverage}
           matches={scope.matches}
           {controller}
           evidenceState={evidence?.state ?? "unavailable"}

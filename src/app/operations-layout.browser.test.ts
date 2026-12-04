@@ -70,7 +70,6 @@ it("starts with attention open, moves Operations filters into the header and gro
       /^Automation decisions/,
       /^Verified publications/,
       /^Open GitHub issues/,
-      /^Coverage gaps/,
     ])
       await expect
         .element(page.getByRole("button", { name }))

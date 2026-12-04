@@ -1,5 +1,7 @@
 # GitHub and token sessions
 
+Coordinator coverage accepts legacy opaque id/reason pairs and bounded typed global or dependency-chain receipts. Scoped sources and every affected repository must exist in the validated public node set, with matching immutable source coordinates. Unrecognized scope, extra/private coordinates, invalid arrays or inconsistent revisions fail closed before display.
+
 Optional publication and registry-observation timestamps are accepted only as
 valid ISO instants within the report's clock bound. Legacy receipts remain
 supported without invented dates. This metadata travels through the existing

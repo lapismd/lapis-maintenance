@@ -88,7 +88,14 @@ export interface WaveReport {
   observedAt: string;
   policyRevision: string;
   generation: number;
-  coverage: { opaqueId: string; reason: string }[];
+  coverage: {
+    opaqueId: string;
+    reason: string;
+    scope?: "global" | "dependency-chain";
+    repository?: string;
+    sourceSha?: string;
+    affectedRepositories?: string[];
+  }[];
   nodes: WaveNode[];
   releases: {
     name: string;
@@ -152,6 +159,7 @@ function ordinaryAttentionReason(node: WaveNode): string {
   return (
     (
       {
+        "collection-wait": "Waiting for coordinator collection",
         "upstream-wait": "Expected upstream wait",
         "publication-wait": "Waiting for registry publication",
         "qualification-wait": "Waiting for consumer qualification",

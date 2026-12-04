@@ -165,3 +165,50 @@ it("rejects invalid or future decision times before selecting latest repository 
     );
   }
 });
+
+it("validates scoped collection receipts against public report nodes", () => {
+  const node = {
+    visibility: "public",
+    repository: "lapismd/source",
+    sourceSha: revision,
+    operationId: "op",
+    status: "held",
+    holds: ["incomplete public source coverage"],
+    waits: [],
+    updates: [],
+    acceptance: { state: "unknown", reason: "collection" },
+    ownership: { state: "unknown", reason: "collection" },
+  };
+  const value = {
+    ...report(),
+    nodes: [node],
+    coverage: [
+      {
+        opaqueId: "c".repeat(64),
+        reason: "source metadata unavailable; ownership verified",
+        scope: "dependency-chain",
+        repository: node.repository,
+        sourceSha: revision,
+        affectedRepositories: [node.repository],
+      },
+    ],
+  };
+  expect(parseCoordinatorReport(value, revision, now).state).toBe("current");
+  for (const patch of [
+    { scope: "private" },
+    { repository: "lapismd/private" },
+    { sourceSha: "d".repeat(40) },
+    { affectedRepositories: [] },
+    { affectedRepositories: ["lapismd/private"] },
+    { affectedRepositories: [node.repository, node.repository] },
+    { privateRepository: "confidential" },
+  ]) {
+    expect(
+      parseCoordinatorReport(
+        { ...value, coverage: [{ ...value.coverage[0], ...patch }] },
+        revision,
+        now,
+      ).state,
+    ).toBe("unavailable");
+  }
+});

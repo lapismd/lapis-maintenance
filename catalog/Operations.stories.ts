@@ -25,7 +25,6 @@ export const WavesAndIssues: Story = {
     for (const name of [
       /^Release intents/,
       /^Automation decisions/,
-      /^Coverage gaps/,
       /^Open GitHub issues/,
     ])
       await userEvent.click(c.getByRole("button", { name }));
@@ -187,7 +186,7 @@ export const Workspace: Story = {
       0,
     );
     await expect(
-      c.getByRole("img", { name: "4 items need attention" }),
+      c.getByRole("img", { name: "5 items need attention" }),
     ).toBeVisible();
   },
 };
@@ -267,8 +266,9 @@ export const RowAlignment: Story = {
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
     await c.findByText("Expected upstream wait");
-    await userEvent.click(c.getByRole("button", { name: /^Coverage gaps/ }));
-    const group = c.getByRole("region", { name: "Coverage gaps" });
+    const group = c.getByRole("region", {
+      name: "Downstream progress and attention",
+    });
     const parentIcon = group
       .querySelector("header svg")!
       .getBoundingClientRect();

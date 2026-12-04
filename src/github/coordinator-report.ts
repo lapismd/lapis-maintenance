@@ -1,3 +1,4 @@
+import { validCoverage } from "../maintenance/coordinator-coverage";
 import {
   validOptionalScope,
   invalidScopeReason,
@@ -129,9 +130,7 @@ export function parseCoordinatorReport(
   if (!nodes.every(validOptionalScope))
     return { state: "unavailable", reason: invalidScopeReason };
   if (
-    coverage.some(
-      (c) => !object(c) || !string(c.opaqueId) || !string(c.reason),
-    ) ||
+    coverage.some((c) => !validCoverage(c, nodes)) ||
     releases.some(
       (r) =>
         !object(r) ||
