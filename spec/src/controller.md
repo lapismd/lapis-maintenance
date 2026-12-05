@@ -1,5 +1,9 @@
 # Controller and ports
 
+Retained-data filtering restores active Node Community and Go Relay observations
+while continuing to omit the actual Deno roots from repository rows, items and
+coordinator sections without deleting their historical data.
+
 Automation settings use a host-injected disposable port/controller with bounded
 reads, explicit revision-bound saves and independently reported apply status.
 They share policy between the global page and repository Settings tab; account

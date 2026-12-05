@@ -1,5 +1,8 @@
 # Hosting and offline behavior
 
+Restoring a retained database backup preserves the exact automation policy,
+actor audit and coordinator application revision alongside existing mirror data.
+
 Shared automation settings and their append-only audit use the retained mirror database and its backup/restore path. The private settings API and OIDC policy lease never enter the service-worker asset cache; GitHub credentials remain server-owned.
 
 Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
