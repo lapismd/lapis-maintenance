@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { viewLabels } from "../../maintenance/view-labels";
   import { onDestroy, untrack, type Snippet } from "svelte";
   import { AppShell, AppShellController } from "@lapismd/design-core/shell";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { Badge } from "@lapismd/design-core/shadcn/badge";
   import * as Breadcrumb from "@lapismd/design-core/shadcn/breadcrumb";
-  import { ArrowLeft, RefreshCw, Play } from "@lucide/svelte";
+  import { ArrowLeft, RefreshCw } from "@lucide/svelte";
   import type { PersonalProfile } from "@lapismd/repository-ui/settings";
   import MaintenanceNavigation from "../maintenance/MaintenanceNavigation.svelte";
   import MaintenanceToolbar from "../maintenance/MaintenanceToolbar.svelte";
@@ -15,6 +16,7 @@
   import ActivityFeed from "../maintenance-activity/ActivityFeed.svelte";
   import ActivityContext from "../maintenance-activity/ActivityContext.svelte";
   import type { ActivityController } from "../../maintenance/activity/controller.svelte";
+  import RunWorkflowButton from "../maintenance-dispatch/RunWorkflowButton.svelte";
   import DispatchDialog from "../maintenance-dispatch/DispatchDialog.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
   import ReviewWorkspace from "./ReviewWorkspace.svelte";
@@ -27,6 +29,8 @@
   import { provideFeedback } from "../feedback/context";
   import FeedbackHost from "../feedback/FeedbackHost.svelte";
   import { provideRepositoryNavigation } from "../maintenance/repository-navigation";
+  import { automationContext } from "../maintenance-automation/context";
+  const automation = automationContext();
   const feedback = provideFeedback();
   let {
     inbox,
@@ -64,12 +68,7 @@
   });
   let previousView = untrack(() => inbox.view);
   const title = $derived(
-    inbox.repositoryHome?.split("/")[1] ??
-      {
-        operations: "Operations",
-        inbox: "Inbox",
-        activity: "Activity",
-      }[inbox.view],
+    inbox.repositoryHome?.split("/")[1] ?? viewLabels[inbox.view],
   );
   $effect(() => {
     const selected = review.selectedId,
@@ -84,7 +83,7 @@
     if (view !== previousView) {
       previousView = view;
       review.close();
-      if (view === "activity") {
+      if (view === "activity" || view === "automation") {
         review.clearSelection();
         inbox.closeDetail();
       }
@@ -114,19 +113,10 @@
   onDestroy(() => void shell.dispose());
 </script>
 
-{#snippet liveControls()}{#if dispatch}<Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label="Run workflow"
-      title="Run workflow"
-      onclick={() => {
-        const repository =
-          inbox.repositories.length === 1
-            ? inbox.repositories[0]
-            : inbox.snapshot?.repositories.find((r) => r.available)?.repository;
-        if (repository) void dispatch.show(repository);
-      }}><Play aria-hidden="true" /></Button
-    >{/if}{@render settings?.()}{/snippet}
+{#snippet liveControls()}
+  {#if dispatch}<RunWorkflowButton {inbox} {dispatch} />{/if}
+  {@render settings?.()}
+{/snippet}
 <div class="maintenance-app review-ui" data-ui-theme="lapis">
   {#if feedback.owned}<FeedbackHost center={feedback.center} />{/if}
   <AppShell.Root
@@ -146,7 +136,7 @@
       onConnect={() => {}}
       onNavigate={(view) => {
         review.close();
-        if (view === "activity") {
+        if (view === "activity" || view === "automation") {
           review.clearSelection();
           inbox.closeDetail();
         }
@@ -235,7 +225,13 @@
           {sessionMode}
           {cacheLabel}
           settings={liveControls}
-          summary={!inbox.repositoryHome}
+          summary={!inbox.repositoryHome && inbox.view !== "automation"}
+          onRefresh={inbox.view === "automation"
+            ? () => automation?.controller()?.load(true)
+            : undefined}
+          refreshing={inbox.view === "automation"
+            ? automation?.controller()?.loading
+            : undefined}
         />{/if}
       <AppShell.Body layout="regions" class="maintenance-shell-body"
         ><div class="maintenance-shell-body-content">

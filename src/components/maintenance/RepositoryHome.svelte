@@ -10,10 +10,13 @@
     Inbox,
     Tag,
     Workflow,
+    Settings2,
   } from "@lucide/svelte";
   import ActivityFeed from "../maintenance-activity/ActivityFeed.svelte";
   import RepositoryQueue from "./RepositoryQueue.svelte";
   import RepositoryReleases from "./RepositoryReleases.svelte";
+  import RepositoryAutomation from "../maintenance-automation/RepositoryAutomation.svelte";
+  import { automationContext } from "../maintenance-automation/context";
   import { repositoryHome } from "../../maintenance/repository-home";
   import {
     repositoryActionLabels,
@@ -35,7 +38,7 @@
     onOpenInbox: (repository: string) => void;
     onOpenItem?: (id: string) => void;
   } = $props();
-  let tab = $state("overview");
+  const automation = automationContext();
   const home = $derived(
     repositoryHome(
       controller.snapshot,
@@ -78,8 +81,19 @@
     </div>
   </header>
   <Tabs.Root
-    value={tab}
-    onValueChange={(value) => (tab = value)}
+    value={controller.repositoryTab}
+    onValueChange={(value) => {
+      if (
+        [
+          "overview",
+          "pull-requests",
+          "workflows",
+          "releases",
+          "settings",
+        ].includes(value)
+      )
+        controller.repositoryTab = value as typeof controller.repositoryTab;
+    }}
     class="review-workspace-tabs"
   >
     <Tabs.List class="review-tabs-list" aria-label="Repository sections">
@@ -101,6 +115,9 @@
           >{home.releases.length}</Badge
         ></Tabs.Trigger
       >
+      {#if automation?.controller()}<Tabs.Trigger value="settings"
+          ><Settings2 size={14} aria-hidden="true" />Settings</Tabs.Trigger
+        >{/if}
     </Tabs.List>
     <Tabs.Content value="overview" class="review-tab-content">
       <div class="repository-home-activity">
@@ -154,6 +171,11 @@
         </p>
       {/if}
     </Tabs.Content>
+    {#if automation?.controller()}<Tabs.Content
+        value="settings"
+        class="review-tab-content"
+        ><RepositoryAutomation repository={home.repository} /></Tabs.Content
+      >{/if}
   </Tabs.Root>
 </section>
 

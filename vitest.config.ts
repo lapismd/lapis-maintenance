@@ -39,6 +39,8 @@ export default mergeConfig(
           optimizeDeps: {
             include: [
               "@lapismd/design-core/shadcn/tabs",
+              "@lapismd/design-core/shadcn/switch",
+              "@lapismd/design-core/shadcn/radio-group",
               "@lapismd/design-core/shadcn/button-group",
               "@lapismd/design-core/shadcn/tag-list",
               "@lapismd/design-core/shadcn/dropdown-menu",

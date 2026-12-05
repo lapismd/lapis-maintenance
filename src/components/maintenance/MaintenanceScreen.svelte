@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { viewLabels } from "../../maintenance/view-labels";
   import { AppShell, AppShellController } from "@lapismd/design-core/shell";
   import { onDestroy, untrack, type Snippet } from "svelte";
   import MaintenanceNavigation from "./MaintenanceNavigation.svelte";
@@ -13,6 +14,8 @@
   import { provideFeedback } from "../feedback/context";
   import FeedbackHost from "../feedback/FeedbackHost.svelte";
   import { provideRepositoryNavigation } from "./repository-navigation";
+  import { automationContext } from "../maintenance-automation/context";
+  const automation = automationContext();
   const feedback = provideFeedback();
   let {
     controller,
@@ -46,12 +49,7 @@
     rightClosed: true,
   });
   const title = $derived(
-    controller.repositoryHome?.split("/")[1] ??
-      {
-        operations: "Operations",
-        inbox: "Inbox",
-        activity: "Activity",
-      }[controller.view],
+    controller.repositoryHome?.split("/")[1] ?? viewLabels[controller.view],
   );
   $effect(() => {
     const selected = controller.selectedId;
@@ -102,7 +100,13 @@
         {sessionMode}
         {cacheLabel}
         {settings}
-        summary={!controller.repositoryHome}
+        summary={!controller.repositoryHome && controller.view !== "automation"}
+        onRefresh={controller.view === "automation"
+          ? () => automation?.controller()?.load(true)
+          : undefined}
+        refreshing={controller.view === "automation"
+          ? automation?.controller()?.loading
+          : undefined}
       />
       <AppShell.Body layout="regions" class="maintenance-shell-body"
         ><div class="maintenance-shell-body-content">

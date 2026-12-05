@@ -1,5 +1,9 @@
 # Governance
 
+The December 5 instruction authorizes implementation of the database-backed
+admission-settings plan, coordinator integration and owning-source preparation
+coverage, with existing source/CI/publication/permission gates retained.
+
 The public TagList entry is prebundled in app, browser tests and Storybook for cold-start overflow and keyboard acceptance without an upstream component copy.
 
 Production builds target the server OAuth PWA only. CI separately builds the

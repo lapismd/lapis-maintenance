@@ -1,5 +1,7 @@
 # Maintenance review follow-up
 
+Opening Automation settings closes the PR workspace and inspector selection. Repository Settings uses the same host-owned policy controller, preserving explicit refresh and command authority outside the review presentation.
+
 ## LM-PR-001 — Local Storybook review workspace
 
 **Requirement.** R1 MUST demonstrate the proposed PR, checks, activity and approval UI with repository-owned production components/controllers and disposable in-memory ports before live integration.

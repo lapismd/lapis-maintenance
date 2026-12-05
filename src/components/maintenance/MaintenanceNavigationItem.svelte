@@ -60,6 +60,7 @@
           onclick={() => {
             controller.repositoryHome = null;
             controller.view = entry.id;
+            if (entry.id === "automation") controller.closeDetail();
             onNavigate?.(entry.id);
             shell.mobile.showMain();
           }}

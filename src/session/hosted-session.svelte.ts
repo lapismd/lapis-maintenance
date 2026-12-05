@@ -14,6 +14,7 @@ import type { ResponseCache } from "../cache/response-cache";
 import { BrowserDeviceStore } from "./device-store";
 import { personalProfile } from "./session-identity";
 import { LiveWorkspace } from "./live-workspace";
+import { AutomationController } from "../maintenance/automation/controller.svelte";
 
 /** Cookie-authenticated host; selection/preferences never contain OAuth credentials. */
 export class HostedMaintenanceSession {
@@ -22,6 +23,7 @@ export class HostedMaintenanceSession {
   );
   controller = $state.raw<MaintenanceController | null>(null);
   live = $state.raw<LiveWorkspace | null>(null);
+  automation = $state.raw<AutomationController | null>(null);
   profile = $state.raw<PersonalProfile | null>(null);
   selection = $state.raw<RepositorySelection>({
     additions: [],
@@ -102,6 +104,7 @@ export class HostedMaintenanceSession {
         ),
         commands = hostedCommands(this.api);
       this.controller = new MaintenanceController(reader, commands);
+      this.automation = new AutomationController(this.api.automationPort());
       this.live = new LiveWorkspace(
         null,
         reader,
@@ -146,6 +149,8 @@ export class HostedMaintenanceSession {
       controller = this.controller,
       cache = this.cache;
     this.live = null;
+    this.automation?.dispose();
+    this.automation = null;
     this.controller = null;
     this.profile = null;
     this.cache = undefined;

@@ -21,6 +21,17 @@ The sole production hosted deployment retains these components while ordinary re
 synchronized server observations; repository defaults update from synchronized
 coverage after initial account collection, without a browser GitHub transport.
 
+## LM-UI-005 — Automation settings
+
+**Requirement.** The application MUST expose organization automation defaults and repository Settings overrides backed by the same server policy.
+
+### Acceptance details
+
+- Shared Design Core controls expose inheritance, enabled/paused state, searchable package selection/exclusion and protected compatible auto-merge; the searchable repository overview links to each repository Settings tab.
+- Saved and coordinator-applied revisions remain distinct; source setup, qualification, unknown coverage and save/conflict/permission failures are visible without claiming unqualified automation is ready.
+- Settings and source-preparation attention deep links preserve repository navigation; loading, editing and navigating perform no GitHub writes, and policy is never stored in localStorage or private PWA asset caches.
+- Fixture-only stories exercise the actual shell, global defaults and repository overrides across successful, pending, conflicting, denied and unavailable states.
+
 ## LM-UI-001 — Complete maintenance screen
 
 Repository pickers replace the leading repository glyph with a checkbox glyph

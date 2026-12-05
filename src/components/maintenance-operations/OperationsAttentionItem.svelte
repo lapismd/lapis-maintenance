@@ -3,6 +3,9 @@
   import { ExternalLink, FileCode, GitBranch, Package } from "@lucide/svelte";
   import type { AttentionItem } from "../../maintenance/operator-types";
   import OperationsSource from "./OperationsSource.svelte";
+  import { automationContext } from "../maintenance-automation/context";
+  import { repositoryHref } from "../maintenance/repository-navigation";
+  const automation = automationContext();
   let { item, policy }: { item: AttentionItem; policy?: string } = $props();
   const fileUrl = (path: string) =>
     `https://github.com/${item.repository}/blob/${item.sourceSha}/${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -20,6 +23,21 @@
     {item.remediation}
   </p>
   <div class="operations-attention-links">
+    {#if automation?.controller() && item.repository && ["source-preparation", "policy-exclusion"].includes(item.category)}<a
+        href={`${repositoryHref(item.repository)}/settings`}
+        onclick={(event) => {
+          if (
+            automation.navigate &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.shiftKey &&
+            !event.altKey
+          ) {
+            event.preventDefault();
+            automation.navigate(item.repository);
+          }
+        }}>Configure dependency automation</a
+      >{/if}
     {#if item.repository}<OperationsSource
         repository={item.repository}
         sha={item.sourceSha}

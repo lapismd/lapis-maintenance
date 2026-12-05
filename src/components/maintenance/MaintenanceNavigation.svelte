@@ -6,7 +6,8 @@
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
   import MaintenanceNavigationItem from "./MaintenanceNavigationItem.svelte";
   import MaintenanceRepositories from "./MaintenanceRepositories.svelte";
-  import { Inbox, Activity, Workflow } from "@lucide/svelte";
+  import { Inbox, Activity, Workflow, Settings2 } from "@lucide/svelte";
+  import { automationContext } from "../maintenance-automation/context";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import lapisLogo from "../../assets/maintenance-logo.png";
   import MaintenanceProfile from "./MaintenanceProfile.svelte";
@@ -41,11 +42,21 @@
       shell.left.collapsed &&
       !shell.left.previewed,
   );
-  const navigation = [
+  const automation = automationContext();
+  const navigation = $derived([
     { id: "operations" as View, label: "Operations", icon: Workflow },
     { id: "inbox" as View, label: "Inbox", icon: Inbox },
     { id: "activity" as View, label: "Activity", icon: Activity },
-  ];
+    ...(automation?.controller()
+      ? [
+          {
+            id: "automation" as View,
+            label: "Automation settings",
+            icon: Settings2,
+          },
+        ]
+      : []),
+  ]);
 </script>
 
 <AppShell.Sidebar

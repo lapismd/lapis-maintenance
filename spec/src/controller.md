@@ -1,5 +1,11 @@
 # Controller and ports
 
+Automation settings use a host-injected disposable port/controller with bounded
+reads, explicit revision-bound saves and independently reported apply status.
+They share policy between the global page and repository Settings tab; account
+retirement aborts settings work and clears its presentation state without
+deleting shared policy. Repository tab hashes preserve settings deep links.
+
 Operations heading layout retains one full-width disclosure button with its trailing chevron after the independent tag group; shared hover paint covers the heading without nesting interactive controls or changing tag-dropdown focus and expansion behavior.
 
 Hosted read deadlines settle loading state with resource-specific errors and Retry; automatic review refresh waits for every pending resource before beginning another collection.
