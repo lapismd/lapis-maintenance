@@ -12,12 +12,14 @@
     resourceKey = "resource",
     label,
     onRetry,
+    compact = false,
     children,
   }: {
     state: ResourceState<unknown>;
     resourceKey?: string;
     label: string;
     onRetry: () => void;
+    compact?: boolean;
     children: Snippet;
   } = $props();
 </script>
@@ -38,7 +40,18 @@
     : []}
 />
 
-{#if state.loading && !state.data}
+{#if compact && state.error && !state.data}
+  <div class="review-resource-message" role="status">
+    <p>{label} unavailable. {state.error}</p>
+    <Button size="sm" variant="outline" onclick={onRetry}
+      >Retry {label.toLowerCase()}</Button
+    >
+  </div>
+{:else if compact && state.loading && !state.data}
+  <p class="review-resource-message" role="status">
+    Checking {label.toLowerCase()}…
+  </p>
+{:else if state.loading && !state.data}
   <div class="review-skeleton" role="status" aria-label={`Loading ${label}`}>
     <Skeleton style="height:1.3rem;width:45%" />
     {#each [1, 2, 3] as index (index)}<Skeleton
@@ -50,8 +63,7 @@
     ><Empty.Header
       ><Empty.Media variant="icon"><CircleAlert /></Empty.Media><Empty.Title
         >{label} unavailable</Empty.Title
-      ><Empty.Description>Try loading this resource again.</Empty.Description
-      ></Empty.Header
+      ><Empty.Description>{state.error}</Empty.Description></Empty.Header
     ><Empty.Content
       ><Button variant="outline" onclick={onRetry}
         ><RotateCcw size={15} aria-hidden="true" />Retry {label.toLowerCase()}</Button

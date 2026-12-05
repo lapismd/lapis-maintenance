@@ -1,5 +1,7 @@
 # Controller and ports
 
+Hosted read deadlines settle loading state with resource-specific errors and Retry; automatic review refresh waits for every pending resource before beginning another collection.
+
 Recovery assessments remain advisory presentation. A workflow preset selects
 only freshly discovered workflow/ref definitions and declared inputs; opening
 the form performs no write. Changed or unavailable contracts reject the preset.

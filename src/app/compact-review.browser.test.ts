@@ -119,3 +119,55 @@ it.each([390, 1022, 1600])(
     }
   },
 );
+
+it("uses a compact approval status without skeletons and shows the failed read with retry", async () => {
+  const { default: ReviewApprovals } =
+    await import("../components/maintenance-review/ReviewApprovals.svelte");
+  const { ReviewController } =
+    await import("../maintenance/review/controller.svelte");
+  const { MemoryReviewPort } = await import("../../catalog/review/memory-port");
+  const port = new MemoryReviewPort("ready", 0);
+  const controller = new ReviewController(port.summaries, port, port);
+  controller.selectedId = "registry";
+  controller.resources = {
+    ...controller.resources,
+    approvals: { loading: true },
+  };
+  const target = document.createElement("div");
+  document.body.append(target);
+  const app = mount(ReviewApprovals, {
+    target,
+    props: { controller, compact: true },
+  });
+  try {
+    await expect.element(page.getByText("Checking approvals…")).toBeVisible();
+    expect(target.querySelector(".review-skeleton")).toBeNull();
+    controller.resources = {
+      ...controller.resources,
+      approvals: {
+        loading: false,
+        error: "Background synchronization is delayed.",
+      },
+    };
+    await expect
+      .element(
+        page.getByText(
+          "Approvals unavailable. Background synchronization is delayed.",
+        ),
+      )
+      .toBeVisible();
+    expect(target.querySelector(".review-skeleton")).toBeNull();
+    await page
+      .getByRole("button", { name: "Retry approvals", exact: true })
+      .click();
+    await expect
+      .element(
+        page.getByRole("button", { name: "Approve environment", exact: true }),
+      )
+      .toBeVisible();
+  } finally {
+    controller.dispose();
+    await unmount(app);
+    target.remove();
+  }
+});

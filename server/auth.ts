@@ -62,15 +62,25 @@ export class Authentication {
         ...(signal ? [signal] : []),
       ]),
     });
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
       this.store.delete(session.id);
       throw new HttpError(401, "GitHub authorization ended. Sign in again.");
     }
-    if (!response.ok)
-      throw new HttpError(
+    if (!response.ok) {
+      const error = new HttpError(
         503,
-        "GitHub could not validate the session. Retry shortly.",
+        "GitHub could not validate the session. Your sign-in is retained; retry after background sync recovers.",
       );
+      const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+      const retry = Number(response.headers.get("retry-after")) * 1000;
+      throw Object.assign(error, {
+        retryAt: Math.max(
+          Date.now() + 60_000,
+          reset || 0,
+          Date.now() + (retry || 0),
+        ),
+      });
+    }
     const identity = (await response.json()) as GithubUser;
     if (
       identity.id !== session.user.id ||

@@ -1,5 +1,7 @@
 # GitHub and token sessions
 
+Hosted reads bound fetch, response parsing and pending synchronization to twenty seconds. Command response deadlines identify uncertain effects without retrying the write.
+
 Optional recovery assessments MUST bind to a public node's exact unresolved
 hold and a same-repository retained operation, source and originating run.
 Unknown fields, invalid coordinates, unsupported modes and inconsistent

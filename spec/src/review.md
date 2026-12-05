@@ -23,6 +23,13 @@ outcomes follow LM-UI-001 toast policy, retaining cached content and recovery
 controls rather than inserting banners into the review layout. Optional toast
 links capture the completed command's original target URL.
 
+Initial read failures also retain a visible resource-specific explanation and
+Retry control. The compact inspector approval footer uses a short text status,
+never a skeleton. Hosted reads, including pending synchronization and response
+bodies, settle within twenty seconds; periodic refresh never interrupts a
+resource that is still loading. Command timeouts report an uncertain outcome
+and never replay the command.
+
 Inspector review actions use one compact row inside an internally padded footer
 container without an inline description; Comment has a short visible label, constrained labels
 truncate, and unavailable action reasons remain in accessible descriptions and

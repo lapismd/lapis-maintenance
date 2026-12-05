@@ -17,13 +17,15 @@ export class HostedApi {
   onUnauthorized = () => {};
   constructor(private send: typeof fetch = globalThis.fetch.bind(globalThis)) {}
   async identity(signal: AbortSignal): Promise<HostedIdentity> {
-    return this.response(
-      await this.send("/api/session", {
-        credentials: "same-origin",
-        cache: "no-store",
-        signal,
-        redirect: "error",
-      }),
+    return bounded(signal, 20_000, async (signal) =>
+      this.response(
+        await this.send("/api/session", {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal,
+          redirect: "error",
+        }),
+      ),
     );
   }
   async request<T>(
@@ -31,36 +33,43 @@ export class HostedApi {
     value: Record<string, unknown>,
     signal: AbortSignal,
   ): Promise<T> {
-    for (let attempt = 0; ; attempt++) {
-      signal.throwIfAborted();
-      const response = await this.send("/api/maintenance", {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        redirect: "error",
-        signal,
-        headers: {
-          "content-type": "application/json",
-          "x-csrf-token": this.csrf,
-          "x-maintenance-client": "2",
-        },
-        body: JSON.stringify({
-          operation,
-          selection: this.selection,
-          ...value,
-        }),
-      });
-      if (response.status !== 202) return this.response(response);
-      const pending = await response.json();
-      if (pending.pending !== true || operation === "command")
-        throw new GithubError(503, "Unexpected server response.");
-      if (attempt >= 150)
-        throw new GithubError(
-          503,
-          "Background synchronization has not collected this data yet. Retry shortly.",
-        );
-      await waitForSync(signal);
-    }
+    return bounded(
+      signal,
+      operation === "command" ? 60_000 : 20_000,
+      async (signal) => {
+        for (let attempt = 0; ; attempt++) {
+          signal.throwIfAborted();
+          const response = await this.send("/api/maintenance", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            redirect: "error",
+            signal,
+            headers: {
+              "content-type": "application/json",
+              "x-csrf-token": this.csrf,
+              "x-maintenance-client": "2",
+            },
+            body: JSON.stringify({
+              operation,
+              selection: this.selection,
+              ...value,
+            }),
+          });
+          if (response.status !== 202) return this.response(response);
+          const pending = await response.json();
+          if (pending.pending !== true || operation === "command")
+            throw new GithubError(503, "Unexpected server response.");
+          if (attempt >= 19)
+            throw new GithubError(
+              503,
+              "The server is still synchronizing this resource. Retry shortly; GitHub may be temporarily unavailable or rate limited.",
+            );
+          await waitForSync(signal);
+        }
+      },
+      operation === "command",
+    );
   }
   private async response<T>(response: Response): Promise<T> {
     if (response.status === 401) this.onUnauthorized();
@@ -84,6 +93,38 @@ export class HostedApi {
       signal: AbortSignal.timeout(20_000),
     });
   }
+}
+/** Bounds the whole operation, including response bodies and pending sync waits. */
+function bounded<T>(
+  signal: AbortSignal,
+  milliseconds: number,
+  run: (signal: AbortSignal) => Promise<T>,
+  command = false,
+): Promise<T> {
+  signal.throwIfAborted();
+  const abort = new AbortController();
+  const combined = AbortSignal.any([signal, abort.signal]);
+  const timer = setTimeout(
+    () =>
+      abort.abort(
+        new GithubError(
+          503,
+          command
+            ? "The command response timed out. Check the target before retrying; its outcome may be uncertain."
+            : "The Maintenance server did not finish this read. Retry shortly; background synchronization may be delayed.",
+        ),
+      ),
+    milliseconds,
+  );
+  let cancelled!: () => void;
+  const interrupted = new Promise<never>((_, reject) => {
+    cancelled = () => reject(combined.reason);
+    combined.addEventListener("abort", cancelled, { once: true });
+  });
+  return Promise.race([run(combined), interrupted]).finally(() => {
+    clearTimeout(timer);
+    combined.removeEventListener("abort", cancelled);
+  });
 }
 function waitForSync(signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
