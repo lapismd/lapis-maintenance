@@ -6,6 +6,50 @@ import "@lapismd/design-core/styles.css";
 import "@lapismd/repository-ui/styles.css";
 import "../styles/global.css";
 
+it("highlights the whole heading on tag hover and places the working disclosure after the tags", async () => {
+  const target = document.createElement("div");
+  document.body.append(target);
+  const app = mount(Demo, { target, props: { width: 1200 } });
+  try {
+    const tags = page.getByRole("list", {
+      name: "example/repair status tags",
+      exact: true,
+    });
+    await expect.element(tags).toBeVisible();
+    const heading = tags
+      .element()
+      .closest<HTMLElement>(".operations-row-heading")!;
+    const toggle = heading.querySelector<HTMLButtonElement>(
+      ".operations-row-toggle",
+    )!;
+    const chevron = heading.querySelector<HTMLElement>(
+      ".operations-row-chevron",
+    )!;
+    await expect
+      .poll(
+        () =>
+          chevron.getBoundingClientRect().left >=
+          tags.element().getBoundingClientRect().right,
+      )
+      .toBe(true);
+    expect(toggle.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+      heading.getBoundingClientRect().width - 1,
+    );
+    const resting = getComputedStyle(heading).backgroundColor;
+    await tags.hover();
+    await expect
+      .poll(() => getComputedStyle(heading).backgroundColor)
+      .not.toBe(resting);
+    await page.elementLocator(chevron).click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    await page.elementLocator(chevron).click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await unmount(app);
+    target.remove();
+  }
+});
+
 it("uses the public measured tag dropdown without opening the operation, then restores inline tags when widened", async () => {
   const target = document.createElement("div");
   document.body.append(target);

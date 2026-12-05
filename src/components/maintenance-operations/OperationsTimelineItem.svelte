@@ -103,12 +103,14 @@
             class="operations-row-toggle"
             aria-label={accessibleLabel}
           >
-            <span class="operations-row-icon"
-              ><Icon size={16} aria-hidden="true" /></span
-            >
-            <span class="operations-row-copy"
-              ><strong>{title}</strong>{" "}<span>{summary}</span></span
-            >
+            <span class="operations-row-main">
+              <span class="operations-row-icon"
+                ><Icon size={16} aria-hidden="true" /></span
+              >
+              <span class="operations-row-copy"
+                ><strong>{title}</strong>{" "}<span>{summary}</span></span
+              >
+            </span>
             <span class="operations-row-chevron"
               >{#if disclosure.open}<ChevronDown
                   size={14}

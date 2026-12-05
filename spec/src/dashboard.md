@@ -1,6 +1,7 @@
 # Dashboard
 
 Operations multi-tag groups use the released Design Core TagList with semantic status tones and measured overflow, keeping the current status first and every tag available in the dropdown at narrow widths. The dropdown is a sibling of the disclosure trigger so interactive controls are never nested.
+The disclosure covers the complete heading and places its chevron after the tag group at the trailing edge. Hovering any part of the heading, including tags, highlights the whole row; opening the independent tag dropdown never changes disclosure state.
 
 App navigation, login and offline shell use the approved blue book/quill/gear/wrench Maintenance logo, with a transparent master shared by the PWA asset generator.
 

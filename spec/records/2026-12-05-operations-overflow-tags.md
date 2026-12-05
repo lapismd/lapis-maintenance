@@ -33,3 +33,24 @@ its dropdown. Opening and closing the dropdown preserves the collapsed operation
 and returns focus to its trigger. The temporary viewport override was reset.
 A fresh focused `src/app/operations-tags.browser.test.ts` run passes one case
 with zero failures; final main CI passes all 55 browser and 253 Storybook cases.
+
+## Full heading hover and trailing disclosure
+
+The December 5 follow-up places the chevron at the trailing edge after the tags
+using the heading's shared grid. One disclosure button covers the entire heading;
+the Design Core tag group remains an independent sibling above it. Hovering the
+tag region paints the whole heading, and the dropdown retains its own focus and
+expansion behavior.
+
+Before editing, the existing exact browser target passes one case. The added
+layout regression produces one failure alongside that passing case, reproducing
+the chevron appearing before the tags. After the fix both cases pass, checking
+chevron position, full-width disclosure bounds, hover over tags, repeated chevron
+activation and independent narrow-width tag overflow. Full local checks pass:
+339 unit plus 13 sync/backup, 56 browser, 253 Storybook interaction/accessibility,
+static Storybook build, hosted/server builds, four hosted PWA cases and canonical
+specification checks. No screenshots or visual baselines are changed.
+
+The separate admission-settings design in
+`2026-12-05-admission-settings-plan.md` describes future database/operator policy;
+this heading fix does not change repository admission or grant new writes.
