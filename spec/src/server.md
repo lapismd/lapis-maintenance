@@ -18,9 +18,10 @@ Repository discovery and startup hydration exclude the reviewed Deno roots, incl
 
 - Settings reads use stored policy and coordinator observations only; same-origin CSRF-protected saves require fresh repository administration, compare the expected revision atomically and retain an append-only before/after audit.
 - Only the trusted coordinator main workflow with the exact immutable numeric owner/repository OIDC subject may read policy or report applied readiness through verified short-lived GitHub Actions OIDC; malformed, expired, wrong-audience, wrong-repository and wrong-workflow tokens fail closed.
-  Accept GitHub's documented ten-minute `nbf` backdating relative to `iat`, while retaining a maximum ten-minute issued lifetime, thirty-second future clock tolerance and strict expiry; tokens outside these bounds fail closed.
 - Policy responses bind a deterministic revision/digest; readiness acknowledgments bind that exact policy and authenticated run without changing settings or granting source preparation, publication, credentials or bypass authority.
 - Defaults enable active non-Deno first-party maintenance; corrupt settings, unknown source readiness and stale coordinator application remain explicit, while restart and encrypted backup preserve policy and audit history.
+
+Accept GitHub's documented ten-minute `nbf` backdating relative to `iat`, while retaining a maximum ten-minute issued lifetime, thirty-second future clock tolerance and strict expiry; tokens outside these bounds fail closed.
 
 ## LM-SERVER-001 — Durable repository synchronization
 
