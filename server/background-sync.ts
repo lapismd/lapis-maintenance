@@ -23,6 +23,9 @@ export class BackgroundSync {
     { abort: AbortController; task: Promise<void> }
   >();
   private after = new Map<string, number>();
+  private blocked = new Map<string, number>();
+  private attempted = new Map<string, number>();
+  private revision = new Map<string, number>();
   private loop?: Promise<void>;
   private pruned = 0;
   constructor(
@@ -51,14 +54,27 @@ export class BackgroundSync {
       this.resources.prune();
       this.pruned = this.now();
     }
+    const revision = Number(
+      this.db
+        .prepare("SELECT MAX(observed) n FROM maintenance_sync WHERE failed=0")
+        .get()?.n ?? 0,
+    );
     for (const session of this.auth.store.activeSessions()) {
+      const urgent =
+        this.resources.uncollected(session.partition) ||
+        revision > (this.revision.get(session.partition) ?? 0);
       if (
         !this.auth.allowed(session) ||
         this.running.has(session.id) ||
-        (this.after.get(session.partition) ?? 0) > this.now()
+        (this.blocked.get(session.partition) ?? 0) > this.now() ||
+        ((this.after.get(session.partition) ?? 0) > this.now() &&
+          (!urgent ||
+            this.now() - (this.attempted.get(session.partition) ?? 0) < 5000))
       )
         continue;
       this.after.set(session.partition, this.now() + SYNC_INTERVAL);
+      this.attempted.set(session.partition, this.now());
+      this.revision.set(session.partition, revision);
       const abort = new AbortController();
       const task = this.collect(
         session,
@@ -127,30 +143,8 @@ export class BackgroundSync {
         if (active()) this.resources.fail(session.partition, snapshotRead);
         throw error;
       }
-      const wanted: DisplayRead[] = [
-        ...this.resources.pending(session.partition),
-        { operation: "report" },
-        {
-          operation: "activity",
-          query: {
-            search: "",
-            repositories: [],
-            repositoriesRestricted: false,
-            statuses: [],
-            kinds: [],
-          },
-        },
-        ...snapshot.items.slice(0, 40).flatMap((item) => [
-          { operation: "details" as const, id: item.id },
-          ...(["overview", "checks", "approvals", "activity"] as const).map(
-            (resource) => ({
-              operation: "review" as const,
-              id: item.id,
-              resource,
-            }),
-          ),
-        ]),
-      ];
+      // Only persisted subscriptions are warmed. Unopened item resources cost no reads.
+      const wanted = this.resources.pending(session.partition);
       const reads = [
         ...new Map(
           wanted
@@ -161,10 +155,16 @@ export class BackgroundSync {
       let next = 0;
       await Promise.all(
         Array.from({ length: 2 }, async () => {
-          while (next < reads.length && active()) {
+          while (
+            next < reads.length &&
+            active() &&
+            (this.blocked.get(session.partition) ?? 0) <= this.now()
+          ) {
             const read = reads[next++]!;
-            if (readRepositories(read).some((r) => !allowed.includes(r)))
+            if (readRepositories(read).some((r) => !allowed.includes(r))) {
+              this.resources.fail(session.partition, read);
               continue;
+            }
             try {
               const value = await collectRead(workspace, read, signal);
               if (active())
@@ -186,9 +186,9 @@ export class BackgroundSync {
       "retryAt" in error &&
       typeof error.retryAt === "number"
     )
-      this.after.set(
+      this.blocked.set(
         partition,
-        Math.max(this.after.get(partition) ?? 0, error.retryAt),
+        Math.max(this.blocked.get(partition) ?? 0, error.retryAt),
       );
   }
   async endSession(id: string) {

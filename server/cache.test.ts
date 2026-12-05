@@ -84,7 +84,7 @@ it("shares only current provider-independent facts and isolates account authorit
   ).toBeUndefined();
   await mirror.put("json:/repos/lapismd/example/issues", {
     body: [],
-    fetchedAt: Date.now() - 120001,
+    fetchedAt: Date.now() - 300001,
   });
   expect(
     await account.get("json:/repos/lapismd/example/issues"),
@@ -149,4 +149,34 @@ it("bounds persisted responses and removes expired records", async () => {
   expect(
     Number(db.prepare("SELECT count(*) n FROM maintenance_responses").get()!.n),
   ).toBe(0);
+});
+it("prefers newer shared facts, invalidates derived views and shares only the exact viewer-free inventory query", async () => {
+  const { summaryQuery } = await import("../src/github/pull-summary-query");
+  const db = store(),
+    mirror = new SqliteCache(db, "mirror"),
+    account = new AccountCache(db, "user", mirror);
+  const key = "json:/repos/lapismd/example/pulls?state=open";
+  const now = Date.now();
+  await account.put(key, { body: ["old"], fetchedAt: now - 10_000 });
+  await mirror.put(key, { body: ["new"], fetchedAt: now });
+  expect((await account.get(key))?.body).toEqual(["new"]);
+  const query = summaryQuery([{} as import("../src/github/models").GithubPull]);
+  const graph = `json:/repos/lapismd/example/graphql:${JSON.stringify([query, { owner: "lapismd", name: "example", n0: 1 }])}`;
+  await mirror.put(graph, { body: { checks: "shared" }, fetchedAt: now });
+  expect((await account.get(graph))?.body).toEqual({ checks: "shared" });
+  const unsafe = graph.replace("headRefOid", "viewerCanUpdate headRefOid");
+  await mirror.put(unsafe, {
+    body: { permissions: "mirror-only" },
+    fetchedAt: now,
+  });
+  expect(await account.get(unsafe)).toBeUndefined();
+  await account.put("maintenance-view:v1:fixture", {
+    body: { derived: true },
+    fetchedAt: now - 1,
+  });
+  db.prepare("INSERT INTO maintenance_sync VALUES (?,?,0)").run(
+    "lapismd/example",
+    now,
+  );
+  expect(await account.get("maintenance-view:v1:fixture")).toBeUndefined();
 });

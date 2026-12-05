@@ -30,22 +30,24 @@ the server reports pending collection. Force/fresh flags never enable provider
 reads in an HTTP display handler. Pending waits are bounded and abort with their
 owning controller; explicit commands are never polled or replayed.
 
-## LM-SESSION-001 — Remembered token login
+## LM-SESSION-001 — Hosted GitHub login
 
-**Requirement.** The host MUST own one token session, show login without a valid remembered token and render the authenticated GitHub identity and avatar.
+**Requirement.** The production host MUST use server-owned GitHub OAuth and show
+login without a valid server session, rendering the authenticated identity and avatar.
+Reference token adapters remain fixture/test code and cannot be selected by the
+production entry. Browser preferences and account caches contain no OAuth credential.
 
 Repository branch-action summaries reuse the default-branch head and paginated workflow inventory. Aggregate the latest push-event attempt per workflow only at that head and branch; scheduled, manual, chained, dynamic and pull-request runs remain operational evidence without poisoning current push qualification. Failed outranks pending, incomplete or absent results stay unknown, and unrelated PR/issue failures do not erase verified branch status. No badge-specific requests are introduced.
 
 ### Acceptance details
 
-- Token entry uses a password control; remembering is explicit in the form, credentials stay in a dedicated device-local session record and never enter controller snapshots, Storybook args, URLs, logs or the IndexedDB response cache.
-- Offline startup shows reconnect without reading a token or exposing account data; online restoration may use the saved verified identity to open the same token partition and display cached cards read-only while authentication runs; legacy token-only records authenticate once before saving this bootstrap identity; invalid tokens clear the session and return to login; transient errors offer retry without leaking prior-session data.
-- Disconnect aborts pending work, disposes inventory/review/activity/dispatch controllers and drains owned transport/resource persistence before clearing and closing the token partition; it disposes the controller/cache, clears the remembered token and active cached data, and returns to login; identity-only metadata updates preserve other tabs while changing tokens switches the cache partition and persistent fallback storage remains visibly identified.
-- The sidebar shows the authenticated user's name/avatar and session copy describes explicitly activated PR/CI/release actions with Pull requests/Contents/Actions/Deployments permissions and environment reviewer eligibility; fixtures supply synthetic identities/disposable ports, while the manual local-only live-session story reuses the production host without credential args.
+- The login screen offers GitHub sign-in only, bounded session restoration and actionable read errors; OAuth credentials remain encrypted on the server and browser APIs use same-origin cookies and CSRF protection.
+- Disconnect aborts and drains owned work, clears the account browser cache and ends the server session; offline startup shows reconnect without private data.
+- The sidebar renders the authenticated identity; commands preserve current-target permission and reviewer checks as that user independently of the read credential, while published Storybook remains fixture-only.
 
 ## LM-GH-001 — Authenticated repository reads
 
-**Requirement.** Slice 2 MUST use direct browser GitHub reads with one user-supplied token; only separately authorized commands may write.
+**Requirement.** Server collectors MUST use authenticated GitHub reads; production browsers read synchronized server data only, and only separately authorized commands may write.
 
 Live cards and persisted snapshots are an attention queue under LM-CACHE-001; resolved workflow history is omitted while compact branch health and passing open PRs remain. PR/workflow inventory completeness is independent of optional-resource errors and controls retirement; partial coverage preserves unverified attention rows.
 

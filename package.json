@@ -12,8 +12,8 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 7511 --strictPort",
-    "build": "vite build --base=/lapis-maintenance/",
-    "preview": "vite preview --host 127.0.0.1 --port 7512 --strictPort --base=/lapis-maintenance/",
+    "build": "vite build --base=/ --outDir dist-hosted",
+    "preview": "vite preview --host 127.0.0.1 --port 7512 --strictPort --outDir dist-hosted --base=/",
     "test:browser": "vitest run --project browser",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -33,11 +33,12 @@
     "check:architecture": "node scripts/check-boundaries.mjs",
     "test:pwa": "playwright test --config tests/pwa.config.ts",
     "pwa:icons": "node scripts/pwa-icons.mjs",
-    "build:hosted": "VITE_MAINTENANCE_HOST=server vite build --base=/ --outDir dist-hosted",
+    "build:hosted": "pnpm build",
     "build:server": "node scripts/build-server.mjs",
     "serve:hosted": "node dist-server/app.mjs",
     "test:server": "vitest run --project unit server/ && node --test server/sync/*.test.mjs",
-    "test:hosted": "playwright test --config tests/hosted.config.ts"
+    "test:hosted": "playwright test --config tests/hosted.config.ts",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "dependencies": {
     "@lapismd/design-core": "^0.13.7",

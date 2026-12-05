@@ -1,7 +1,7 @@
 # Lapis Maintenance
 
 [![CI](https://github.com/lapismd/lapis-maintenance/actions/workflows/check.yml/badge.svg)](https://github.com/lapismd/lapis-maintenance/actions/workflows/check.yml)
-[![App](https://img.shields.io/badge/app-open-2563eb)](https://lapismd.github.io/lapis-maintenance/)
+[![App](https://img.shields.io/badge/app-open-2563eb)](https://autocraft.lapis.md/)
 [![Storybook](https://img.shields.io/badge/storybook-live-ff4785?logo=storybook&logoColor=white)](https://lapismd.github.io/lapis-maintenance/storybook/)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE.md)
 
@@ -10,7 +10,7 @@ failed builds and approval waits in one place, then act on the current revision.
 Built with Svelte 5, [Design Core](https://github.com/lapismd/design-core) and
 [Repository UI](https://github.com/lapismd/agent-ui).
 
-[Open the app](https://lapismd.github.io/lapis-maintenance/) ·
+[Open the app](https://autocraft.lapis.md/) ·
 [Explore Storybook](https://lapismd.github.io/lapis-maintenance/storybook/)
 
 ## What it does
@@ -39,30 +39,15 @@ identity after fresh permission and target checks. Its server discovers accessib
 `lapismd` repositories with a separate read-only credential and displays existing
 post-merge/default-branch CI without AI queues or automated repair.
 
-The GitHub Pages app retains personal access token login and direct browser
-requests to GitHub. Fine-grained tokens cover one resource owner, and inaccessible
-repositories are shown explicitly.
+The standalone GitHub Pages token app is retired. Its entry point opens the
+hosted app, preserving the selected workspace fragment and removing the old saved
+token and public asset worker. Install the hosted app, then remove the previous
+Pages installation. Storybook remains fixture-only on Pages.
 
-Use repository read access for metadata, pull requests, checks, commit statuses,
-Actions and environments. Actions require Pull requests write, Contents write
-for merges, Actions write for workflows, and Deployments write plus eligible
-environment-reviewer status for protected environment reviews. [Manage GitHub tokens](https://github.com/settings/personal-access-tokens).
-
-“Remember token on this device” stores the token in this browser, separately from
-repository data. Use **Disconnect** in the profile menu to remove it and clear the
-active cache. Only remember a token on a device you trust.
-
-Online remembered sessions show cached cards while GitHub validates the saved
-token. The preview is read-only until authentication succeeds. Existing saved
-logins validate once after this update to remember the identity needed for this
-startup path. Offline startup continues to show the reconnect screen.
-
-Repository reads use a token-partitioned IndexedDB cache with five-minute
-freshness, conditional requests, bounded storage and rate-limit backoff. Fresh
-cached details open immediately; manual refresh revalidates them. GitHub actions
-always re-read their target. Cached cards remain visible during background refresh,
-with an indicator on cards being re-fetched. Memory is the final fallback if
-persistent browser storage is unavailable.
+The browser reads same-origin server observations and keeps an account-partitioned
+cache; it never receives OAuth credentials or contacts the GitHub API. Commands
+always validate current signed-in-user permission and the immutable target on the
+server. Failed reads settle with a visible explanation and Retry control.
 
 The saved board is an attention queue: open PRs, failures, approvals, blocked,
 running and unavailable work. Confirmed successful or cancelled workflows are
@@ -72,7 +57,7 @@ PR and workflow inventories establish completeness independently, so unrelated
 optional-resource failures do not block verified cleanup. Partial inventories
 and uncertain action outcomes do not prove that work is resolved.
 
-All tokens share one IndexedDB store limited to **25 MiB and 1,000 records**,
+Account partitions share one IndexedDB store limited to **25 MiB and 1,000 records**,
 with a **1 MiB limit per record** including its key. Database/index and browser
 overhead are additional. Records expire after **24 hours**, with cleanup
 during reads, writes and minute maintenance. Active legacy caches migrate through
@@ -85,14 +70,14 @@ available independently. These limits exclude the public offline app assets.
 
 ## Install the app
 
-Open the [live app](https://lapismd.github.io/lapis-maintenance/), then choose
+Open the [live app](https://autocraft.lapis.md/), then choose
 **Install app** when offered or use your browser's install menu. Chrome and Edge
 support installation from the address bar. In Safari on macOS, use **File → Add
 to Dock**; on iPhone/iPad, use **Share → Add to Home Screen**.
 
 The installed app opens in its own window. Offline startup shows a reconnect
 screen; GitHub data and actions require a connection. The service worker caches
-only public app assets, separately from the remembered token and IndexedDB cache.
+only public app assets, separately from the server session and IndexedDB cache.
 It excludes authenticated responses, repository data and Storybook.
 
 When a new version is ready, choose the **Update** arrow. Updates wait so they do not
@@ -110,7 +95,7 @@ pnpm storybook    # fixtures: http://127.0.0.1:7510
 ```
 
 The local-only **Maintenance/Live → GitHub session** story mounts the production host for
-manual token testing. It is excluded from hosted Storybook and automated tests.
+manual hosted-session testing against a local server. It is excluded from hosted Storybook and automated tests.
 Never put real tokens in fixtures, args or screenshots.
 
 ```sh
@@ -125,11 +110,12 @@ pnpm build-storybook
 pnpm spec:check
 ```
 
-The production build uses `/lapis-maintenance/` and hash navigation. CI deploys
-checked main output and fixture-only Storybook to GitHub Pages. PWA tests serve
-the real build without server isolation headers and exercise offline startup,
-cache exclusions, installation metadata, legacy migration and deferred updates.
-Use `pnpm pwa:icons` to regenerate install icons from the Lapis vector logo.
+The production build uses `/` and hash navigation for the hosted OAuth PWA.
+`pnpm build:pages` builds the retired entry point; CI publishes its migration page
+and fixture-only Storybook. `pnpm test:hosted` checks installation, offline/cache
+isolation and explicit updates; `pnpm test:pwa` checks Pages migration.
+Use `pnpm pwa:icons` to regenerate install icons from the approved transparent
+Maintenance logo; see [logo asset provenance](docs/maintenance-logo.md).
 
 ## Architecture and specifications
 
@@ -167,19 +153,29 @@ operations ledgers remain intact, with no worker mount or execution path.
 Readiness is `/readyz`; `/freshz` reports stale/incomplete synchronization.
 
 Hosted display requests read synchronized SQLite observations only, including
-forced refresh and detail views. The read-only mirror poller runs roughly every
-two minutes; a scheduled account collector revalidates access and refreshes
-display resources even with the browser closed. Missing resources wait for a
-collection cycle, and stale results retain their observation time with explicit
-coverage warnings. Only sign-in and explicit action validation use live GitHub
-reads outside those collectors. The standalone Pages app retains its direct
-token mode.
+forced refresh and detail views. Signed GitHub webhooks enqueue targeted refreshes;
+a five-minute reconciliation sweep catches missing deliveries. The account
+collector revalidates access and collects subscribed resources, reusing shared
+provider facts without sharing account permissions or environment eligibility.
+New subscriptions wake collection promptly; unopened reviews are not prefetched.
+Dormant item subscriptions stop refreshing after fifteen minutes without a read.
+Only sign-in, scheduled collectors and explicit command validation contact GitHub.
+
+Set runtime-only `LAPIS_GITHUB_WEBHOOK_SECRET` on the dashboard, then configure an
+organization or repository webhook to `https://autocraft.lapis.md/hooks/github`,
+with JSON payloads and TLS verification enabled. Subscribe only to the events in
+`server/github-webhook.ts`. Use a dedicated hook rather than changing another
+GitHub App's delivery URL. HMAC SHA256 is checked against bounded raw bytes;
+unique deliveries are persisted before acknowledgement. Payloads never execute
+commands. Durable generation tracking coalesces storms and preserves changes
+arriving during collection. Provider cooldown, repository backoff and the catch-up
+sweep survive restarts. `/freshz` includes aggregate webhook receipt/queue status;
+webhook availability does not by itself prove repository freshness.
 
 Before deployment, capture and restore-check a consistent mirror snapshot and
 record the source SHA, immutable image and retained volume names. Roll back by
 restoring the prior deployment source/image while retaining the mirror and the
-AI-retired Compose configuration; never enable old workers. The Pages origin,
-manifest identity and token cache remain separate from the hosted installation.
+AI-retired Compose configuration; never enable old workers. The retired Pages entry transfers no credentials or cached account data to the hosted origin.
 
 `LAPIS_BACKUP_EXTRA_RECIPIENT` optionally adds a second public age recipient to
 future daily backups without replacing the original key. Recovery keys belong in

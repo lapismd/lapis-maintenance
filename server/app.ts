@@ -1,3 +1,5 @@
+import { githubWebhook } from "./github-webhook";
+import { SyncSchedule } from "./sync-schedule";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
@@ -33,12 +35,14 @@ export function createMaintenanceServer(options: {
   assets: string;
   send?: typeof fetch;
   backgroundSync?: boolean;
+  webhookSecret?: string;
 }) {
   const auth = new Authentication(options.auth, options.config, options.send),
     api = new MaintenanceApi(options.db, auth, options.send),
     collector = new BackgroundSync(options.db, auth, options.send);
   if (options.backgroundSync !== false) collector.start();
   commandSchema(options.db);
+  const schedule = new SyncSchedule(options.db);
   const assets = resolve(options.assets);
   const server = createServer(
     { requestTimeout: 30_000, headersTimeout: 15_000 },
@@ -57,6 +61,15 @@ export function createMaintenanceServer(options: {
         const url = new URL(request.url ?? "/", options.config.origin);
         if (url.origin !== options.config.origin)
           throw new HttpError(400, "Unexpected request origin.");
+        if (request.method === "POST" && url.pathname === "/hooks/github") {
+          await githubWebhook(
+            request,
+            response,
+            options.db,
+            options.webhookSecret,
+          );
+          return;
+        }
         if (request.method === "GET" && url.pathname === "/readyz") {
           json(response, 200, { ready: true });
           return;
@@ -65,7 +78,12 @@ export function createMaintenanceServer(options: {
           const health = syncHealth(options.db);
           const accounts = collector.health();
           const fresh = health.fresh && accounts.fresh;
-          json(response, fresh ? 200 : 503, { ...health, fresh, accounts });
+          json(response, fresh ? 200 : 503, {
+            ...health,
+            fresh,
+            accounts,
+            webhook: { enabled: !!options.webhookSecret, ...schedule.stats() },
+          });
           return;
         }
         if (request.method === "POST" && url.pathname === "/auth/signout") {
@@ -167,6 +185,7 @@ if (
   const app = createMaintenanceServer({
     db,
     auth,
+    webhookSecret: process.env.LAPIS_GITHUB_WEBHOOK_SECRET,
     assets: process.env.LAPIS_WEB_DIST ?? "/app/dist-hosted",
     config: {
       origin,

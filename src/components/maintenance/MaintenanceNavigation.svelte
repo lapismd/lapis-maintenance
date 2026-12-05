@@ -8,7 +8,7 @@
   import MaintenanceRepositories from "./MaintenanceRepositories.svelte";
   import { Inbox, Activity, Workflow } from "@lucide/svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
-  import lapisLogo from "../../assets/lapis-logo.svg";
+  import lapisLogo from "../../assets/maintenance-logo.png";
   import MaintenanceProfile from "./MaintenanceProfile.svelte";
   import type { PersonalProfile } from "@lapismd/repository-ui/settings";
   import { appBuild } from "../../build-info";

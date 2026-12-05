@@ -6,7 +6,7 @@
   import { Skeleton } from "@lapismd/design-core/shadcn/skeleton";
   import GitHubIcon from "../maintenance/GitHubIcon.svelte";
   import FeedbackFeed from "../feedback/FeedbackFeed.svelte";
-  import logo from "../../assets/lapis-logo.svg";
+  import logo from "../../assets/maintenance-logo.png";
   let {
     busy = false,
     restoring = false,

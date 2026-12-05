@@ -107,6 +107,26 @@ test("root deployment is installable and exposes only GitHub login", async ({
   expect(new URL(manifest.scope, manifestURL).pathname).toBe("/");
   expect(new URL(manifest.start_url, manifestURL).pathname).toBe("/");
   expect(manifest.display).toBe("standalone");
+  expect(
+    manifest.icons.some(
+      (icon: { purpose: string }) => icon.purpose === "maskable",
+    ),
+  ).toBe(true);
+  for (const icon of manifest.icons) {
+    const dimensions = await page.evaluate(async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      return `${image.naturalWidth}x${image.naturalHeight}`;
+    }, new URL(icon.src, manifestURL).href);
+    expect(dimensions).toBe(icon.sizes);
+  }
+  for (const size of [32, 48])
+    expect(
+      (
+        await page.request.get(new URL(`icons/favicon-${size}.png`, url).href)
+      ).ok(),
+    ).toBe(true);
   const cdp = await page.context().newCDPSession(page);
   await expect
     .poll(

@@ -10,10 +10,23 @@ Encrypted backups may include an additional verified recovery recipient without
 removing the existing recipient or invalidating historical archives; recovery keys
 remain in operator custody outside source, images, browser state and CI.
 
+Webhook requests verify HMAC SHA256 on bounded raw bodies and acknowledge only
+persisted invalidations without provider IO. Delivery replay is deduplicated;
+generations preserve events arriving during collection. Only monitored active
+repositories can be scheduled. Durable cooldown and per-repository backoff survive
+restarts; a five-minute reconciliation catches missed events within the existing
+ten-minute freshness boundary. No payload establishes permission or causes writes.
+
+Account collectors prefer newer shared provider-independent REST observations and
+only the exact MaintenanceInventory GraphQL query; account metadata permissions
+and pending-environment eligibility are never shared. New subscribed resources
+wake the collector promptly without prefetching unopened reviews or bypassing a
+provider reset time. New mirror observations invalidate derived account caches.
+
 ### Acceptance details
 
 - Discover all accessible lapismd repositories with the dedicated read credential without granting write permission; preserve existing rows across schema upgrades and discover before retiring old scope.
-- Poll roughly every two minutes with bounded concurrency, independent repository backoff and ten-minute freshness; retain thirty days of terminal PR summaries and last complete observations on partial or denied reads.
+- Use signed, deduplicated webhooks to enqueue coalesced durable repository refreshes; reconcile every five minutes with bounded concurrency, independent repository backoff and ten-minute freshness; retain thirty days of terminal PR summaries and last complete observations on partial or denied reads.
 - Include open issues separately from PRs, paginated workflows, exact-head checks, default-branch CI and lazy activity/detail/report resources; bounded caches contain no credentials or logs.
 - Per-user reads validate repository access before consuming shared provider-independent mirror facts; permissions and environment eligibility stay account-specific.
 
@@ -50,6 +63,6 @@ collectors cannot collide between deletion and insertion of the same key.
 ### Acceptance details
 
 - Session bootstrap, forced refresh, details, reviews, activity, reports and dispatch discovery read stored resources only, while OAuth authentication, scheduled collectors and explicit command preflights retain their separate provider authority.
-- A bounded scheduled collector runs independently of browser requests, revalidates active account identity and repository access, proactively warms inbox/item resources and refreshes persisted cursor/filter/dispatch subscriptions on its collection cycle.
+- A bounded scheduled collector runs independently of browser requests, revalidates active account identity and repository access, warms the inbox and only subscribed item resources and refreshes persisted cursor/filter/dispatch subscriptions on its collection cycle.
 - First collection reports pending through bounded cancellable same-origin polling, while stale or failed observations retain their original time and explicit incomplete coverage with stale actions disabled.
 - Missing, expired or denied authorization fails closed, access loss invalidates stored aggregates, changed targets retire old detail authority, restart resumes durable resources and explicit commands keep their fresh independent validation.

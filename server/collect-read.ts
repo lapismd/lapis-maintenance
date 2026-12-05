@@ -9,20 +9,20 @@ export async function collectRead(
 ) {
   switch (read.operation) {
     case "snapshot":
-      return workspace.readSnapshot(signal, true);
+      return workspace.readSnapshot(signal);
     case "details":
-      return workspace.detail(read.id, signal, true);
+      return workspace.detail(read.id, signal);
     case "review":
       await workspace.authorize(read.id.split(":")[1]!, signal);
       return workspace.review.read(read.id, read.resource, signal, {
         cursor: read.cursor,
-        force: true,
+        force: false,
       });
     case "report":
       await workspace.authorize("lapismd/dependency-automation", signal);
-      return workspace.reader.readCoordinatorReport(signal, { force: true });
+      return workspace.reader.readCoordinatorReport(signal, { force: false });
     case "activity":
-      return workspace.activityPage(read.query, read.cursor, signal, true);
+      return workspace.activityPage(read.query, read.cursor, signal, false);
     case "dispatch-discover":
       await workspace.authorize(read.repository, signal);
       return workspace.dispatch.discover(read.repository, signal);
@@ -33,7 +33,7 @@ export async function collectRead(
         read.workflow,
         read.ref,
         signal,
-        { force: true },
+        { force: false },
       );
   }
 }

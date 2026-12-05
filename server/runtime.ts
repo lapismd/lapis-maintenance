@@ -1,3 +1,4 @@
+import { providerFetch } from "./provider-fetch";
 import type { DatabaseSync } from "node:sqlite";
 import { GithubTransport } from "../src/github/transport";
 import { GithubReadPort } from "../src/github/read-port";
@@ -30,6 +31,7 @@ export class ProviderWorkspace {
     private send: typeof fetch = fetch,
     selection: RepositorySelection = { additions: [], exclusions: [] },
   ) {
+    this.send = providerFetch(db, session.token, "account", send);
     this.selection = structuredClone(selection);
     const cache = new AccountCache(
       db,
@@ -46,7 +48,20 @@ export class ProviderWorkspace {
       cache,
       undefined,
       async (...args) => {
-        const result = await discovery(...args);
+        const result = this.denied.has("lapismd/dependency-automation")
+          ? {
+              repositories: new Map(
+                repositoryNames(db).map((repository) => [
+                  repository,
+                  { repository },
+                ]),
+              ),
+              defaults: repositoryNames(db).map((repository) => ({
+                repository,
+              })),
+              coverage: [],
+            }
+          : await discovery(...args);
         for (const repository of this.denied)
           result.repositories.delete(repository);
         return result;
@@ -86,8 +101,8 @@ export class ProviderWorkspace {
     this.assertRepository(repository);
     if (Date.now() - (this.permitted.get(repository) ?? 0) < 60_000) return;
     await this.client.read(`/repos/${repository}`, signal, {
-      fresh: true,
-      priority: "interactive",
+      force: true,
+      priority: "background",
     });
     this.permitted.set(repository, Date.now());
   }

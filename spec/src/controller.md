@@ -25,7 +25,7 @@ Repository discovery policy under LM-GH-003 affects read coverage only; adding a
 
 Cache retirement drains owned writes before releasing its logical partition, preserving cached responses across rapid remounts under LM-CACHE-001.
 
-The host owns one token-partitioned IndexedDB response cache under LM-CACHE-001,
+The host owns one account-partitioned IndexedDB response cache under LM-CACHE-001,
 including its bounded retention, cleanup and disposal. If IndexedDB cannot open,
 the session falls back to bounded memory without exposing storage configuration
 or changing controller command authority.

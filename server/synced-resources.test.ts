@@ -178,3 +178,22 @@ it("bounds persisted subscriptions and rejects malformed provider identities bef
     ),
   ).toThrow("identity");
 });
+it("does not keep dormant or denied subscriptions in the urgent collection loop", () => {
+  const db = openStore(":memory:");
+  let now = Date.now();
+  const resources = new SyncedResources(db, () => now),
+    read: DisplayRead = { operation: "details", id: "pr:lapismd/example:1" };
+  try {
+    resources.register(session.partition, read);
+    expect(resources.uncollected(session.partition)).toBe(true);
+    now += 900_001;
+    expect(resources.uncollected(session.partition)).toBe(false);
+    expect(resources.pending(session.partition)).toEqual([]);
+    resources.register(session.partition, read);
+    expect(resources.uncollected(session.partition)).toBe(true);
+    resources.fail(session.partition, read);
+    expect(resources.uncollected(session.partition)).toBe(false);
+  } finally {
+    db.close();
+  }
+});

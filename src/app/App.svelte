@@ -9,15 +9,9 @@
   import ReviewShell from "../components/maintenance-review/ReviewShell.svelte";
   import { onMount } from "svelte";
   import MaintenanceScreen from "../components/maintenance/MaintenanceScreen.svelte";
-  import TokenLogin from "../components/session/TokenLogin.svelte";
+  import GithubLogin from "../components/session/GithubLogin.svelte";
   import RepositorySettings from "../components/session/RepositorySettings.svelte";
   import { HostedMaintenanceSession } from "../session/hosted-session.svelte";
-  import { MaintenanceSession } from "../session/session.svelte";
-  import {
-    BrowserDeviceStore,
-    credentialKey,
-    sameRememberedToken,
-  } from "../session/device-store";
   import { startReviewRefresh } from "../session/review-refresh";
   import { startVisibleRefresh } from "../session/visible-refresh";
   import { BrowserTablePreferenceStore } from "../session/table-preferences";
@@ -31,10 +25,7 @@
   provideTablePreferences(new BrowserTablePreferenceStore());
   let offline = $state(!navigator.onLine);
   let restored = false;
-  const hosted = import.meta.env.VITE_MAINTENANCE_HOST === "server";
-  const session = hosted
-    ? new HostedMaintenanceSession()
-    : new MaintenanceSession({ store: new BrowserDeviceStore() });
+  const session = new HostedMaintenanceSession();
   const themePreferences = new BrowserThemePreferenceStore();
   let dark = $state(
     themePreferences.read(
@@ -82,15 +73,6 @@
         const preference = parseThemePreference(event.newValue);
         if (preference) dark = preference === "dark";
       }
-      if (
-        !hosted &&
-        event.key === credentialKey &&
-        !sameRememberedToken(event.oldValue, event.newValue)
-      )
-        void session.disconnect(
-          "The session changed in another tab. Reconnect to continue.",
-          false,
-        );
     };
     window.addEventListener("storage", synchronize);
     return () => {
@@ -162,17 +144,14 @@
           />{/if}{/snippet}
     </MaintenanceScreen>{/if}
 {:else}
-  <TokenLogin
+  <GithubLogin
     busy={session.phase === "connecting"}
     restoring={session.phase === "restoring"}
     error={session.error}
     notice={session.notice}
-    onConnect={(token, remember) => session.connect(token, remember)}
-    onSignIn={hosted
-      ? () => {
-          void session.connect("", false);
-        }
-      : undefined}
+    onSignIn={() => {
+      void session.connect();
+    }}
     actions={pwaControls}
   />
 {/if}
