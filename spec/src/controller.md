@@ -1,5 +1,7 @@
 # Controller and ports
 
+Operations heading layout retains one full-width disclosure button with its trailing chevron after the independent tag group; shared hover paint covers the heading without nesting interactive controls or changing tag-dropdown focus and expansion behavior.
+
 Hosted read deadlines settle loading state with resource-specific errors and Retry; automatic review refresh waits for every pending resource before beginning another collection.
 
 Recovery assessments remain advisory presentation. A workflow preset selects
