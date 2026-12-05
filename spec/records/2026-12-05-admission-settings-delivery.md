@@ -32,19 +32,19 @@ the existing daily snapshot was not overwritten.
 
 ## Owning source delivery
 
-| Repository                 | Delivery                                                                | Verified main CI |
-| -------------------------- | ----------------------------------------------------------------------- | ---------------- |
-| Notes                      | PR230, all 20 external first-party packages across seven importers      | 47548731507      |
-| Tasks                      | PR49, all ten external root packages                                    | 47552296694      |
-| Docs                       | PR28, all ten external root packages, after security PR29               | 47554538855      |
-| Notebook                   | PR70, all ten packages and root/Input importers, after lock repair PR71 | 47554618386      |
-| Plugins                    | PR191, complete coverage across 17 importers                            | 47552757231      |
-| Native Terminal            | PR32, Core and validator coverage with immutable source-base reads      | 47553806194      |
-| Standalone Terminal plugin | PR7 tooling and PR8 full admission merged; all four packages plus peers | 47555801772      |
+| Repository                 | Source delivery                                                                               | Acceptance                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Notes                      | PR230, all 20 external first-party packages across seven importers                            | Main 47548731507 passed                                                                |
+| Tasks                      | PR49, all ten external root packages                                                          | PR checks passed; main publishing workflow remains pending                             |
+| Docs                       | PR28, all ten external root packages, after security PR29                                     | PR 47553490067 passed; main awaits npm-production review                               |
+| Notebook                   | PR70, all ten packages and root/Input importers, after lock repair PR71                       | PR 47553703141 passed; main publishing workflow remains pending                        |
+| Plugins                    | PR191, complete coverage across 17 importers                                                  | PR checks passed; real candidate192 preparation exposed third-party peer-context churn |
+| Native Terminal            | PR32, Core and validator coverage with immutable source-base reads                            | PR checks passed; candidate33 exposed missing native override rule                     |
+| Standalone Terminal plugin | PR7 tooling, PR8 full source admission and PR9 read-only version-runtime qualification merged | PR checks passed; source admission main 47555801772 passed                             |
 
 Notes' pre-existing quarantined Storybook interaction lane is not reported as a
-passing lane. All other listed source PR checks passed before their exact-head
-merge. Normal publication and runtime acceptance remain independent of source
+passing lane. Listed source PR checks passed before their exact-head merge; completion
+notification runs are not evidence that a protected publication workflow finished. Normal publication and runtime acceptance remain independent of source
 admission.
 
 ## Remaining gates
@@ -58,8 +58,11 @@ tests and canonical checks. Exact checked head was
 `15dba5e15a79aecedb5dc31ef231858c250e98a1`. Main source is
 `1a3068db414bd3d49ccd3a65d6438d5b04bb17c3`; main verification and fresh trusted
 reconciliation run 47555881135 were started after merge. No advisory exception, suppression or incompatible glob
-major override is introduced. Fresh reconciliation results and genuine compatible candidate/main qualification
-remain separate operational evidence.
+major override is introduced. Fresh run 47555881135 revalidated revision 2, recorded an allowed zero-finding
+advisory preflight and published wave-state successfully. Agent UI52 and jj-store144
+prepared real compatible PRs. Plugins192 and native Terminal33 failed their source
+preparation guards; their failures remain visible and prevent qualification.
+Candidate checks and main/publication completion remain separate operational evidence.
 
 Community stays monitored: its committed lock uses a checkout-local Core archive,
 its validator is still the older release, and its current PR workflow builds only
