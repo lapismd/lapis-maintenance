@@ -21,6 +21,7 @@ const config: StorybookConfig = {
         ...(config.optimizeDeps?.include ?? []),
         "@lapismd/design-core/shadcn/tabs",
         "@lapismd/design-core/shadcn/button-group",
+        "@lapismd/design-core/shadcn/tag-list",
         "@lapismd/design-core/shadcn/dropdown-menu",
         "@lapismd/design-core/shadcn/avatar",
         "@lapismd/design-core/shadcn/breadcrumb",

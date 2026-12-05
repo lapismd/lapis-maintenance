@@ -6,9 +6,23 @@
   inset-inline-start: 1.55rem;
   inset-block: 2.6rem -0.3rem;
 }
+.operations-row-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding-inline-end: 0.55rem;
+}
+.operations-row-tags {
+  flex: 0 1 42%;
+  min-width: 0;
+  max-width: 32rem;
+  margin-block-start: 0.75rem;
+}
 .operations-row-toggle {
   display: flex;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
+  width: auto;
   height: auto;
   min-height: 4rem;
   align-items: flex-start;
@@ -84,16 +98,6 @@
   flex: none;
   color: var(--muted-foreground);
 }
-.operations-attention-category {
-  flex: none;
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-transform: capitalize;
-  color: var(--muted-foreground);
-  background: color-mix(in srgb, var(--muted) 70%, transparent);
-}
 .operations-row-details {
   margin-inline: 3.25rem 1rem;
   padding: 0.15rem 0 0.9rem;
@@ -106,9 +110,6 @@
 .operations-observed-at {
   display: block;
   margin-block-end: 0.5rem;
-}
-.operations-row-toggle > [data-operation-status] {
-  margin-block-start: 0.1rem;
 }
 @media (max-width: 480px) {
   .operations-row-toggle {

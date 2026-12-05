@@ -106,6 +106,8 @@ MUST explain that source changes precede PR creation and workflow retries
 cannot extend supported scope; these links and explanations perform no reads
 or writes.
 
+Operations timeline rows group coordinator status, current GitHub status and attention category through the public Design Core TagList, retaining all values in its measured overflow dropdown; opening tags never toggles the row or grants command authority.
+
 Operations filters apply search to structured attention and version receipts as
 well as repository names; publication grouping uses explicit ownership or a
 unique exact-name release owner, never package-name heuristics. Unassigned
