@@ -53,7 +53,7 @@ function token(changes: Record<string, unknown> = {}) {
       sha: "a".repeat(40),
       workflow_sha: "a".repeat(40),
       iat: now,
-      nbf: now,
+      nbf: now - 600,
       exp: now + 300,
       run_id: "123",
       run_attempt: "1",
@@ -211,6 +211,16 @@ it("accepts only the exact signed coordinator identity and binds application to 
   expect((await read(token({ repository_id: "1" }))).status).toBe(401);
   expect((await read(token({ event_name: "pull_request" }))).status).toBe(401);
   expect((await read(token({ exp: 1 }))).status).toBe(401);
+  const now = Math.floor(Date.now() / 1000);
+  for (const times of [
+    { nbf: now - 601 },
+    { nbf: now + 60 },
+    { iat: now + 60 },
+    { exp: now + 601 },
+    { exp: now - 1 },
+    { exp: now },
+  ])
+    expect((await read(token({ iat: now, ...times }))).status).toBe(401);
   expect(
     (
       await read(

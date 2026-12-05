@@ -68,7 +68,8 @@ export class AutomationOidc {
         c.exp <= seconds ||
         c.exp - c.iat > 600 ||
         c.exp <= c.iat ||
-        c.nbf < c.iat - 30 ||
+        // GitHub backdates nbf ten minutes; the issued lifetime stays bounded.
+        c.nbf < c.iat - 600 ||
         typeof c.run_id !== "string" ||
         !/^[1-9]\d{0,19}$/.test(c.run_id) ||
         typeof c.run_attempt !== "string" ||
