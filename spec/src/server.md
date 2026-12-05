@@ -14,6 +14,8 @@ Repository discovery and startup hydration exclude the reviewed Deno roots, incl
 
 **Requirement.** The hosted service MUST persist revisioned organization defaults, repository overrides and actor-attributed policy changes in the retained database.
 
+Accept GitHub's documented ten-minute `nbf` backdating relative to `iat`, while retaining a maximum ten-minute issued lifetime, thirty-second future clock tolerance and strict expiry; tokens outside these bounds fail closed.
+
 ### Acceptance details
 
 - Settings reads use stored policy and coordinator observations only; same-origin CSRF-protected saves require fresh repository administration, compare the expected revision atomically and retain an append-only before/after audit.

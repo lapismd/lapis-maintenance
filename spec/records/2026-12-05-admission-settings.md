@@ -25,3 +25,12 @@ provider configuration is now required, with legacy/foreign-owner negatives.
 The exact API regression failed once before the repair and passes after it.
 The later local test startup hit ENOSPC; clearing only disposable outputs
 created by this run restored enough space for focused validation.
+
+The subsequent trusted production run exposed GitHub's documented ten-minute
+`nbf` backdating. The API fixture now matches that claim: its exact two-test
+target failed once before the timestamp-bound repair and passes both tests
+afterward. Excessively old/future `nbf`, future `iat`, expired tokens and an
+issued lifetime above ten minutes still reject. Signature, exact immutable
+workflow identity and audience checks remain unchanged. Provider reference:
+https://docs.github.com/en/actions/concepts/security/openid-connect.
+Full final-head CI and real coordinator application remain required.
