@@ -1,5 +1,7 @@
 # Dashboard
 
+Operations multi-tag groups use the released Design Core TagList with semantic status tones and measured overflow, keeping the current status first and every tag available in the dropdown at narrow widths. The dropdown is a sibling of the disclosure trigger so interactive controls are never nested.
+
 App navigation, login and offline shell use the approved blue book/quill/gear/wrench Maintenance logo, with a transparent master shared by the PWA asset generator.
 
 Compact inspector approval loading uses a short text status without a skeleton. Failed initial reads keep a visible explanation and Retry control in the affected section.

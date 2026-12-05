@@ -1,5 +1,7 @@
 # Governance
 
+The public TagList entry is prebundled in app, browser tests and Storybook for cold-start overflow and keyboard acceptance without an upstream component copy.
+
 Production builds target the server OAuth PWA only. CI separately builds the
 Pages migration entry and fixture-only Storybook, verifies retired worker URLs,
 and qualifies hosted installation/offline/update boundaries plus the cold image.

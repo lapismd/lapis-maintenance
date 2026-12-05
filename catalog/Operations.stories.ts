@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/svelte-vite";
+import { expectRepairCategory } from "./operations/tag-assertions";
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import Demo from "./operations/OperationsDemo.svelte";
 export default {
@@ -47,13 +48,15 @@ export const WavesAndIssues: Story = {
       c.queryByText(/Only individually eligible targets/),
     ).not.toBeInTheDocument();
     const badges = [
-      ...canvasElement.querySelectorAll<HTMLElement>("[data-operation-status]"),
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        '.operations-row-tags [data-tag-id^="status:"]',
+      ),
     ];
     const waiting = badges.find(
-      (b) => b.dataset.operationStatus === "publication-wait",
+      (b) => b.dataset.tagId === "status:publication-wait",
     )!;
-    const failed = badges.find((b) => b.dataset.operationStatus === "failed")!;
-    const held = badges.find((b) => b.dataset.operationStatus === "held")!;
+    const failed = badges.find((b) => b.dataset.tagId === "status:failed")!;
+    const held = badges.find((b) => b.dataset.tagId === "status:held")!;
     await expect(getComputedStyle(waiting).backgroundColor).not.toBe(
       getComputedStyle(failed).backgroundColor,
     );
@@ -78,9 +81,7 @@ export const WavesAndIssues: Story = {
       canvasElement.querySelector(".operations-timeline"),
     ).not.toBeNull();
     await c.findAllByText("Manual repair ownership");
-    await expect(
-      c.getByText("branch reconciliation", { selector: "[data-category]" }),
-    ).toBeVisible();
+    await expectRepairCategory(canvasElement);
     await userEvent.click(
       c.getByRole("button", {
         name: /example\/repair Manual repair ownership branch reconciliation held/,
