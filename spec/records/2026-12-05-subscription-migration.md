@@ -30,3 +30,14 @@ admission path. Account-specific permission observations can be reused for sixty
 seconds across collector instances, using their original validation timestamp so
 reuse cannot extend authorization. Commands retain their independent fresh
 preflight. Controlled regressions cover both boundaries with an injected clock.
+
+The final source passes 339 unit and 13 sync/backup cases locally and the full
+main release gate in Actions run `47459123580`. The qualified `2adab819` image is
+deployed; its receipt is in `2026-12-05-server-events-qualification.md`.
+Production schema inspection confirms the separate `requested` column. Retained
+legacy activity, detail and review observations remain unsubscribed, while the
+browser-requested snapshot and coordinator report are subscribed and fresh.
+Between 01:21:57 and 01:22:35 UTC, persisted account request count increases by
+four and mirror count by fourteen, without a blocked provider or repository
+scheduling failure. This short live sample verifies collection after migration;
+it is not a prediction of hourly usage during future repository activity.

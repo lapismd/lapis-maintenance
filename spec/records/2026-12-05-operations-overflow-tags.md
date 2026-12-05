@@ -25,3 +25,11 @@ No accessibility rule, assertion threshold or provider authority is weakened.
 
 Full repository and exact-head hosted release evidence is recorded by the final
 PR gates; production acceptance follows its immutable-image deployment.
+
+Production acceptance is complete on the qualified `2adab819` image described in
+`2026-12-05-server-events-qualification.md`. At a 500px viewport, the real
+Design Core status group retains the first tag and exposes the remaining tag in
+its dropdown. Opening and closing the dropdown preserves the collapsed operation
+and returns focus to its trigger. The temporary viewport override was reset.
+A fresh focused `src/app/operations-tags.browser.test.ts` run passes one case
+with zero failures; final main CI passes all 55 browser and 253 Storybook cases.
