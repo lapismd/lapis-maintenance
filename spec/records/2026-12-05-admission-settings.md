@@ -1,6 +1,7 @@
 # Database-backed automation admission
 
-Implementation qualification in progress on 2026-12-05.
+Initial implementation qualification on 2026-12-05. Later production acceptance
+is recorded in [delivery evidence](2026-12-05-admission-settings-delivery.md).
 
 The shared policy is persisted with monotonic revisions and an actor-attributed
 audit. Settings reads use database observations. Fresh repository administration
