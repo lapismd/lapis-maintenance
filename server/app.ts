@@ -12,6 +12,7 @@ import { HttpError, json, redirect } from "./http";
 import { openStore, syncHealth } from "./store";
 import { commandSchema } from "./commands";
 import { BackgroundSync } from "./background-sync";
+import { AutomationApi } from "./automation-api";
 
 export { AuthStore, openStore };
 
@@ -39,7 +40,8 @@ export function createMaintenanceServer(options: {
 }) {
   const auth = new Authentication(options.auth, options.config, options.send),
     api = new MaintenanceApi(options.db, auth, options.send),
-    collector = new BackgroundSync(options.db, auth, options.send);
+    collector = new BackgroundSync(options.db, auth, options.send),
+    automation = new AutomationApi(options.db, auth, options.send);
   if (options.backgroundSync !== false) collector.start();
   commandSchema(options.db);
   const schedule = new SyncSchedule(options.db);
@@ -94,6 +96,7 @@ export function createMaintenanceServer(options: {
         }
         if (
           (await auth.handle(request, response, url)) ||
+          (await automation.handle(request, response, url, abort.signal)) ||
           (await api.handle(request, response, url, abort.signal))
         )
           return;

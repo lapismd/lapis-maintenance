@@ -16,6 +16,7 @@
   import { startVisibleRefresh } from "../session/visible-refresh";
   import { BrowserTablePreferenceStore } from "../session/table-preferences";
   import { provideTablePreferences } from "../components/maintenance-list/preferences-context";
+  import { provideAutomation } from "../components/maintenance-automation/context";
   import {
     BrowserThemePreferenceStore,
     parseThemePreference,
@@ -26,6 +27,26 @@
   let offline = $state(!navigator.onLine);
   let restored = false;
   const session = new HostedMaintenanceSession();
+  provideAutomation(
+    () => session.automation,
+    (repository) => {
+      const inbox = session.controller;
+      if (!inbox) return;
+      if (repository) inbox.openRepositorySettings(repository);
+      else {
+        inbox.repositoryHome = null;
+        inbox.view = "automation";
+      }
+      session.live?.review.close();
+    },
+    () => {
+      void session.live?.dispatch.show("lapismd/dependency-automation", {
+        path: ".github/workflows/reconcile.yml",
+        ref: "refs/heads/main",
+        values: {},
+      });
+    },
+  );
   const themePreferences = new BrowserThemePreferenceStore();
   let dark = $state(
     themePreferences.read(

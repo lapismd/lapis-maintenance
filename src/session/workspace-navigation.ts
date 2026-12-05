@@ -4,9 +4,21 @@ import {
 } from "../maintenance/repository-actions";
 import type { MaintenanceController } from "../maintenance/controller.svelte";
 import type { ReviewController } from "../maintenance/review/controller.svelte";
-import { itemKindLabels, type ItemKind, type View } from "../maintenance/types";
+import {
+  itemKindLabels,
+  type ItemKind,
+  type View,
+  type RepositoryTab,
+} from "../maintenance/types";
 import type { ReviewTab } from "../maintenance/review/types";
-const views: View[] = ["operations", "inbox", "activity"];
+const views: View[] = ["operations", "inbox", "activity", "automation"];
+const repositoryTabs: RepositoryTab[] = [
+  "overview",
+  "pull-requests",
+  "workflows",
+  "releases",
+  "settings",
+];
 const tabs: ReviewTab[] = ["overview", "checks", "activity"];
 const isKind = (value: string): value is ItemKind =>
   Object.hasOwn(itemKindLabels, value);
@@ -62,7 +74,7 @@ export function workspaceHash(
   const board = `${inbox.view}${params.size ? `?${params}` : ""}`;
   if (inbox.repositoryHome && !review.workspaceOpen) {
     const [owner, name] = inbox.repositoryHome.split("/");
-    return `#repo/${encodeURIComponent(owner ?? inbox.repositoryHome)}/${encodeURIComponent(name ?? "")}`;
+    return `#repo/${encodeURIComponent(owner ?? inbox.repositoryHome)}/${encodeURIComponent(name ?? "")}${inbox.repositoryTab !== "overview" ? `/${inbox.repositoryTab}` : ""}`;
   }
   const identity = /^pr:([^:]+):(\d+)$/.exec(review.selectedId ?? "");
   if (review.workspaceOpen && identity)
@@ -76,9 +88,12 @@ export function bindWorkspaceNavigation(
   const changed = () => {
     const value = location.hash.slice(1),
       pr = /^pr\/([^/]+)\/(\d+)\/(overview|checks|activity)/.exec(value);
-    const home = !pr && /^repo\/([^/?]+)\/([^/?]+)/.exec(value);
+    const home = !pr && /^repo\/([^/?]+)\/([^/?]+)(?:\/([^/?]+))?/.exec(value);
     if (home) {
       inbox.repositoryHome = `${decodeURIComponent(home[1]!)}/${decodeURIComponent(home[2]!)}`;
+      inbox.repositoryTab = repositoryTabs.includes(home[3] as RepositoryTab)
+        ? (home[3] as RepositoryTab)
+        : "overview";
       inbox.view = "inbox";
       review.close();
       return;

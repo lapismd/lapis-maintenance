@@ -55,3 +55,14 @@ export function visibleItems(
         priority[a.status] - priority[b.status] || a.id.localeCompare(b.id),
     );
 }
+
+export function itemCounts(items: { status: string }[]) {
+  return {
+    total: items.length,
+    approvals: items.filter((i) => i.status === "approval-wait").length,
+    failures: items.filter((i) => i.status === "failed").length,
+    reviews: items.filter(
+      (i) => i.status === "review-needed" || i.status === "draft",
+    ).length,
+  };
+}

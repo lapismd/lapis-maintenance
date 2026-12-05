@@ -7,6 +7,30 @@ import { ReviewController } from "../maintenance/review/controller.svelte";
 import { MaintenanceController } from "../maintenance/controller.svelte";
 import { MemoryMaintenancePort } from "../../catalog/memory-port";
 import { MemoryReviewPort } from "../../catalog/review/memory-port";
+it("restores repository settings and the shared automation page without provider commands", () => {
+  history.replaceState(null, "", "#repo/lapismd/lapis-notes/settings");
+  const port = new MemoryMaintenancePort("populated", 0);
+  const inbox = new MaintenanceController(port, port);
+  const reviews = new MemoryReviewPort("ready", 0);
+  const review = new ReviewController(reviews.summaries, reviews, reviews);
+  const unbind = bindWorkspaceNavigation(inbox, review);
+  try {
+    expect(inbox.repositoryHome).toBe("lapismd/lapis-notes");
+    expect(inbox.repositoryTab).toBe("settings");
+    writeWorkspaceHash(inbox, review);
+    expect(location.hash).toBe("#repo/lapismd/lapis-notes/settings");
+    inbox.repositoryHome = null;
+    inbox.view = "automation";
+    writeWorkspaceHash(inbox, review);
+    expect(location.hash).toBe("#automation");
+    expect(port.commands).toHaveLength(0);
+  } finally {
+    unbind();
+    inbox.dispose();
+    review.dispose();
+    history.replaceState(null, "", "#inbox");
+  }
+});
 it("routes a PR/tab and restores board filters through browser Back", async () => {
   history.replaceState(null, "", "#inbox");
   const port = new MemoryMaintenancePort("populated", 0),

@@ -1,5 +1,9 @@
 import { GithubError } from "./transport";
 import type {
+  AutomationPort,
+  AutomationSnapshot,
+} from "../maintenance/automation/types";
+import type {
   GithubUser,
   RepositoryDefault,
   RepositorySelection,
@@ -92,6 +96,37 @@ export class HostedApi {
       headers: { "x-csrf-token": this.csrf },
       signal: AbortSignal.timeout(20_000),
     });
+  }
+  automationPort(): AutomationPort {
+    const call = (
+      method: "GET" | "POST",
+      value: unknown,
+      signal: AbortSignal,
+    ) =>
+      bounded(
+        signal,
+        method === "POST" ? 60_000 : 20_000,
+        async (signal) =>
+          this.response<AutomationSnapshot>(
+            await this.send("/api/automation", {
+              method,
+              signal,
+              credentials: "same-origin",
+              cache: "no-store",
+              redirect: "error",
+              headers: {
+                "content-type": "application/json",
+                "x-csrf-token": this.csrf,
+              },
+              ...(method === "POST" ? { body: JSON.stringify(value) } : {}),
+            }),
+          ),
+        method === "POST",
+      );
+    return {
+      read: (signal) => call("GET", undefined, signal),
+      save: (value, signal) => call("POST", value, signal),
+    };
   }
 }
 /** Bounds the whole operation, including response bodies and pending sync waits. */

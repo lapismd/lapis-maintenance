@@ -1,5 +1,10 @@
 # GitHub and token sessions
 
+Automation settings saves perform fresh identity and repository-admin checks as
+explicit user commands; settings reads use the database and synchronized access
+only. The coordinator uses a separate exact-main OIDC identity with policy-read
+and observation-report authority, without browser credentials or policy writes.
+
 Hosted reads bound fetch, response parsing and pending synchronization to twenty seconds. Command response deadlines identify uncertain effects without retrying the write.
 
 Optional recovery assessments MUST bind to a public node's exact unresolved

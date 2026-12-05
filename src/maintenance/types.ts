@@ -1,5 +1,11 @@
 /** Serializable domain contracts; adapters own all external authority and secrets. */
-export type View = "operations" | "inbox" | "activity";
+export type View = "operations" | "inbox" | "activity" | "automation";
+export type RepositoryTab =
+  | "overview"
+  | "pull-requests"
+  | "workflows"
+  | "releases"
+  | "settings";
 export type ItemKind = "pull-request" | "workflow" | "approval";
 export type ItemStatus =
   | "approval-wait"

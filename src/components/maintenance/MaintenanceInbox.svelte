@@ -5,6 +5,7 @@
   import { Unplug, Link2 } from "@lucide/svelte";
   import OperationsAttention from "../maintenance-operations/OperationsAttention.svelte";
   import OperationsPanel from "../maintenance-operations/OperationsPanel.svelte";
+  import AutomationSettings from "../maintenance-automation/AutomationSettings.svelte";
   import MaintenanceBoard from "./MaintenanceBoard.svelte";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   import type { DispatchController } from "../../maintenance/dispatch/controller.svelte";
@@ -44,6 +45,8 @@
         ></Empty.Content
       ></Empty.Root
     >
+  {:else if controller.view === "automation"}
+    <AutomationSettings />
   {:else if controller.view === "operations"}
     <OperationsPanel {controller} {sessionMode} {dispatch} />
   {:else}

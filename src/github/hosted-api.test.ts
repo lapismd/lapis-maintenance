@@ -1,6 +1,43 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { HostedApi } from "./hosted-api";
 afterEach(() => vi.useRealTimers());
+it("uses the private same-origin settings API and retains uncertain save outcomes without replay", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(
+      Response.json(
+        { error: "Automation settings changed. Reload before saving." },
+        { status: 409 },
+      ),
+    );
+  const api = new HostedApi(send),
+    port = api.automationPort();
+  await expect(
+    port.save(
+      { expectedRevision: 1, repository: "lapismd/example", policy: null },
+      new AbortController().signal,
+    ),
+  ).rejects.toThrow(/settings changed/);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]![0]).toBe("/api/automation");
+  expect(send.mock.calls[0]![1]).toMatchObject({
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+  });
+  expect(
+    new Headers(send.mock.calls[0]![1]?.headers).has("authorization"),
+  ).toBe(false);
+  send.mockResolvedValue(new Response(new ReadableStream({ start() {} })));
+  vi.useFakeTimers();
+  const read = port.read(new AbortController().signal);
+  const assertion = expect(read).rejects.toThrow(/did not finish/);
+  await vi.advanceTimersByTimeAsync(20_001);
+  await assertion;
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(vi.getTimerCount()).toBe(0);
+});
 it("polls only the server for pending synchronization and aborts pending waits", async () => {
   vi.useFakeTimers();
   const send = vi

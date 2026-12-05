@@ -6,6 +6,17 @@ Only explicit browser display reads register optional account subscriptions; bac
 
 Repository discovery and startup hydration exclude the seven reviewed deprecated Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
 
+## LM-SERVER-004 — Shared automation admission policy
+
+**Requirement.** The hosted service MUST persist revisioned organization defaults, repository overrides and actor-attributed policy changes in the retained database.
+
+### Acceptance details
+
+- Settings reads use stored policy and coordinator observations only; same-origin CSRF-protected saves require fresh repository administration, compare the expected revision atomically and retain an append-only before/after audit.
+- Only the trusted coordinator main workflow may read policy or report applied readiness through verified short-lived GitHub Actions OIDC; malformed, expired, wrong-audience, wrong-repository and wrong-workflow tokens fail closed.
+- Policy responses bind a deterministic revision/digest; readiness acknowledgments bind that exact policy and authenticated run without changing settings or granting source preparation, publication, credentials or bypass authority.
+- Defaults enable active non-Deno first-party maintenance; corrupt settings, unknown source readiness and stale coordinator application remain explicit, while restart and encrypted backup preserve policy and audit history.
+
 ## LM-SERVER-001 — Durable repository synchronization
 
 **Requirement.** The server MUST retain AutoCraft's durable read-only GitHub synchronization while supplying Maintenance's current data contracts.

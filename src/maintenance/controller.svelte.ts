@@ -1,4 +1,4 @@
-import { visibleItems } from "./filtering";
+import { visibleItems, itemCounts } from "./filtering";
 import {
   filterRepositories,
   type RepositoryActionState,
@@ -37,6 +37,7 @@ export class MaintenanceController {
   repositoryStatuses = $state<RepositoryActionState[]>([]);
   view = $state<View>("inbox");
   repositoryHome = $state<string | null>(null);
+  repositoryTab = $state<import("./types").RepositoryTab>("overview");
   connected = $state(true);
   readonly commands: MaintenanceCommands;
   readonly reports: OperatorReports;
@@ -69,15 +70,7 @@ export class MaintenanceController {
     return visibleItems(this.snapshot, this);
   }
   get counts() {
-    const items = this.items;
-    return {
-      total: items.length,
-      approvals: items.filter((i) => i.status === "approval-wait").length,
-      failures: items.filter((i) => i.status === "failed").length,
-      reviews: items.filter(
-        (i) => i.status === "review-needed" || i.status === "draft",
-      ).length,
-    };
+    return itemCounts(this.items);
   }
   get unavailable() {
     return (
@@ -254,6 +247,7 @@ export class MaintenanceController {
     }
   }
   openRepository(repository?: string, home = true): void {
+    this.repositoryTab = "overview";
     if (repository && !home) {
       this.showRepositoryInInbox(repository);
       return;
@@ -269,6 +263,11 @@ export class MaintenanceController {
     this.repositoryHome = null;
     this.view = "inbox";
     this.repositories = [repository];
+  }
+  openRepositorySettings(repository: string): void {
+    this.openRepository(repository);
+    this.repositoryTab = "settings";
+    this.view = "inbox";
   }
   toggleRepository(repository: string): void {
     this.repositories = this.repositories.includes(repository)
