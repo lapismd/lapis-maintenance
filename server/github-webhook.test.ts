@@ -155,3 +155,23 @@ it("coalesces storms, preserves racing events and recovers schedules and quota c
   now += RECONCILE_INTERVAL;
   expect(schedule.due(["lapismd/example"])).toEqual(["lapismd/example"]);
 });
+it("retries incomplete retained observations immediately while retaining per-repository backoff", () => {
+  const db = openStore(":memory:");
+  const now = Date.now();
+  try {
+    db.prepare("INSERT INTO maintenance_sync VALUES (?,?,1)").run(
+      "lapismd/example",
+      now,
+    );
+    const schedule = new SyncSchedule(db, () => now);
+    expect(schedule.due(["lapismd/example"])).toEqual(["lapismd/example"]);
+    schedule.finish(
+      "lapismd/example",
+      schedule.generation("lapismd/example"),
+      false,
+    );
+    expect(schedule.due(["lapismd/example"])).toEqual([]);
+  } finally {
+    db.close();
+  }
+});

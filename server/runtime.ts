@@ -30,6 +30,7 @@ export class ProviderWorkspace {
     private session: AuthSession,
     private send: typeof fetch = fetch,
     selection: RepositorySelection = { additions: [], exclusions: [] },
+    private now = Date.now,
   ) {
     this.send = providerFetch(db, session.token, "account", send);
     this.selection = structuredClone(selection);
@@ -38,12 +39,17 @@ export class ProviderWorkspace {
       "account:" + session.partition,
       new SqliteCache(db, "mirror"),
     );
-    this.client = new GithubTransport(session.token, cache, this.transport);
+    this.client = new GithubTransport(
+      session.token,
+      cache,
+      this.transport,
+      this.now,
+    );
     const discovery = hostedDiscovery(db);
     this.reader = new GithubReadPort(
       this.client,
       () => this.selection,
-      Date.now,
+      this.now,
       session.user.login,
       cache,
       undefined,
@@ -99,12 +105,16 @@ export class ProviderWorkspace {
   /** Check account access before any shared mirror or normalized cache is exposed. */
   async authorize(repository: string, signal: AbortSignal) {
     this.assertRepository(repository);
-    if (Date.now() - (this.permitted.get(repository) ?? 0) < 60_000) return;
+    if (this.now() - (this.permitted.get(repository) ?? 0) < 60_000) return;
+    let observed = this.now();
     await this.client.read(`/repos/${repository}`, signal, {
-      force: true,
+      ttl: 60_000,
       priority: "background",
+      onObservation: (time) => {
+        observed = Math.min(observed, time);
+      },
     });
-    this.permitted.set(repository, Date.now());
+    this.permitted.set(repository, observed);
   }
   async inventory(signal: AbortSignal) {
     const denied: string[] = [];

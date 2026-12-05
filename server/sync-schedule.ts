@@ -51,7 +51,7 @@ export class SyncSchedule {
     return repositories.filter((repository) => {
       const row = this.db
         .prepare(
-          `SELECT q.generation,q.completed,q.after,s.observed FROM
+          `SELECT q.generation,q.completed,q.after,s.observed,s.failed FROM
         maintenance_refresh q LEFT JOIN maintenance_sync s USING(repository) WHERE q.repository=?`,
         )
         .get(repository);
@@ -60,9 +60,12 @@ export class SyncSchedule {
       const observation =
         row ??
         this.db
-          .prepare("SELECT observed FROM maintenance_sync WHERE repository=?")
+          .prepare(
+            "SELECT observed,failed FROM maintenance_sync WHERE repository=?",
+          )
           .get(repository);
       return (
+        Boolean(observation?.failed) ||
         !observation?.observed ||
         this.now() - Number(observation.observed) >= RECONCILE_INTERVAL
       );

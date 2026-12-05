@@ -60,16 +60,17 @@ export class BackgroundSync {
         .get()?.n ?? 0,
     );
     for (const session of this.auth.store.activeSessions()) {
+      const requested = this.resources.uncollected(session.partition);
       const urgent =
-        this.resources.uncollected(session.partition) ||
-        revision > (this.revision.get(session.partition) ?? 0);
+        requested || revision > (this.revision.get(session.partition) ?? 0);
       if (
         !this.auth.allowed(session) ||
         this.running.has(session.id) ||
         (this.blocked.get(session.partition) ?? 0) > this.now() ||
         ((this.after.get(session.partition) ?? 0) > this.now() &&
           (!urgent ||
-            this.now() - (this.attempted.get(session.partition) ?? 0) < 5000))
+            this.now() - (this.attempted.get(session.partition) ?? 0) <
+              (requested ? 5000 : 60_000)))
       )
         continue;
       this.after.set(session.partition, this.now() + SYNC_INTERVAL);
@@ -115,6 +116,7 @@ export class BackgroundSync {
       session,
       this.send,
       allRepositories,
+      this.now,
     );
     const active = () => {
       signal.throwIfAborted();
