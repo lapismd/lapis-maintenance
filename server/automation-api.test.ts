@@ -43,7 +43,7 @@ function token(changes: Record<string, unknown> = {}) {
     JSON.stringify({
       iss: "https://token.actions.githubusercontent.com",
       aud: config.origin + "/api/automation/policy",
-      sub: "repo:lapismd/dependency-automation:ref:refs/heads/main",
+      sub: "repo:lapismd@311425888/dependency-automation@1441766132:ref:refs/heads/main",
       repository: "lapismd/dependency-automation",
       repository_id: "1441766132",
       ref: "refs/heads/main",
@@ -190,6 +190,24 @@ it("accepts only the exact signed coordinator identity and binds application to 
     });
   expect((await read(token({ ref: "refs/heads/untrusted" }))).status).toBe(401);
   expect((await read(token({ aud: "another-service" }))).status).toBe(401);
+  expect(
+    (
+      await read(
+        token({
+          sub: "repo:lapismd/dependency-automation:ref:refs/heads/main",
+        }),
+      )
+    ).status,
+  ).toBe(401);
+  expect(
+    (
+      await read(
+        token({
+          sub: "repo:lapismd@1/dependency-automation@1441766132:ref:refs/heads/main",
+        }),
+      )
+    ).status,
+  ).toBe(401);
   expect((await read(token({ repository_id: "1" }))).status).toBe(401);
   expect((await read(token({ event_name: "pull_request" }))).status).toBe(401);
   expect((await read(token({ exp: 1 }))).status).toBe(401);

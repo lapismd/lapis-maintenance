@@ -51,7 +51,8 @@ export class AutomationOidc {
         header.kid.length > 150 ||
         c.iss !== issuer ||
         c.aud !== this.audience ||
-        c.sub !== `repo:${repository}:ref:refs/heads/main` ||
+        c.sub !==
+          "repo:lapismd@311425888/dependency-automation@1441766132:ref:refs/heads/main" ||
         c.repository !== repository ||
         c.repository_id !== "1441766132" ||
         c.ref !== "refs/heads/main" ||

@@ -1,10 +1,14 @@
 # Hosted data and command service
 
+The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
+ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
+excluded; historical observations remain preserved.
+
 Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
 
 Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
 
-Repository discovery and startup hydration exclude the seven reviewed deprecated Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
+Repository discovery and startup hydration exclude the reviewed Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
 
 ## LM-SERVER-004 — Shared automation admission policy
 
@@ -13,7 +17,7 @@ Repository discovery and startup hydration exclude the seven reviewed deprecated
 ### Acceptance details
 
 - Settings reads use stored policy and coordinator observations only; same-origin CSRF-protected saves require fresh repository administration, compare the expected revision atomically and retain an append-only before/after audit.
-- Only the trusted coordinator main workflow may read policy or report applied readiness through verified short-lived GitHub Actions OIDC; malformed, expired, wrong-audience, wrong-repository and wrong-workflow tokens fail closed.
+- Only the trusted coordinator main workflow with the exact immutable numeric owner/repository OIDC subject may read policy or report applied readiness through verified short-lived GitHub Actions OIDC; malformed, expired, wrong-audience, wrong-repository and wrong-workflow tokens fail closed.
 - Policy responses bind a deterministic revision/digest; readiness acknowledgments bind that exact policy and authenticated run without changing settings or granting source preparation, publication, credentials or bypass authority.
 - Defaults enable active non-Deno first-party maintenance; corrupt settings, unknown source readiness and stale coordinator application remain explicit, while restart and encrypted backup preserve policy and audit history.
 

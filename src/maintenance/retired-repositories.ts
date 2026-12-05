@@ -2,9 +2,7 @@ import type { MaintenanceSnapshot } from "./types";
 
 /** Reviewed deprecated Deno roots, matching coordinator monitoring exclusions. */
 export const retiredRepositories = new Set([
-  "lapismd/lapis-community",
   "lapismd/nostr-auth",
-  "lapismd/nostr-relay",
   "lapismd/terminal-host",
   "lapismd/ai-host",
   "lapismd/ai-controller",

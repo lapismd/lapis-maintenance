@@ -14,3 +14,14 @@ Focused server/model tests: 8 passing. Settings Storybook: 6 failures before
 passing; hosted acceptance: 4 passing; Pages/PWA migration: 3 passing.
 Full validation and production application remain pending. No screenshots or
 visual baselines changed. Source preparation migration remains separate.
+
+Production PR43 and coordinator PR121 are merged. Server main 5387864c passed
+all CI/image gates and deployment ieare19glx7dbblwauhdgq1o finished on immutable
+image sha256:344363d2c40ae569c152d0de0a0296669bf03ca3528e6eb6ea0aaef8505d19eb.
+Ready/fresh checks pass and the live Settings routes and setup-pending controls
+were exercised in the real browser. The first coordinator run failed closed
+because this repository uses GitHub immutable numeric OIDC subjects; the exact
+provider configuration is now required, with legacy/foreign-owner negatives.
+The exact API regression failed once before the repair and passes after it.
+The later local test startup hit ENOSPC; clearing only disposable outputs
+created by this run restored enough space for focused validation.

@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import { DatabaseSync } from "node:sqlite";
+import { DatabaseSync, backup } from "node:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,6 +10,43 @@ const folders: string[] = [];
 afterEach(() =>
   folders.splice(0).forEach((p) => rmSync(p, { recursive: true })),
 );
+it("retains settings, audit and application in a separately restored SQLite backup", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "maintenance-policy-backup-"));
+  folders.push(folder);
+  const db = new DatabaseSync(join(folder, "mirror.sqlite")),
+    store = new AutomationStore(db);
+  store.save({
+    expectedRevision: 0,
+    repository: null,
+    policy: { ...defaultAutomationPolicy(), autoMerge: false },
+    actor: 42,
+  });
+  const policy = store.policy();
+  store.observe({
+    revision: policy.revision,
+    digest: policy.digest,
+    runId: "100",
+    runAttempt: "1",
+    sourceSha: "a".repeat(40),
+    observedAt: new Date().toISOString(),
+    repositories: [],
+  });
+  const destination = join(folder, "restored.sqlite");
+  await backup(db, destination);
+  db.close();
+  const restored = new DatabaseSync(destination),
+    copy = new AutomationStore(restored);
+  expect(copy.policy()).toEqual(policy);
+  expect(copy.application()?.revision).toBe(1);
+  expect(
+    restored.prepare("SELECT actor FROM maintenance_automation_audit").get()
+      ?.actor,
+  ).toBe(42);
+  expect(Object.values(restored.prepare("PRAGMA quick_check").get()!)).toEqual([
+    "ok",
+  ]);
+  restored.close();
+});
 it("persists shared defaults, overrides, inheritance and audit across a real reopen", () => {
   const folder = mkdtempSync(join(tmpdir(), "maintenance-policy-"));
   folders.push(folder);

@@ -1,5 +1,9 @@
 # Dashboard
 
+The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
+ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
+excluded; historical observations remain preserved.
+
 Operations multi-tag groups use the released Design Core TagList with semantic status tones and measured overflow, keeping the current status first and every tag available in the dropdown at narrow widths. The dropdown is a sibling of the disclosure trigger so interactive controls are never nested.
 The disclosure covers the complete heading and places its chevron after the tag group at the trailing edge. Hovering any part of the heading, including tags, highlights the whole row; opening the independent tag dropdown never changes disclosure state.
 
@@ -15,7 +19,7 @@ an explicitly referenced blocking operation alongside latest/previous decisions.
 
 Coordinator source-collection gaps appear once in the expanded attention section with their affected scope, collector-owned remediation and reconciliation retry status. Known public sources link to internal repository pages; unknown/private source coordinates stay opaque. Repository rows show collection waits without duplicating source-code repair instructions. A shared collection problem counts once in navigation and the Inbox summary. Other repository holds remain visible.
 
-The seven deprecated Deno roots in the reviewed coordinator monitoring exclusion list are absent from defaults, searchable selections, sidebar, Inbox and Operations, including retained offline observations. Their audit history remains stored; the active Lapis AI and Terminal replacements remain visible.
+The deprecated Deno roots in the reviewed coordinator monitoring exclusion list are absent from defaults, searchable selections, sidebar, Inbox and Operations, including retained offline observations. Their audit history remains stored; the active Lapis AI and Terminal replacements remain visible.
 
 The sole production hosted deployment retains these components while ordinary reads use only
 synchronized server observations; repository defaults update from synchronized
