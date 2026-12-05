@@ -1,18 +1,25 @@
 # Database-backed dependency admission settings
 
-Status: implementation plan. These settings and their coordinator bridge are not
-implemented by this document. The existing source policies remain authoritative
-until their separately qualified migration lands.
+Status: server, UI and coordinator policy bridge are deployed and accepted in
+production. Shared settings persistence, revision conflict handling and exact
+OIDC authorization are implemented. Production save/reload/inheritance and
+coordinator application reached revision 2. Source preparation has merged for
+Notes, Tasks, Docs, Notebook, Plugins and native Terminal. Standalone Terminal
+tooling and full source admission also merged with passing hosted checks. Community and Desktop retain concrete
+source gates; this is not a claim that every repository can currently write.
+
+See [delivery evidence](2026-12-05-admission-settings-delivery.md) for exact
+revisions, runs and the remaining operational qualification.
 
 ## Diagnosis
 
-The repository update entries are enabled, but source preparation is a second,
-narrower constraint. Current Notes main still declares only
+The original diagnosis was that repository update entries were enabled, but source preparation was a second,
+narrower constraint. At planning time, Notes main declared only
 `@lapismd/design-core` in
 `.github/dependency-automation/canonical-intake.json`. Tasks, Docs and Notebook
-retain the original single-development-dependency profile. Desktop has a separate
-validator-only profile. Plugins and Terminal also have incomplete package scope.
-That is why the app correctly reports packages outside automatic preparation;
+retained the original single-development-dependency profile. Desktop had a separate
+validator-only profile. Plugins and Terminal also had incomplete package scope.
+That explained packages reported outside automatic preparation;
 refreshing the UI or enabling the repository entry cannot change those policies.
 
 ## Chosen navigation
@@ -114,7 +121,11 @@ disablement from missing source capability.
    acceptance. Demonstrate a saved setting reaching the coordinator and a real
    compatible update passing its ordinary candidate/main checks.
 
-Current overlapping Desktop edits include its dependency manifest/lock and the
-same governance chapters. Preserve them; its source migration needs coordination
-with that work before editing those paths. Other repositories can progress
-independently. No local checkout is a substitute for a qualified deployed policy.
+Desktop's original overlapping changes were inspected and preserved under the
+`wip/pre-admission-dependency-intake-20261205` bookmark. They were substantive,
+and current main already held the same or newer dependency versions. Its
+remaining source migration is held by the private AI SDK projection contract,
+not by that old working-copy overlap. Community's current committed lock still
+references a local Design Core archive and needs registry/source qualification
+and functional PR CI before broad update admission. Other repositories progress
+independently; neither gate is classified as deprecated Deno code.
