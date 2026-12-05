@@ -1,3 +1,5 @@
+import { summaryQuery } from "../src/github/pull-summary-query";
+import type { GithubPull } from "../src/github/models";
 import type { DatabaseSync } from "node:sqlite";
 import type {
   CachedResponse,
@@ -100,23 +102,60 @@ export class SqliteCache implements ResponseCache {
 /** Only provider-independent REST facts may come from the read-only mirror. */
 export class AccountCache extends SqliteCache {
   constructor(
-    db: DatabaseSync,
+    private database: DatabaseSync,
     partition: string,
     private mirror: SqliteCache,
   ) {
-    super(db, partition);
+    super(database, partition);
   }
   async get(key: string) {
     const account = await super.get(key);
-    if (account) return account;
-    if (
-      !/^json:\/repos\/lapismd\/[^/]+\//.test(key) ||
-      /\/pending_deployments|\/environments|\/graphql:/.test(key)
-    )
-      return;
+    if (!key.startsWith("json:") && !key.startsWith("application/")) {
+      const latest = Number(
+        this.database
+          .prepare(
+            "SELECT MAX(observed) n FROM maintenance_sync WHERE failed=0",
+          )
+          .get()?.n ?? 0,
+      );
+      return account && account.fetchedAt >= latest ? account : undefined;
+    }
+    if (!sharedProviderKey(key)) return account;
     const shared = await this.mirror.get(key);
-    return shared && Date.now() - shared.fetchedAt < 120_000
+    return shared &&
+      Date.now() - shared.fetchedAt < 300_000 &&
+      (!account || shared.fetchedAt > account.fetchedAt)
       ? shared
-      : undefined;
+      : account;
+  }
+}
+/** Metadata permissions and environment eligibility are always account-owned. */
+export function sharedProviderKey(key: string) {
+  if (
+    !/^(?:json|application\/vnd\.github\.raw\+json):\/repos\/lapismd\/[^/]+\//.test(
+      key,
+    ) ||
+    /\/pending_deployments|\/environments/.test(key)
+  )
+    return false;
+  if (!key.includes("/graphql:"))
+    return /\/repos\/lapismd\/[^/]+\/(?:pulls(?:\/\d+(?:\/reviews)?)?|issues|commits\/[^/?]+(?:\/(?:check-runs|statuses))?|actions\/runs(?:\/\d+(?:\/jobs)?)?|contents\/config\/repositories\.json)(?:\?|$)/.test(
+      key,
+    );
+  try {
+    const [query, variables] = JSON.parse(
+      key.slice(key.indexOf("/graphql:") + 9),
+    );
+    const count = Object.keys(variables).filter((key) =>
+      /^n\d+$/.test(key),
+    ).length;
+    return (
+      count > 0 &&
+      count <= 20 &&
+      query ===
+        summaryQuery(Array.from({ length: count }, () => ({}) as GithubPull))
+    );
+  } catch {
+    return false;
   }
 }

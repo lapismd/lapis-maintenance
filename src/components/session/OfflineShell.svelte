@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Button } from "@lapismd/design-core/shadcn/button";
   import { WifiOff } from "@lucide/svelte";
-  import logo from "../../assets/lapis-logo.svg";
+  import logo from "../../assets/maintenance-logo.png";
   let { onReconnect = () => {} }: { onReconnect?: () => void } = $props();
 </script>
 

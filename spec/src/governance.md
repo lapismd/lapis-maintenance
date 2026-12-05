@@ -1,5 +1,10 @@
 # Governance
 
+Production builds target the server OAuth PWA only. CI separately builds the
+Pages migration entry and fixture-only Storybook, verifies retired worker URLs,
+and qualifies hosted installation/offline/update boundaries plus the cold image.
+Signed webhook scheduling and quota regressions run without real provider IO.
+
 The application prebundles its public Accordion and Table component entry points
 with the existing Svelte runtime so cold app, browser and Storybook imports share
 one runtime. Operations/settings qualification includes the new disclosure,
@@ -48,7 +53,7 @@ Server sources and hosted build/deployment configuration remain protected by spe
 Hosted read qualification includes a zero-outbound HTTP regression for every
 display operation, independently scheduled collection, persisted account access
 and restart/staleness/lifecycle evidence; full PWA and interaction lanes remain
-required while the standalone Pages transport remains unchanged.
+required while Pages migration retires the standalone transport.
 
 ### Acceptance details
 

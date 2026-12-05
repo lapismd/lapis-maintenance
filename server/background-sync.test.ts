@@ -40,9 +40,11 @@ it("collects independently of UI reads, respects its cadence, and withdraws acce
   let now = Date.now(),
     calls = 0,
     denied = false;
+  const paths: string[] = [];
   const send: typeof fetch = async (input) => {
     calls++;
     const url = new URL(String(input));
+    paths.push(url.pathname);
     if (url.pathname === "/user") return Response.json(user);
     if (url.pathname === "/repos/lapismd/example")
       return denied
@@ -77,6 +79,7 @@ it("collects independently of UI reads, respects its cadence, and withdraws acce
   expect(calls).toBe(0);
   await worker.tick();
   expect(calls).toBeGreaterThan(3);
+  expect(paths.some((path) => path.endsWith("/events"))).toBe(false);
   expect(worker.health()).toEqual({ accounts: 1, fresh: true });
   expect(
     worker.resources.read(session, { operation: "snapshot" }, allRepositories),

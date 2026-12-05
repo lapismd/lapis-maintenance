@@ -1,5 +1,7 @@
 # Dashboard
 
+App navigation, login and offline shell use the approved blue book/quill/gear/wrench Maintenance logo, with a transparent master shared by the PWA asset generator.
+
 Compact inspector approval loading uses a short text status without a skeleton. Failed initial reads keep a visible explanation and Retry control in the affected section.
 
 Recovery details identify the originating admitted operation separately from the
@@ -12,7 +14,7 @@ Coordinator source-collection gaps appear once in the expanded attention section
 
 The seven deprecated Deno roots in the reviewed coordinator monitoring exclusion list are absent from defaults, searchable selections, sidebar, Inbox and Operations, including retained offline observations. Their audit history remains stored; the active Lapis AI and Terminal replacements remain visible.
 
-The hosted deployment retains these components while ordinary reads use only
+The sole production hosted deployment retains these components while ordinary reads use only
 synchronized server observations; repository defaults update from synchronized
 coverage after initial account collection, without a browser GitHub transport.
 

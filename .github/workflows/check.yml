@@ -28,7 +28,7 @@ jobs:
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser
-      - run: pnpm build
+      - run: pnpm build:pages
       - run: pnpm test:pwa
       - run: pnpm build:hosted
       - run: pnpm build:server

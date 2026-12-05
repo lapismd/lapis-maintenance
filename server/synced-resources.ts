@@ -57,21 +57,34 @@ export class SyncedResources {
         .run(partition);
     }
   }
-  register(partition: string, read: DisplayRead) {
+  register(partition: string, read: DisplayRead, touch = true) {
     this.db
       .prepare(
         `INSERT INTO maintenance_display(partition,key,request,touched) VALUES (?,?,?,?)
-      ON CONFLICT(partition,key) DO UPDATE SET touched=excluded.touched`,
+      ON CONFLICT(partition,key) DO UPDATE SET touched=CASE WHEN ? THEN excluded.touched ELSE maintenance_display.touched END`,
       )
-      .run(partition, readKey(read), JSON.stringify(read), this.now());
+      .run(
+        partition,
+        readKey(read),
+        JSON.stringify(read),
+        this.now(),
+        touch ? 1 : 0,
+      );
     this.prune();
+  }
+  uncollected(partition: string) {
+    return !!this.db
+      .prepare(
+        "SELECT 1 FROM maintenance_display WHERE partition=? AND touched>? AND observed=0 AND failed=0 LIMIT 1",
+      )
+      .get(partition, this.now() - 900_000);
   }
   pending(partition: string) {
     return this.db
       .prepare(
-        "SELECT request FROM maintenance_display WHERE partition=? AND (observed=0 OR observed<? OR failed=1) ORDER BY observed,touched DESC LIMIT 256",
+        "SELECT request FROM maintenance_display WHERE partition=? AND touched>? AND (observed=0 OR observed<? OR failed=1) ORDER BY observed,touched DESC LIMIT 256",
       )
-      .all(partition, this.now() - SYNC_INTERVAL)
+      .all(partition, this.now() - 900_000, this.now() - SYNC_INTERVAL)
       .map((r) => JSON.parse(String(r.request)) as DisplayRead);
   }
   publish(partition: string, read: DisplayRead, value: unknown) {
@@ -80,7 +93,7 @@ export class SyncedResources {
       throw new Error("Synchronized resource exceeds its size budget.");
     if (read.operation === "snapshot")
       this.retireChangedTargets(partition, value as MaintenanceSnapshot);
-    this.register(partition, read);
+    this.register(partition, read, false);
     this.db
       .prepare(
         "UPDATE maintenance_display SET value=?,observed=?,failed=0 WHERE partition=? AND key=?",
@@ -119,7 +132,7 @@ export class SyncedResources {
     }
   }
   fail(partition: string, read: DisplayRead) {
-    this.register(partition, read);
+    this.register(partition, read, false);
     this.db
       .prepare(
         "UPDATE maintenance_display SET failed=1 WHERE partition=? AND key=?",

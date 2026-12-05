@@ -1,3 +1,5 @@
+import { providerFetch } from "../provider-fetch";
+import { SyncSchedule } from "../sync-schedule";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { openStore, hydrateRepositories } from "../store";
@@ -14,19 +16,24 @@ export async function runPoller(signal: AbortSignal) {
   const token = process.env.LAPIS_GITHUB_READ_TOKEN;
   if (!token) throw new Error("LAPIS_GITHUB_READ_TOKEN is required.");
   const db = openStore(),
-    cache = new SqliteCache(db, "mirror"),
-    client = new GithubTransport(token, cache);
-  const failure = new Map<string, { count: number; after: number }>();
+    cache = new SqliteCache(db, "mirror");
+  const schedule = new SyncSchedule(db);
   let discovered = 0;
-  const send: typeof fetch = (input, init) =>
+  const send = providerFetch(db, token, "mirror", (input, init) =>
     fetch(input, {
       ...init,
       signal: AbortSignal.any([signal, ...(init?.signal ? [init.signal] : [])]),
-    });
+    }),
+  );
+  const client = new GithubTransport(token, cache, send);
   try {
     while (!signal.aborted) {
       const started = Date.now();
-      if (started - discovered >= 900_000) {
+      if (
+        started - discovered >= 900_000 &&
+        schedule.pausedUntil() <= started
+      ) {
+        discovered = started;
         try {
           await discoverScope(db, client, signal);
           discovered = started;
@@ -37,13 +44,14 @@ export async function runPoller(signal: AbortSignal) {
           );
         }
       }
-      const repositories = hydrateRepositories(db);
+      const repositories = schedule.due(hydrateRepositories(db));
       let next = 0;
       await Promise.all(
-        Array.from({ length: Math.min(4, repositories.length) }, async () => {
+        Array.from({ length: Math.min(2, repositories.length) }, async () => {
           while (next < repositories.length && !signal.aborted) {
             const repository = repositories[next++]!;
-            if ((failure.get(repository)?.after ?? 0) > Date.now()) continue;
+            if (schedule.pausedUntil() > Date.now()) break;
+            const generation = schedule.generation(repository);
             let failed = false;
             let retryAt = 0;
             const unavailable = (error: unknown) => {
@@ -56,6 +64,7 @@ export async function runPoller(signal: AbortSignal) {
                 typeof error.retryAt === "number"
               )
                 retryAt = Math.max(retryAt, error.retryAt);
+              if (retryAt > Date.now()) schedule.pause(retryAt);
             };
             // PR history, default branch and maintenance inventory establish coverage independently.
             try {
@@ -65,60 +74,59 @@ export async function runPoller(signal: AbortSignal) {
             } catch (error) {
               unavailable(error);
             }
-            try {
-              publishFleet(
-                db,
-                await readFleetSnapshot(token, repository, Date.now(), send),
-              );
-            } catch (error) {
-              failFleet(db, repository);
-              unavailable(error);
-            }
-            try {
-              const result = await readRepository(
-                client,
-                { repository },
-                signal,
-                { force: true },
-                Date.now,
-              );
-              const complete =
-                result.coverage.inventory?.pullRequests &&
-                result.coverage.inventory?.workflows;
-              db.prepare(
-                `INSERT INTO maintenance_sync VALUES (?,?,?) ON CONFLICT(repository)
+            if (retryAt <= Date.now())
+              try {
+                publishFleet(
+                  db,
+                  await readFleetSnapshot(token, repository, Date.now(), send),
+                );
+              } catch (error) {
+                failFleet(db, repository);
+                unavailable(error);
+              }
+            if (retryAt <= Date.now())
+              try {
+                const result = await readRepository(
+                  client,
+                  { repository },
+                  signal,
+                  { force: true },
+                  Date.now,
+                );
+                await client.drain();
+                const complete =
+                  result.coverage.inventory?.pullRequests &&
+                  result.coverage.inventory?.workflows;
+                db.prepare(
+                  `INSERT INTO maintenance_sync VALUES (?,?,?) ON CONFLICT(repository)
               DO UPDATE SET observed=CASE WHEN excluded.failed=0 THEN excluded.observed ELSE maintenance_sync.observed END,failed=excluded.failed`,
-              ).run(repository, Date.now(), complete && !failed ? 0 : 1);
-              if (!complete) failed = true;
-            } catch (error) {
-              unavailable(error);
+                ).run(repository, Date.now(), complete && !failed ? 0 : 1);
+                if (!complete) failed = true;
+              } catch (error) {
+                unavailable(error);
+                db.prepare(
+                  "INSERT INTO maintenance_sync(repository,failed) VALUES (?,1) ON CONFLICT(repository) DO UPDATE SET failed=1",
+                ).run(repository);
+              }
+            if (signal.aborted) break;
+            schedule.finish(repository, generation, !failed, retryAt);
+            if (failed) {
               db.prepare(
                 "INSERT INTO maintenance_sync(repository,failed) VALUES (?,1) ON CONFLICT(repository) DO UPDATE SET failed=1",
               ).run(repository);
-            }
-            if (signal.aborted) break;
-            if (failed) {
-              const count = (failure.get(repository)?.count ?? 0) + 1;
-              failure.set(repository, {
-                count,
-                after: Math.max(
-                  retryAt,
-                  Date.now() + 120_000 * 2 ** Math.min(count, 4),
-                ),
-              });
               console.warn(
                 "GitHub refresh retained prior evidence:",
                 repository,
+                retryAt
+                  ? `retry after ${new Date(retryAt).toISOString()}`
+                  : "repository backoff",
               );
-            } else {
-              failure.delete(repository);
-              console.info("GitHub snapshot refreshed:", repository);
-            }
+            } else console.info("GitHub snapshot refreshed:", repository);
           }
         }),
       );
       cache.prune();
-      await sleep(Math.max(1000, 120_000 - (Date.now() - started)), undefined, {
+      await sleep(2000, undefined, {
         signal,
       });
     }

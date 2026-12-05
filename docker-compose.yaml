@@ -18,6 +18,7 @@ services:
       LAPIS_OAUTH_CLIENT_ID: ${LAPIS_OAUTH_CLIENT_ID:?required}
       LAPIS_OAUTH_CLIENT_SECRET: ${LAPIS_OAUTH_CLIENT_SECRET:?required}
       LAPIS_SESSION_KEY: ${LAPIS_SESSION_KEY:?required}
+      LAPIS_GITHUB_WEBHOOK_SECRET: ${LAPIS_GITHUB_WEBHOOK_SECRET:-}
     healthcheck:
       test:
         [

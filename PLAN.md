@@ -447,3 +447,19 @@ No further UI review stop is required under the user's standing approval.
 The [source receipt](spec/records/2026-11-18-scoped-sdk-evidence.md) retains original
 failures and fixture-only qualification; this consumer slice cannot enable any
 Desktop capability, scope, security exception or rollout phase.
+
+## 2026-12-05 — Server-only event-driven synchronization
+
+This amendment supersedes earlier Pages token-app requirements. Production uses
+only GitHub OAuth and synchronized server data; Pages retains fixture Storybook
+and a migration entry point that preserves workspace fragments and retires its
+old worker. The hosted application remains an installable PWA with explicit
+updates and private API/cache isolation. Reference token adapters remain test-only.
+
+Implement bounded hosted reads and compact approval failure recovery first, then
+signed durable webhook invalidations, targeted read-only refreshes, a five-minute
+catch-up sweep, shared safe provider facts and account-specific permissions.
+Remove eager reads for unopened reviews; retain fresh command preflight, quota
+cooldown and no AI workers. Configure the actual GitHub webhook only after
+deployment and verify delivery plus subsequent authoritative collection.
+Implementation and qualification follow spec/records/2026-12-05-server-events-plan.md.

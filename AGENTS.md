@@ -8,7 +8,10 @@ to their owning Design Core or Agent/Repository UI package.
 ## Hosted replacement — 2026-12-03
 
 The user authorized the server-backed Maintenance replacement and production
-cutover at autocraft.lapis.md, with the existing Pages token PWA retained.
+cutover at autocraft.lapis.md. The 2026-12-05 user instruction supersedes
+the earlier dual-host plan: retire the standalone Pages token app, retaining
+fixture-only Storybook and a Pages migration entry point. Production always uses
+the hosted OAuth session and synchronized server data.
 
 - Keep one set of presentation components/controllers with injectable host ports;
   server transports, OAuth credentials, durable sync and commands belong in server/.
@@ -16,7 +19,7 @@ cutover at autocraft.lapis.md, with the existing Pages token PWA retained.
   GitHub user authorization with the existing fresh preflight and immutable targets.
 - Both deployments exclude AI queues/workers; retain the old fork and ledgers only
   as reference and never restore workers during rollback.
-- Qualification includes both PWA bases, hosted server tests, cold image acceptance,
+- Qualification includes hosted PWA installation/offline/update and Pages migration, hosted server tests, cold image acceptance,
   normal functional/accessibility lanes and the specification gate; no screenshots.
 
 ## Current follow-up boundary — 2026-11-14
@@ -26,7 +29,7 @@ The user approved continuing the reviewed UI into the real application on
 pushing and merging when green. R2–R4 are authorized together; separate slice
 review stops no longer apply to this follow-up. Keep components in this
 repository, replace fixture ports with live adapters, preserve session/cache and
-command authority boundaries, and qualify hosted CI and Pages after merging.
+command authority boundaries, and qualify hosted CI, the server PWA and Pages migration after merging.
 Automatic and published Storybook stays fixture-only; the local live story is
 for manual acceptance. The user also explicitly included the original release slice and manual workflow
 dispatch in this continuation.
