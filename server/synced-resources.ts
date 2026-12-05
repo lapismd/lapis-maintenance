@@ -23,6 +23,15 @@ export class SyncedResources {
       partition TEXT NOT NULL,key TEXT NOT NULL,request TEXT NOT NULL,value TEXT,
       observed INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,
       touched INTEGER NOT NULL,PRIMARY KEY(partition,key));`);
+    if (
+      !db
+        .prepare("PRAGMA table_info(maintenance_display)")
+        .all()
+        .some((row) => row.name === "requested")
+    )
+      db.exec(
+        "ALTER TABLE maintenance_display ADD COLUMN requested INTEGER NOT NULL DEFAULT 0",
+      );
   }
   allowed(partition: string) {
     return new Set(
@@ -60,14 +69,16 @@ export class SyncedResources {
   register(partition: string, read: DisplayRead, touch = true) {
     this.db
       .prepare(
-        `INSERT INTO maintenance_display(partition,key,request,touched) VALUES (?,?,?,?)
-      ON CONFLICT(partition,key) DO UPDATE SET touched=CASE WHEN ? THEN excluded.touched ELSE maintenance_display.touched END`,
+        `INSERT INTO maintenance_display(partition,key,request,touched,requested) VALUES (?,?,?,?,?)
+      ON CONFLICT(partition,key) DO UPDATE SET touched=CASE WHEN ? THEN excluded.touched ELSE maintenance_display.touched END,
+      requested=MAX(maintenance_display.requested,excluded.requested)`,
       )
       .run(
         partition,
         readKey(read),
         JSON.stringify(read),
         this.now(),
+        touch ? this.now() : 0,
         touch ? 1 : 0,
       );
     this.prune();
@@ -75,14 +86,14 @@ export class SyncedResources {
   uncollected(partition: string) {
     return !!this.db
       .prepare(
-        "SELECT 1 FROM maintenance_display WHERE partition=? AND touched>? AND observed=0 AND failed=0 LIMIT 1",
+        "SELECT 1 FROM maintenance_display WHERE partition=? AND requested>? AND observed=0 AND failed=0 LIMIT 1",
       )
       .get(partition, this.now() - 900_000);
   }
   pending(partition: string) {
     return this.db
       .prepare(
-        "SELECT request FROM maintenance_display WHERE partition=? AND touched>? AND (observed=0 OR observed<? OR failed=1) ORDER BY observed,touched DESC LIMIT 256",
+        "SELECT request FROM maintenance_display WHERE partition=? AND requested>? AND (observed=0 OR observed<? OR failed=1) ORDER BY observed,requested DESC LIMIT 256",
       )
       .all(partition, this.now() - 900_000, this.now() - SYNC_INTERVAL)
       .map((r) => JSON.parse(String(r.request)) as DisplayRead);

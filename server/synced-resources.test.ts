@@ -10,6 +10,7 @@ import {
 } from "./synced-resources";
 import {
   allRepositories,
+  readKey,
   parseDisplayRead,
   type DisplayRead,
 } from "./read-request";
@@ -193,6 +194,42 @@ it("does not keep dormant or denied subscriptions in the urgent collection loop"
     expect(resources.uncollected(session.partition)).toBe(true);
     resources.fail(session.partition, read);
     expect(resources.uncollected(session.partition)).toBe(false);
+  } finally {
+    db.close();
+  }
+});
+it("migrates old prefetched resources without subscribing them and retains observations until an actual browser read", () => {
+  const db = openStore(":memory:");
+  const now = Date.now(),
+    read: DisplayRead = { operation: "details", id: "pr:lapismd/example:1" };
+  db.exec(
+    `CREATE TABLE maintenance_display (partition TEXT NOT NULL,key TEXT NOT NULL,request TEXT NOT NULL,value TEXT,observed INTEGER NOT NULL DEFAULT 0,failed INTEGER NOT NULL DEFAULT 0,touched INTEGER NOT NULL,PRIMARY KEY(partition,key))`,
+  );
+  db.prepare("INSERT INTO maintenance_display VALUES (?,?,?,?,?,?,?)").run(
+    session.partition,
+    readKey(read),
+    JSON.stringify(read),
+    JSON.stringify({ retained: true }),
+    now - 300_000,
+    0,
+    now,
+  );
+  try {
+    const resources = new SyncedResources(db, () => now);
+    expect(resources.pending(session.partition)).toEqual([]);
+    expect(
+      db
+        .prepare("SELECT value,requested FROM maintenance_display WHERE key=?")
+        .get(readKey(read)),
+    ).toMatchObject({
+      value: JSON.stringify({ retained: true }),
+      requested: 0,
+    });
+    resources.register(session.partition, read);
+    expect(resources.pending(session.partition)).toEqual([read]);
+    resources.publish(session.partition, read, { retained: "current" });
+    const later = new SyncedResources(db, () => now + 900_001);
+    expect(later.pending(session.partition)).toEqual([]);
   } finally {
     db.close();
   }

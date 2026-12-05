@@ -1,5 +1,7 @@
 # Hosted data and command service
 
+Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
+
 Repository discovery and startup hydration exclude the seven reviewed deprecated Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
 
 ## LM-SERVER-001 — Durable repository synchronization

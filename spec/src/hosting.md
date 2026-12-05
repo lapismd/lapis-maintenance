@@ -1,5 +1,7 @@
 # Hosting and offline behavior
 
+Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
+
 Temporary GitHub identity-check failures, including quota exhaustion, retain the encrypted hosted session while failing closed and respecting the provider retry time; invalid credentials still end authorization.
 
 The hosted PWA and retired Pages entry omit deprecated Deno roots from retained presentation and new selection; hosted poller hydration uses the identical retirement policy. No history or user data is deleted as part of retiring these repository views.
