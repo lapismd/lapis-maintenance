@@ -1,5 +1,7 @@
 # Hosted data and command service
 
+Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
+
 Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
 
 Repository discovery and startup hydration exclude the seven reviewed deprecated Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.

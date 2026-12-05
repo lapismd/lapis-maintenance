@@ -22,3 +22,11 @@ activation, dormant expiry and failed-observation/backoff behavior. Full checks,
 The final head's hosted CI, cold image and production acceptance remain the
 release authority; no resource body, credential, permission or command contract
 is changed by this migration.
+
+Continued request accounting also exposed full account scans on every new mirror
+observation, sometimes five seconds apart. Mirror-driven account scans now
+coalesce to at most one per minute; newly requested resources retain the short
+admission path. Account-specific permission observations can be reused for sixty
+seconds across collector instances, using their original validation timestamp so
+reuse cannot extend authorization. Commands retain their independent fresh
+preflight. Controlled regressions cover both boundaries with an injected clock.

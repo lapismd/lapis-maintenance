@@ -77,3 +77,45 @@ it("rebuilds an account inventory from shared provider facts while independently
     db.close();
   }
 });
+it("reuses recent account permission observations across collectors without sliding their validation time", async () => {
+  const db = openStore(":memory:");
+  saveRepositories(db, ["lapismd/example"]);
+  let now = Date.now(),
+    calls = 0;
+  const session = {
+    token: "account-fixture",
+    partition: "authority-fixture",
+    user: { login: "fixture" },
+  } as AuthSession;
+  const send: typeof fetch = async () => {
+    calls++;
+    return Response.json({
+      full_name: "lapismd/example",
+      default_branch: "main",
+      permissions: { push: true },
+    });
+  };
+  try {
+    for (const elapsed of [0, 30_000, 30_001]) {
+      now += elapsed;
+      const account = new ProviderWorkspace(
+        db,
+        session,
+        send,
+        { additions: [], exclusions: [] },
+        () => now,
+      );
+      try {
+        await account.authorize(
+          "lapismd/example",
+          new AbortController().signal,
+        );
+      } finally {
+        await account.close();
+      }
+    }
+    expect(calls).toBe(2);
+  } finally {
+    db.close();
+  }
+});

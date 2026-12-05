@@ -94,6 +94,16 @@ it("collects independently of UI reads, respects its cadence, and withdraws acce
   worker.resources.read(session, { operation: "snapshot" }, allRepositories);
   await worker.tick();
   expect(calls).toBe(collected);
+  db.prepare("INSERT INTO maintenance_sync VALUES (?,?,0)").run(
+    "lapismd/example",
+    now + 1,
+  );
+  now += 5001;
+  await worker.tick();
+  expect(calls).toBe(collected);
+  now += 55_000;
+  await worker.tick();
+  expect(calls).toBeGreaterThan(collected);
   now += SYNC_INTERVAL + 1;
   denied = true;
   await worker.tick();

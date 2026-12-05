@@ -1,5 +1,7 @@
 # Hosting and offline behavior
 
+Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
+
 Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
 
 Temporary GitHub identity-check failures, including quota exhaustion, retain the encrypted hosted session while failing closed and respecting the provider retry time; invalid credentials still end authorization.
