@@ -15,6 +15,7 @@ async function fixture() {
   snapshot.items[0]!.id = "pr:lapismd/design-core:19";
   snapshot.fetchedAt = new Date(time).toISOString();
   const detail = detailFixture(structuredClone(snapshot.items[0]!));
+  snapshot.details = [detail];
   const send = vi.fn<typeof fetch>(async () =>
     Response.json({}, { status: 503 }),
   );

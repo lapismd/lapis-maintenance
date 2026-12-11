@@ -1,5 +1,7 @@
 # GitHub and token sessions
 
+Hosted inbox snapshots carry their collected card details. Primary card reads and previews reuse those observations without another HTTP request or provider collection on selection; workflow jobs are collected once per actionable exact attempt. Batched PR checks retain timestamps and change counts.
+
 Automation settings saves perform fresh identity and repository-admin checks as
 explicit user commands; settings reads use the database and synchronized access
 only. The coordinator uses a separate exact-main OIDC identity with policy-read

@@ -98,6 +98,8 @@ export interface OpenIssue {
   category: "compatibility" | "product";
 }
 export interface MaintenanceSnapshot {
+  /** Account-scoped, exact-target details collected with the visible cards. */
+  details?: MaintenanceDetail[];
   issues?: OpenIssue[];
   coordinator?: import("./operator-types").CoordinatorEvidence;
   items: MaintenanceItem[];
@@ -105,6 +107,7 @@ export interface MaintenanceSnapshot {
   fetchedAt: string;
 }
 export interface MaintenanceDetail {
+  reviewOverview?: import("./review/types").ReviewOverview;
   item: MaintenanceItem;
   description: string;
   holdReason?: string;

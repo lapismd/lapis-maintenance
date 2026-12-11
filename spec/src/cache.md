@@ -1,5 +1,7 @@
 # Local read cache
 
+Account-partitioned inbox views retain full primary card details with their summaries. Every projection filters embedded details by visible repository, item identity and full revision/attempt target; scoped refresh, retirement and authorization loss apply to both together. Legacy summary-only views are recollected before reuse as complete background observations.
+
 ## LM-CACHE-001 — IndexedDB response caching
 
 **Requirement.** The application MUST cache repository reads in bounded token-partitioned IndexedDB storage without treating cached data as GitHub authority.
@@ -34,6 +36,11 @@ Report provenance and worker source coordinates stay distinct, and cached queue
 rows never supply command authority or enter the public asset cache.
 
 Hosted response partitions use verified account and server identity without a browser-held GitHub token. Shared server mirror facts exclude provider permissions and environment eligibility, with account authorization before cache exposure.
+
+Exact-attempt workflow jobs are shareable provider facts. Completed attempts may
+reuse their bounded cached jobs for up to one day even during forced inventory
+collection; their older observation time does not replace fresh branch/head
+validation. Running and replacement attempts retain ordinary revalidation.
 
 ### Acceptance details
 

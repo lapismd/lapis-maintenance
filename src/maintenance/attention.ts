@@ -10,6 +10,7 @@ import type {
   RepositoryCoverage,
 } from "./types";
 import { validRepository } from "../github/models";
+import { matchingDetails } from "./snapshot-details";
 
 const categories = new Set<AttentionCategory>([
   "rollout",
@@ -107,10 +108,22 @@ export function primaryAttention(node: WaveNode): AttentionItem | undefined {
   );
 }
 
-export const summaryDetails = (items: MaintenanceItem[]) =>
-  new Map<string, MaintenanceDetail>(
-    items.map((item) => [item.id, { item, description: "", checks: [] }]),
+export const summaryDetails = (
+  items: MaintenanceItem[],
+  details: MaintenanceDetail[] = [],
+) => {
+  const prepared = new Map(
+    matchingDetails({ items, details, repositories: [], fetchedAt: "" }).map(
+      (detail) => [detail.item.id, detail],
+    ),
   );
+  return new Map<string, MaintenanceDetail>(
+    items.map((item) => [
+      item.id,
+      prepared.get(item.id) ?? { item, description: "", checks: [] },
+    ]),
+  );
+};
 /** A passing open PR still needs merging; successful/cancelled jobs are resolved. */
 export const requiresAttention = (item: MaintenanceItem) =>
   !!item &&
@@ -130,6 +143,14 @@ export const attentionSnapshot = (
 ): MaintenanceSnapshot => ({
   ...snapshot,
   items: snapshot.items.filter(requiresAttention),
+  ...(snapshot.details
+    ? {
+        details: matchingDetails({
+          ...snapshot,
+          items: snapshot.items.filter(requiresAttention),
+        }),
+      }
+    : {}),
 });
 /** Missing rows in partial coverage are unknown, rather than confirmed resolved. */
 export function preserveUnverified(
@@ -138,7 +159,7 @@ export function preserveUnverified(
 ) {
   const coverage = new Map(snapshot.repositories.map((r) => [r.repository, r]));
   const observed = new Set(snapshot.items.map((i) => i.id));
-  return {
+  const result = {
     ...snapshot,
     items: [
       ...snapshot.items,
@@ -150,4 +171,10 @@ export function preserveUnverified(
       ),
     ],
   };
+  if (snapshot.details || previous?.details)
+    result.details = matchingDetails(result, [
+      ...(snapshot.details ?? []),
+      ...(previous?.details ?? []),
+    ]);
+  return result;
 }

@@ -7,6 +7,12 @@ export function patchRepository(
 ): MaintenanceSnapshot {
   return {
     ...base,
+    details: [
+      ...(base.details ?? []).filter(
+        (detail) => detail.item.repository !== repository,
+      ),
+      ...(patch.details ?? []),
+    ],
     issues: [
       ...(base.issues ?? []).filter((issue) => issue.repository !== repository),
       ...(patch.issues ?? []),

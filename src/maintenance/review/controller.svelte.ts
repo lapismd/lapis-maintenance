@@ -112,15 +112,15 @@ export class ReviewController {
     if (!this.resources[resource].data && !this.resources[resource].loading)
       void this.load(resource);
   }
-  async refresh() {
-    await this.load("overview", undefined, true);
+  async refresh(force = true) {
+    await this.load("overview", undefined, force);
     const resources = new Set<ReviewResource>([
       "checks",
       "approvals",
       ...(this.tab === "activity" ? [this.tab] : []),
     ] as ReviewResource[]);
     await Promise.all(
-      [...resources].map((resource) => this.load(resource, undefined, true)),
+      [...resources].map((resource) => this.load(resource, undefined, force)),
     );
   }
   async load<K extends ReviewResource>(

@@ -1,5 +1,7 @@
 # Dashboard
 
+Inbox cards and their primary review details travel in one account-scoped snapshot, so selection does not wait for a new provider fetch. New source revisions and workflow attempts cannot inherit a previous target's checks.
+
 The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
 ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
 excluded; historical observations remain preserved.

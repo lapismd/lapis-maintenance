@@ -17,6 +17,7 @@ it("refreshes selected pending checks only while visible and releases its timer"
   page.visibilityState = "visible";
   await vi.advanceTimersByTimeAsync(45000);
   expect(refresh).toHaveBeenCalledTimes(1);
+  expect(refresh).toHaveBeenLastCalledWith(false);
   review.pending = true;
   await vi.advanceTimersByTimeAsync(45000);
   expect(refresh).toHaveBeenCalledTimes(1);

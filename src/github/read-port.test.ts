@@ -242,11 +242,15 @@ it("keeps incomplete PR checks unavailable and honors explicit exclusions", asyn
       ?.available,
   ).toBe(false);
 });
-it("retains actual cache observation time and lazily reads jobs for the selected exact attempt", async () => {
+it("retains actual cache observation time and prepares jobs for the visible exact attempt", async () => {
   const { reader, send, advance, selection } = fixture();
   selection.exclusions = ["owner/denied"];
   const signal = new AbortController().signal;
   const first = await reader.readSnapshot(signal);
+  expect(
+    first.details?.find((detail) => detail.item.id === "run:owner/active:102")
+      ?.checks[0]?.description,
+  ).toContain("Attempt 2: failure · Launch package");
   const count = send.mock.calls.length;
   advance();
   expect((await reader.readSnapshot(signal)).fetchedAt).toBe(first.fetchedAt);

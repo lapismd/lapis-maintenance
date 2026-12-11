@@ -9,6 +9,8 @@ export function overviewOf(
   pull?: GithubPull,
 ): ReviewOverview {
   const { item } = detail;
+  if (!pull && detail.reviewOverview)
+    return { ...detail.reviewOverview, actions: item.actions };
   const capability = (kind: string) =>
     item.actions.find((a) => a.kind === kind);
   return {

@@ -8,6 +8,7 @@ import {
 } from "./models";
 import { GithubError } from "./transport";
 import { pullActions, mergeMethods, type GithubAccess } from "./action-policy";
+import { overviewOf } from "./review-mapping";
 export type PullReadResults = [
   PromiseSettledResult<GithubCheck[]>,
   PromiseSettledResult<GithubStatus[]>,
@@ -194,5 +195,13 @@ export function presentPull(
     mergeMethods: access ? mergeMethods(access.repository) : undefined,
   };
   item.actions = pullActions(pr, detail, access);
+  detail.reviewOverview = overviewOf(detail, pr);
+  detail.reviewOverview.canReview =
+    !!access &&
+    pr.state === "open" &&
+    !pr.draft &&
+    pr.user?.login.toLowerCase() !== access.login.toLowerCase() &&
+    !access.repository.archived &&
+    !access.repository.disabled;
   return detail;
 }

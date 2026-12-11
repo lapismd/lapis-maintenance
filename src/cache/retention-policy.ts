@@ -116,7 +116,10 @@ export function attentionReconciliation(
         ? value
         : {
             ...value,
-            body: { ...body, snapshot: { ...previous, items: retained } },
+            body: {
+              ...body,
+              snapshot: attentionSnapshot({ ...previous, items: retained }),
+            },
           };
     }
     const detail = key.startsWith("maintenance-detail:")

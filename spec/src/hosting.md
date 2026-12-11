@@ -1,5 +1,7 @@
 # Hosting and offline behavior
 
+A normal card selection renders the last synchronized details and check results immediately. Workflow attempt identity, repository authorization and stale-action restrictions remain enforced; explicit refresh may await server data without blanking the retained card.
+
 Restoring a retained database backup preserves the exact automation policy,
 actor audit and coordinator application revision alongside existing mirror data.
 
@@ -7,7 +9,7 @@ Shared automation settings and their append-only audit use the retained mirror d
 
 Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
 
-Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
+Background inbox collection persists exact-target card details and checks together before exposure. Explicit browser reads register only optional secondary subscriptions; background publication cannot renew them. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
 
 Temporary GitHub identity-check failures, including quota exhaustion, retain the encrypted hosted session while failing closed and respecting the provider retry time; invalid credentials still end authorization.
 

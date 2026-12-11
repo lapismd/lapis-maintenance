@@ -145,7 +145,7 @@ export class BackgroundSync {
         if (active()) this.resources.fail(session.partition, snapshotRead);
         throw error;
       }
-      // Only persisted subscriptions are warmed. Unopened item resources cost no reads.
+      // Primary cards are in the snapshot; only secondary subscriptions need warming.
       const wanted = this.resources.pending(session.partition);
       const reads = [
         ...new Map(

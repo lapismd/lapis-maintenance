@@ -16,7 +16,7 @@ export function startReviewRefresh(
         (c) => c.state === "running" || c.state === "queued",
       )
     )
-      void review.refresh();
+      void review.refresh(false);
   }, 45000);
   return () => clearInterval(timer);
 }

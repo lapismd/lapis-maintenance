@@ -13,6 +13,8 @@ import { repositoryNames } from "./store";
 import { HttpError } from "./http";
 import type { ActivityQuery } from "../src/maintenance/activity/types";
 import { patchRepository } from "../src/maintenance/repository-snapshot";
+import { matchingDetails } from "../src/maintenance/snapshot-details";
+import { snapshotReview } from "../src/github/snapshot-reviews";
 
 export class ProviderWorkspace {
   readonly client: GithubTransport;
@@ -163,7 +165,13 @@ export class ProviderWorkspace {
           })),
       ],
     };
+    this.snapshot.details = matchingDetails(this.snapshot);
     return this.snapshot;
+  }
+  preparedReview(id: string) {
+    const details = this.snapshot ? matchingDetails(this.snapshot) : [];
+    const detail = details.find((detail) => detail.item.id === id);
+    return detail ? snapshotReview(detail, details) : undefined;
   }
   async refresh(repository: string, signal: AbortSignal) {
     await this.authorize(repository, signal);
