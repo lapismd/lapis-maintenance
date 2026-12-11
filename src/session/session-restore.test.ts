@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { MaintenanceSession } from "./session.svelte";
 import { MemoryResponseCache } from "../cache/response-cache";
 import { saveCachedView, viewKey } from "../cache/view-cache";
-import { snapshotFixture } from "../../catalog/fixtures";
+import { snapshotFixture, detailFixture } from "../../catalog/fixtures";
 import type { DeviceStore } from "./device-store";
 
 const user = {
@@ -18,6 +18,7 @@ async function fixture() {
   const clear = vi.spyOn(cache, "clear");
   const snapshot = snapshotFixture();
   snapshot.items = snapshot.items.filter((item) => item.id !== "cancelled");
+  snapshot.details = snapshot.items.map((item) => detailFixture(item));
   snapshot.fetchedAt = new Date().toISOString();
   await saveCachedView(cache, selection, snapshot);
   let token: string | null = "invented-remembered-token";

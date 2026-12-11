@@ -117,6 +117,8 @@ export async function readPullSummaries(
             conclusion: c.conclusion?.toLowerCase() ?? null,
             head_sha: node.headRefOid,
             html_url: c.detailsUrl,
+            started_at: c.startedAt,
+            completed_at: c.completedAt,
           }));
         return presentPull(
           repository,

@@ -1,12 +1,14 @@
 # Hosted data and command service
 
+Visible card details, PR checks, workflow jobs and approval eligibility are stored atomically with the account inbox. Primary display reads project that stored observation without creating a cold subscription, and account freshness requires matching card details for every visible target. Optional activity remains separately subscribed.
+
 The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
 ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
 excluded; historical observations remain preserved.
 
 Mirror-driven account scans coalesce to one per minute, while new browser subscriptions may wake collection after five seconds; account permission observations expire sixty seconds after their original provider validation and are never shared with the mirror or extended by cache reuse. Explicit commands retain fresh preflight.
 
-Only explicit browser display reads register optional account subscriptions; background publication cannot renew them, and schema migration leaves legacy prefetched observations retained but unsubscribed until requested. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
+Inbox synchronization materializes exact-target details, checks and account-scoped approval eligibility with every visible card. Only secondary activity, report and dispatch reads require optional subscriptions; background publication does not renew those subscriptions. Failed retained mirror observations are eligible immediately while per-repository backoff remains authoritative.
 
 Repository discovery and startup hydration exclude the reviewed Deno roots, including retained database scope rows. New collections omit them without deleting historical observations, ledgers or backups. The active native replacement repositories remain eligible for ordinary synchronized collection.
 
@@ -41,14 +43,18 @@ ten-minute freshness boundary. No payload establishes permission or causes write
 Account collectors prefer newer shared provider-independent REST observations and
 only the exact MaintenanceInventory GraphQL query; account metadata permissions
 and pending-environment eligibility are never shared. New subscribed resources
-wake the collector promptly without prefetching unopened reviews or bypassing a
-provider reset time. New mirror observations invalidate derived account caches.
+wake the collector promptly without bypassing a provider reset time. Primary
+card previews reuse the batch PR observations and exact-attempt workflow jobs
+already collected with the inbox; selecting a card does not collect them again.
+Completed attempt jobs share the bounded provider cache for up to one day,
+without extending current source validation; running jobs and new attempts are
+revalidated normally. New mirror observations invalidate derived account caches.
 
 ### Acceptance details
 
 - Discover all accessible lapismd repositories with the dedicated read credential without granting write permission; preserve existing rows across schema upgrades and discover before retiring old scope.
 - Use signed, deduplicated webhooks to enqueue coalesced durable repository refreshes; reconcile every five minutes with bounded concurrency, independent repository backoff and ten-minute freshness; retain thirty days of terminal PR summaries and last complete observations on partial or denied reads.
-- Include open issues separately from PRs, paginated workflows, exact-head checks, default-branch CI and lazy activity/detail/report resources; bounded caches contain no credentials or logs.
+- Include open issues separately from PRs, paginated workflows, exact-head checks and workflow jobs, default-branch CI and lazy activity/report resources; bounded caches contain no credentials or logs.
 - Per-user reads validate repository access before consuming shared provider-independent mirror facts; permissions and environment eligibility stay account-specific.
 
 ## LM-SERVER-002 — Explicit user commands
@@ -84,6 +90,6 @@ collectors cannot collide between deletion and insertion of the same key.
 ### Acceptance details
 
 - Session bootstrap, forced refresh, details, reviews, activity, reports and dispatch discovery read stored resources only, while OAuth authentication, scheduled collectors and explicit command preflights retain their separate provider authority.
-- A bounded scheduled collector runs independently of browser requests, revalidates active account identity and repository access, warms the inbox and only subscribed item resources and refreshes persisted cursor/filter/dispatch subscriptions on its collection cycle.
+- A bounded scheduled collector runs independently of browser requests, revalidates active account identity and repository access, atomically warms the inbox with primary card resources and refreshes subscribed secondary resources including persisted cursor/filter/dispatch subscriptions on its collection cycle.
 - First collection reports pending through bounded cancellable same-origin polling, while stale or failed observations retain their original time and explicit incomplete coverage with stale actions disabled.
 - Missing, expired or denied authorization fails closed, access loss invalidates stored aggregates, changed targets retire old detail authority, restart resumes durable resources and explicit commands keep their fresh independent validation.

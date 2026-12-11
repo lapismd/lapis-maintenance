@@ -1,5 +1,7 @@
 # Controller and ports
 
+Normal inbox selection uses the synchronized primary-card preview synchronously, retaining checks during subsequent reads. Automatic selected-check refresh reads existing observations without a force refresh; explicit refresh controls retain their force path.
+
 Retained-data filtering restores active Node Community and Go Relay observations
 while continuing to omit the actual Deno roots from repository rows, items and
 coordinator sections without deleting their historical data.

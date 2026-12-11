@@ -15,7 +15,7 @@ interface Job {
   completed_at?: string | null;
   steps?: { name: string; conclusion: string | null }[];
 }
-/** Load only the selected, identified attempt; inventory reads avoid per-job requests. */
+/** One paginated read per actionable exact attempt, shared by every card for that run. */
 export async function loadWorkflowJobs(
   client: GithubTransport,
   details: MaintenanceDetail[],

@@ -10,10 +10,15 @@ import type { HostedApi } from "./hosted-api";
 import type { CoordinatorEvidence } from "../maintenance/operator-types";
 import { patchRepository } from "../maintenance/repository-snapshot";
 import type { RepositoryDefault } from "./models";
+import { matchingDetails } from "../maintenance/snapshot-details";
+import { snapshotReview } from "./snapshot-reviews";
+import { targetKey } from "../maintenance/types";
+import type { ReviewResources } from "../maintenance/review/types";
 export class HostedReadPort implements MaintenanceReadPort {
   private details = new Map<string, MaintenanceDetail>();
   private versions = new Map<string, number>();
   private snapshot: MaintenanceSnapshot | null = null;
+  private prepared = new Map<string, Partial<ReviewResources>>();
   constructor(
     private api: HostedApi,
     private cache: ResponseCache,
@@ -21,6 +26,9 @@ export class HostedReadPort implements MaintenanceReadPort {
   ) {}
   seed(id: string) {
     return this.details.get(id);
+  }
+  reviewPreview(id: string) {
+    return this.prepared.get(id);
   }
   remember(detail: MaintenanceDetail) {
     this.details.set(detail.item.id, detail);
@@ -38,13 +46,23 @@ export class HostedReadPort implements MaintenanceReadPort {
       snapshot.repositories.map((row) => ({ repository: row.repository })),
     );
     this.snapshot = snapshot;
+    const details = matchingDetails(snapshot);
+    const byId = new Map(details.map((detail) => [detail.item.id, detail]));
+    this.prepared = new Map(
+      details.map((detail) => [
+        detail.item.id,
+        snapshotReview(detail, details),
+      ]),
+    );
     for (const item of snapshot.items) {
       const previous = this.details.get(item.id);
       this.details.set(
         item.id,
-        previous?.item.target.sha === item.target.sha
-          ? { ...previous, item }
-          : { item, description: "", checks: [] },
+        byId.get(item.id) ??
+          (previous &&
+          targetKey(previous.item.target) === targetKey(item.target)
+            ? { ...previous, item }
+            : { item, description: "", checks: [] }),
       );
     }
     for (const id of this.details.keys())
@@ -104,6 +122,8 @@ export class HostedReadPort implements MaintenanceReadPort {
     signal: AbortSignal,
     options: Parameters<MaintenanceReadPort["readDetails"]>[2] = {},
   ) {
+    signal.throwIfAborted();
+    if (!options.fresh && this.prepared.has(id)) return this.details.get(id)!;
     const detail = await this.api.request<MaintenanceDetail>(
       "details",
       { id, fresh: options?.fresh },

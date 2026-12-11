@@ -139,7 +139,7 @@ export function sharedProviderKey(key: string) {
   )
     return false;
   if (!key.includes("/graphql:"))
-    return /\/repos\/lapismd\/[^/]+\/(?:pulls(?:\/\d+(?:\/reviews)?)?|issues|commits\/[^/?]+(?:\/(?:check-runs|statuses))?|actions\/runs(?:\/\d+(?:\/jobs)?)?|contents\/config\/repositories\.json)(?:\?|$)/.test(
+    return /\/repos\/lapismd\/[^/]+\/(?:pulls(?:\/\d+(?:\/reviews)?)?|issues|commits\/[^/?]+(?:\/(?:check-runs|statuses))?|actions\/runs(?:\/\d+(?:\/(?:attempts\/\d+\/)?jobs)?)?|contents\/config\/repositories\.json)(?:\?|$)/.test(
       key,
     );
   try {

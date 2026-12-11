@@ -16,6 +16,7 @@ import { readPullSummaries } from "./pull-summaries";
 import { readWorkflow } from "./workflow-reads";
 import { associateRun } from "./run-association";
 import { readWorkflowInventory } from "./workflow-inventory";
+import { loadWorkflowJobs } from "./job-reads";
 export async function readRepository(
   client: GithubTransport,
   entry: RepositoryDefault,
@@ -119,6 +120,22 @@ export async function readRepository(
           options,
           access,
         );
+        if (runDetails.some((detail) => requiresAttention(detail.item)))
+          await loadWorkflowJobs(
+            client,
+            runDetails,
+            repository,
+            run,
+            signal,
+            run.status === "completed"
+              ? {
+                  ...options,
+                  force: false,
+                  ttl: 86_400_000,
+                  onObservation: undefined,
+                }
+              : options,
+          );
         if (
           run.pull_requests.length === 1 &&
           associated.length === 1 &&

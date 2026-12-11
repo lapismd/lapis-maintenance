@@ -17,6 +17,7 @@ import type { ResponseCache } from "../cache/response-cache";
 import { RepositoryRefreshes } from "./repository-refresh";
 import { reconcileAttention } from "../cache/retention-policy";
 import { preserveUnverified, summaryDetails } from "../maintenance/attention";
+import { freshInbox } from "./snapshot-freshness";
 /** Full inventory reads and scoped overlays share one revision-aware materialization. */
 export class GithubSnapshots {
   details = new Map<string, MaintenanceDetail>();
@@ -64,19 +65,14 @@ export class GithubSnapshots {
       if (cached) cached = this.scopes.apply(cached, updates);
       signal.throwIfAborted();
       if (cached && generation === this.#generation) {
-        this.details = summaryDetails(cached.items);
+        this.details = summaryDetails(cached.items, cached.details);
         this.scopes.remember(updates);
         this.holds = new Map(
           cached.repositories
             .filter((repo) => repo.holdReason)
             .map((repo) => [repo.repository, repo.holdReason!]),
         );
-        const fresh =
-          !options.force &&
-          this.now() - Date.parse(cached.fetchedAt) < 300_000 &&
-          !cached.repositories.some(
-            (repo) => repo.loading || (repo.available && !repo.actions),
-          );
+        const fresh = freshInbox(cached, this.now(), options.force);
         options.onProgress?.(
           fresh
             ? cached
@@ -146,6 +142,7 @@ export class GithubSnapshots {
         for (const detail of details) this.details.set(detail.item.id, detail);
         const progress = preserveUnverified(
           {
+            details,
             issues: [...completedIssues.values()]
               .flat()
               .concat(
@@ -267,6 +264,7 @@ export class GithubSnapshots {
       }
       const snapshot = preserveUnverified(
         {
+          details,
           issues: [...completedIssues.values()].flat(),
           items: details.map((detail) => detail.item),
           repositories: mergeCoverage(coverage),

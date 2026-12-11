@@ -10,6 +10,8 @@ export interface PullSummaryNode {
   headRefOid: string;
   mergeable: string;
   mergeStateStatus: string;
+  additions?: number;
+  deletions?: number;
   author?: { login: string; avatarUrl?: string } | null;
   commits?: {
     nodes: {
@@ -47,14 +49,16 @@ export interface SummaryContext {
   description?: string;
   targetUrl?: string;
   createdAt?: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
 }
 export function summaryQuery(pulls: GithubPull[]) {
   const declarations = pulls.map((_, index) => `$n${index}:Int!`).join(",");
   const fields = pulls
     .map(
       (_, index) => `p${index}:pullRequest(number:$n${index}){
-    id number title body url updatedAt isDraft headRefOid mergeable mergeStateStatus author{login avatarUrl}
-    commits(last:1){nodes{commit{oid statusCheckRollup{contexts(first:100){nodes{__typename ...on CheckRun{databaseId name status conclusion detailsUrl} ...on StatusContext{context state description targetUrl createdAt}}pageInfo{hasNextPage}}}}}}
+    id number title body url updatedAt isDraft headRefOid mergeable mergeStateStatus additions deletions author{login avatarUrl}
+    commits(last:1){nodes{commit{oid statusCheckRollup{contexts(first:100){nodes{__typename ...on CheckRun{databaseId name status conclusion detailsUrl startedAt completedAt} ...on StatusContext{context state description targetUrl createdAt}}pageInfo{hasNextPage}}}}}}
     reviews(last:100){nodes{databaseId state submittedAt author{login} commit{oid}}pageInfo{hasPreviousPage}}
   }`,
     )
@@ -64,6 +68,8 @@ export function summaryQuery(pulls: GithubPull[]) {
 export function summaryPull(pr: GithubPull, node: PullSummaryNode): GithubPull {
   return {
     ...pr,
+    additions: node.additions ?? pr.additions,
+    deletions: node.deletions ?? pr.deletions,
     node_id: node.id,
     number: node.number,
     title: node.title,

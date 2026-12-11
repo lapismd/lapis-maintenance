@@ -24,6 +24,7 @@ it("shows the cached card immediately, then persistent full details before a blo
   snapshot.fetchedAt = new Date().toISOString();
   const detail = detailFixture(snapshot.items[0]!);
   detail.description = "Persisted full pull request description";
+  snapshot.details = [detail];
   await saveCachedView(cache, selection, snapshot);
   await saveCachedDetail(cache, selection, detail, Date.now() - 600_001);
   let releaseCache!: () => void, releaseNetwork!: () => void;

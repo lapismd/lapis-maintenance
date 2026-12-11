@@ -39,6 +39,7 @@ export class RepositoryRefreshes {
   }
   snapshot(repository: string, result: RepositoryResult): MaintenanceSnapshot {
     return {
+      details: result.details,
       issues: result.issues,
       items: result.details.map((detail) => detail.item),
       repositories: [result.coverage],

@@ -6,6 +6,8 @@ import type { RepositorySelection } from "../src/github/models";
 import { HttpError } from "./http";
 import { readKey, readRepositories, type DisplayRead } from "./read-request";
 import { targetKey } from "../src/maintenance/types";
+import { snapshotCard } from "./snapshot-cards";
+import { matchingDetails } from "../src/maintenance/snapshot-details";
 
 export const AUTH_MAX_AGE = 300_000,
   SYNC_INTERVAL = 120_000;
@@ -168,12 +170,18 @@ export class SyncedResources {
     )
       return false;
     const allowed = this.allowed(partition);
-    const repositories = (
-      JSON.parse(String(row.value)) as MaintenanceSnapshot
-    ).repositories.filter((r) => allowed.has(r.repository));
+    const snapshot = JSON.parse(String(row.value)) as MaintenanceSnapshot;
+    const repositories = snapshot.repositories.filter((r) =>
+      allowed.has(r.repository),
+    );
+    const visible = {
+      ...snapshot,
+      items: snapshot.items.filter((item) => allowed.has(item.repository)),
+    };
     return (
       allowed.size > 0 &&
       repositories.length === allowed.size &&
+      matchingDetails(visible).length === visible.items.length &&
       repositories.every((r) => r.available && !r.loading)
     );
   }
@@ -191,7 +199,8 @@ export class SyncedResources {
     selection: RepositorySelection,
   ) {
     const allowed = this.allowed(session.partition);
-    this.register(session.partition, read);
+    const prepared = snapshotCard(this.db, session.partition, read);
+    if (!prepared) this.register(session.partition, read);
     if (!allowed.size) return { pending: true as const };
     for (const repo of readRepositories(read))
       if (!allowed.has(repo))
@@ -199,11 +208,13 @@ export class SyncedResources {
           503,
           "Repository authorization is unavailable in the synchronized data. Wait for background sync.",
         );
-    const row = this.db
-      .prepare(
-        "SELECT value,observed,failed FROM maintenance_display WHERE partition=? AND key=?",
-      )
-      .get(session.partition, readKey(read));
+    const row =
+      prepared ??
+      this.db
+        .prepare(
+          "SELECT value,observed,failed FROM maintenance_display WHERE partition=? AND key=?",
+        )
+        .get(session.partition, readKey(read));
     if (!row?.value) {
       if (row?.failed)
         throw new HttpError(
@@ -249,6 +260,7 @@ export class SyncedResources {
           allowed.has(r.repository) &&
           !selection.exclusions.includes(r.repository),
       );
+      if (snapshot.details) snapshot.details = matchingDetails(snapshot);
       if (stale)
         snapshot.repositories = snapshot.repositories.map((r) => ({
           ...r,

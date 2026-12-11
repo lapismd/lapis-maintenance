@@ -71,6 +71,9 @@ export class MaintenanceApi {
         items: snapshot.items.filter(
           (row) => row.repository === input.repository,
         ),
+        details: snapshot.details?.filter(
+          (detail) => detail.item.repository === input.repository,
+        ),
         issues: snapshot.issues?.filter(
           (row) => row.repository === input.repository,
         ),

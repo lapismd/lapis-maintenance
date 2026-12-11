@@ -30,13 +30,16 @@ export class HostedReviewPort implements ReviewReadPort {
     );
   }
   preview(id: string): Partial<ReviewResources> {
-    const result: Partial<ReviewResources> = {};
+    const result: Partial<ReviewResources> = {
+      ...this.reader.reviewPreview(id),
+    };
     for (const resource of ["overview", "checks", "approvals"] as const) {
       const value = this.resources.preview(
         this.key(id, resource),
         this.reader.version(id.split(":")[1] ?? ""),
       );
-      if (value) Object.assign(result, { [resource]: value });
+      if (value && result[resource] === undefined)
+        Object.assign(result, { [resource]: value });
     }
     return result;
   }
@@ -50,6 +53,10 @@ export class HostedReviewPort implements ReviewReadPort {
       onProgress?: (value: ReviewResources[K]) => void;
     } = {},
   ): Promise<ReviewResources[K]> {
+    signal.throwIfAborted();
+    const prepared = this.reader.reviewPreview(id)?.[resource];
+    if (!options.force && prepared !== undefined && !options.cursor)
+      return Promise.resolve(prepared);
     return this.resources.read(
       this.key(id, resource, options.cursor),
       () => this.reader.version(id.split(":")[1] ?? ""),

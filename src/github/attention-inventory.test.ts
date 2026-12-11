@@ -78,6 +78,20 @@ it("removes completed workflow cards from live inventory while preserving branch
       return Response.json({
         workflow_runs: url.searchParams.has("head_sha") ? runs : [],
       });
+    const jobs = path.match(/\/actions\/runs\/(11|12)\/attempts\/1\/jobs$/);
+    if (jobs) {
+      const running = jobs[1] === "12";
+      return Response.json({
+        jobs: [
+          {
+            id: Number(jobs[1]),
+            name: "Build",
+            status: running ? "in_progress" : "completed",
+            conclusion: running ? null : "failure",
+          },
+        ],
+      });
+    }
     throw Error(`Unexpected fixture path ${path}`);
   });
   const client = new GithubTransport(
@@ -104,6 +118,15 @@ it("removes completed workflow cards from live inventory while preserving branch
       ["pr:o/r:1", "passed"],
       ["run:o/r:12", "running"],
       ["run:o/r:11", "failed"],
+    ]);
+    expect(
+      send.mock.calls
+        .map(([url]) => new URL(String(url)).pathname)
+        .filter((path) => path.endsWith("/jobs"))
+        .sort(),
+    ).toEqual([
+      "/repos/o/r/actions/runs/11/attempts/1/jobs",
+      "/repos/o/r/actions/runs/12/attempts/1/jobs",
     ]);
   } finally {
     client.dispose();

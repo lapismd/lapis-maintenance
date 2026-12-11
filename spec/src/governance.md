@@ -35,7 +35,7 @@ Public RepositoryIdentifiers controls used for shortened custom-label identifier
 The PR overview's public Markdown renderer is prebundled through the shared chat
 entry for the same cold-start boundary, with safe HTML policy supplied upstream.
 
-The inbox presentation follow-up uses the released Deno-free Spec Validator ^0.2.1
+The inbox presentation follow-up uses the released Deno-free Spec Validator ^0.2.2
 with ordinary registry resolution and unchanged specification checks.
 
 Attention-retention acceptance exercises the real origin-wide IndexedDB

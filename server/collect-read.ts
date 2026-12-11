@@ -13,6 +13,10 @@ export async function collectRead(
     case "details":
       return workspace.detail(read.id, signal);
     case "review":
+      if (!read.cursor) {
+        const prepared = workspace.preparedReview(read.id)?.[read.resource];
+        if (prepared !== undefined) return prepared;
+      }
       await workspace.authorize(read.id.split(":")[1]!, signal);
       return workspace.review.read(read.id, read.resource, signal, {
         cursor: read.cursor,

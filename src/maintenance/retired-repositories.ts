@@ -1,4 +1,5 @@
 import type { MaintenanceSnapshot } from "./types";
+import { matchingDetails } from "./snapshot-details";
 
 /** Reviewed deprecated Deno roots, matching coordinator monitoring exclusions. */
 export const retiredRepositories = new Set([
@@ -15,7 +16,7 @@ export const activeRepository = (repository: string) =>
 export function activeSnapshot(
   snapshot: MaintenanceSnapshot,
 ): MaintenanceSnapshot {
-  return {
+  const active = {
     ...snapshot,
     repositories: snapshot.repositories.filter((r) =>
       activeRepository(r.repository),
@@ -27,4 +28,6 @@ export function activeSnapshot(
         }
       : {}),
   };
+  if (active.details) active.details = matchingDetails(active);
+  return active;
 }

@@ -164,6 +164,10 @@ it("prefers newer shared facts, invalidates derived views and shares only the ex
   const graph = `json:/repos/lapismd/example/graphql:${JSON.stringify([query, { owner: "lapismd", name: "example", n0: 1 }])}`;
   await mirror.put(graph, { body: { checks: "shared" }, fetchedAt: now });
   expect((await account.get(graph))?.body).toEqual({ checks: "shared" });
+  const jobs =
+    "json:/repos/lapismd/example/actions/runs/7/attempts/2/jobs?per_page=100";
+  await mirror.put(jobs, { body: { jobs: [{ id: 8 }] }, fetchedAt: now });
+  expect((await account.get(jobs))?.body).toEqual({ jobs: [{ id: 8 }] });
   const unsafe = graph.replace("headRefOid", "viewerCanUpdate headRefOid");
   await mirror.put(unsafe, {
     body: { permissions: "mirror-only" },

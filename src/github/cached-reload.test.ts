@@ -3,12 +3,13 @@ import { GithubReadPort } from "./read-port";
 import { GithubTransport } from "./transport";
 import { MemoryResponseCache } from "../cache/response-cache";
 import { saveCachedView, readCachedView } from "../cache/view-cache";
-import { snapshotFixture } from "../../catalog/fixtures";
+import { snapshotFixture, detailFixture } from "../../catalog/fixtures";
 
 it("publishes a fresh cached board before slow allowlist discovery finishes", async () => {
   const cache = new MemoryResponseCache();
   const snapshot = snapshotFixture();
   snapshot.items = snapshot.items.filter((item) => item.id !== "cancelled");
+  snapshot.details = snapshot.items.map((item) => detailFixture(item));
   const selection = { additions: [], exclusions: [] };
   const now = Date.parse(snapshot.fetchedAt);
   await saveCachedView(cache, selection, snapshot);
