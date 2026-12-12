@@ -132,12 +132,28 @@ export const requiresAttention = (item: MaintenanceItem) =>
 export const unverifiedItem = (
   item: MaintenanceItem,
   coverage?: RepositoryCoverage,
-) =>
-  !!coverage &&
-  !coverage.available &&
-  !(item.kind === "pull-request"
-    ? coverage.inventory?.pullRequests
-    : coverage.inventory?.workflows);
+) => {
+  if (item.postMerge && item.target.kind === "workflow") {
+    const target = item.target;
+    if (
+      coverage?.workflowResults?.some(
+        (result) =>
+          result.workflowId === item.postMerge!.workflowId &&
+          result.event === item.postMerge!.event &&
+          (result.runId > target.runId ||
+            (result.runId === target.runId && result.attempt > target.attempt)),
+      )
+    )
+      return false;
+  }
+  return (
+    !!coverage &&
+    !coverage.available &&
+    !(item.kind === "pull-request"
+      ? coverage.inventory?.pullRequests
+      : coverage.inventory?.workflows)
+  );
+};
 export const attentionSnapshot = (
   snapshot: MaintenanceSnapshot,
 ): MaintenanceSnapshot => ({

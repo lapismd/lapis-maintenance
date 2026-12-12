@@ -39,7 +39,7 @@ export async function readCommandTarget(
       signal,
       options,
     );
-    if (command.kind === "approve-pr")
+    if (["approve-pr", "merge-pr", "enable-auto-merge"].includes(command.kind))
       return readPull(
         client,
         item.repository,

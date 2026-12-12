@@ -1,3 +1,4 @@
+import { mergeChecksReason } from "../maintenance/merge-checks";
 import {
   targetKey,
   type MaintenanceCommand,
@@ -107,6 +108,13 @@ export class GithubCommandPort implements MaintenanceCommandPort {
         : await this.reader.readDetails(command.itemId, signal, {
             fresh: true,
           });
+      if (["merge-pr", "enable-auto-merge"].includes(command.kind)) {
+        const reason = mergeChecksReason(
+          detail.checks,
+          detail.checksComplete ?? !detail.coverage?.length,
+        );
+        if (reason) return rejected(reason);
+      }
       if (
         detail.item.id !== command.itemId ||
         detail.item.repository !== command.repository ||

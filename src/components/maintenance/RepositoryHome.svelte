@@ -12,6 +12,7 @@
     Workflow,
     Settings2,
   } from "@lucide/svelte";
+  import PostMergeBanner from "./PostMergeBanner.svelte";
   import ActivityFeed from "../maintenance-activity/ActivityFeed.svelte";
   import RepositoryQueue from "./RepositoryQueue.svelte";
   import RepositoryReleases from "./RepositoryReleases.svelte";
@@ -120,6 +121,7 @@
         >{/if}
     </Tabs.List>
     <Tabs.Content value="overview" class="review-tab-content">
+      <PostMergeBanner failures={home.postMergeFailures} onOpen={onOpenItem} />
       <div class="repository-home-activity">
         {#if activity}<ActivityFeed
             controller={activity}

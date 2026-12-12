@@ -1,0 +1,37 @@
+# Merge safety and post-merge visibility
+
+## Scope
+
+LM-ACT-001, LM-GH-001, LM-PR-001 and LM-UI-001/004: block merge and
+new auto-merge scheduling with non-passing or incomplete revision checks; collect
+recent default-branch operational failures in background; show one Inbox lane
+and a repository Overview banner from the same synchronized classification.
+Automation settings gains a bounded Design Core ScrollArea.
+
+History is bounded at 100 recent runs per repository and uses the existing
+conditional cache. Incomplete history is disclosed and does not prove old
+failures resolved. Newer same-workflow/event attempts supersede old observations.
+PR and merge-group attempts are excluded from post-merge classification.
+Current-head push qualification remains independent of historical failures.
+
+## Focused reproduction
+
+- `pnpm exec vitest run --project unit src/github/merge-safety.test.ts
+src/github/post-merge-inventory.test.ts src/maintenance/review/controller.test.ts
+src/maintenance/board.test.ts`: 17 failures before implementation, 0 after
+  (30 tests initially; additional coverage added for partial-history retirement
+  and auto-merge cancellation).
+- Fresh merge and auto-merge preflight refuses newly failing checks without a
+  write. Cached merge permission cannot bypass the controller or command gate.
+- Fixture-only Storybook covers failure navigation, dedicated column assignment,
+  light/dark/narrow Overview and disabled merge feedback. Visual review remains
+  pending; no visual baseline changes.
+- The cold dark Overview exposed an upstream Alert contrast defect; release
+  consumes the source-owned Design Core repair through a published npm range.
+- Organization settings scroll regression and hosted validation pending.
+
+## Environment
+
+Spec Validator 0.2.2 is the latest registry release. Doctor reports the known
+host QMD native ABI mismatch; specification search executes its rg fallback.
+Broad checks, browser/PWA acceptance and cold image qualification run on GitHub.

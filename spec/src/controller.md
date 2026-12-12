@@ -1,5 +1,7 @@
 # Controller and ports
 
+Inbox assigns each default-branch workflow failure with post-merge provenance to a dedicated Post-merge failures lane exactly once. Repository Overview uses the same classifier over its synchronized items. Merge controls and command preparation reject failing, pending, missing, cancelled, unknown, mismatched or refreshing checks, including older cached permission flags; disabling already scheduled auto-merge remains available independently.
+
 Normal inbox selection uses the synchronized primary-card preview synchronously, retaining checks during subsequent reads. Automatic selected-check refresh reads existing observations without a force refresh; explicit refresh controls retain their force path.
 
 Retained-data filtering restores active Node Community and Go Relay observations

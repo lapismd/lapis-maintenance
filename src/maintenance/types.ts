@@ -76,11 +76,24 @@ export interface MaintenanceItem {
   url: string;
   reasons: string[];
   draft?: boolean;
+  postMerge?: {
+    branch: string;
+    workflowId: number;
+    workflow: string;
+    event: string;
+  };
   target: Target;
   actions: ActionCapability[];
 }
 export interface RepositoryCoverage {
   inventory?: { pullRequests: boolean; workflows: boolean };
+  /** Observed latest default-branch attempts, including successful results omitted from the queue. */
+  workflowResults?: {
+    workflowId: number;
+    event: string;
+    runId: number;
+    attempt: number;
+  }[];
   actions?: import("./repository-actions").RepositoryActions;
   repository: string;
   available: boolean;

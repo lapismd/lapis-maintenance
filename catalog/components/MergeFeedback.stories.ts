@@ -34,10 +34,24 @@ export const DisabledMergeReason: Story = {
     const merge = await c.findByRole("button", { name: "Squash and merge" });
     await expect(merge).toBeDisabled();
     await expect(merge).toHaveAttribute("title");
-    await expect(merge.getAttribute("title")).toMatch(
-      /permission|write access/i,
+    await waitFor(() =>
+      expect(merge.getAttribute("title")).toMatch(/permission|write access/i),
     );
     const row = merge.closest(".review-pr-actions")!;
     await expect(row.querySelector("p")).toBeNull();
+  },
+};
+export const FailedChecksBlockMerge: Story = {
+  args: { part: "actions", scenario: "failed-checks" },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const merge = await c.findByRole("button", { name: "Squash and merge" });
+    await waitFor(() =>
+      expect(merge).toHaveAttribute(
+        "title",
+        expect.stringMatching(/failing checks/i),
+      ),
+    );
+    await expect(merge).toBeDisabled();
   },
 };

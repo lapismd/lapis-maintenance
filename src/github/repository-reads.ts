@@ -1,3 +1,4 @@
+import { defaultBranchRun, latestWorkflowRuns } from "./default-branch-runs";
 import type { MaintenanceDetail } from "../maintenance/types";
 import { requiresAttention } from "../maintenance/attention";
 import type {
@@ -85,16 +86,16 @@ export async function readRepository(
   let workflowsComplete = false;
   if (runs.status === "fulfilled") {
     gaps.push(...runs.value.gaps);
-    const latest = new Map<string, GithubRun>();
-    for (const run of runs.value.runs.toSorted(
-      (a, b) => b.id - a.id || b.run_attempt - a.run_attempt,
-    )) {
-      const key = `${run.workflow_id}:${run.head_branch}`;
-      if (!latest.has(key)) latest.set(key, run);
-    }
+    const latest = latestWorkflowRuns(runs.value.runs);
     const runResults = await Promise.allSettled(
-      [...latest.values()].map(async (observedRun) => {
-        const run = associateRun(observedRun, prs);
+      latest.map(async (observedRun) => {
+        const postMerge = defaultBranchRun(
+          observedRun,
+          metadata.default_branch,
+        );
+        const run = postMerge
+          ? { ...observedRun, pull_requests: [] }
+          : associateRun(observedRun, prs);
         if (!run) return [];
         const associated = run.pull_requests
           .map((value) => prs.find((pr) => pr.number === value.number))
@@ -102,6 +103,7 @@ export async function readRepository(
         if (run.pull_requests.length) {
           if (!associated.some((pr) => pr.head.sha === run.head_sha)) return [];
         } else if (
+          !postMerge &&
           run.status !== "waiting" &&
           run.head_sha !== runs.value.actions.sha
         ) {
@@ -120,6 +122,14 @@ export async function readRepository(
           options,
           access,
         );
+        if (postMerge)
+          for (const detail of runDetails)
+            detail.item.postMerge = {
+              branch: metadata.default_branch,
+              workflowId: run.workflow_id,
+              workflow: run.name,
+              event: run.event!,
+            };
         if (runDetails.some((detail) => requiresAttention(detail.item)))
           await loadWorkflowJobs(
             client,
@@ -167,7 +177,7 @@ export async function readRepository(
           result.reason.status === 401
         )
           throw result.reason;
-        const run = [...latest.values()][index]!;
+        const run = latest[index]!;
         gaps.push(
           `Workflow ${run.name} #${run.id}, branch ${run.head_branch ?? metadata.default_branch}: ${result.reason instanceof Error ? result.reason.message : "Could not verify this run."}`,
         );
@@ -196,6 +206,8 @@ export async function readRepository(
           pullResults.every((result) => result.status === "fulfilled"),
         workflows: workflowsComplete,
       },
+      workflowResults:
+        runs.status === "fulfilled" ? runs.value.workflowResults : [],
       actions:
         runs.status === "fulfilled"
           ? runs.value.actions

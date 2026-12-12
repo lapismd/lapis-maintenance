@@ -6,6 +6,7 @@
     type PullRequestRequest,
     type RepositoryPullRequestRecord,
   } from "@lapismd/repository-ui/jj";
+  import { mergeChecksReason } from "../../maintenance/merge-checks";
   import { checkSnapshot } from "../../maintenance/checks";
   import type { ActionKind, MaintenanceDetail } from "../../maintenance/types";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
@@ -29,6 +30,11 @@
     untrack(() => {
       const allowed = (kind: ActionKind) =>
         !failedRefresh &&
+        (kind !== "merge-pr" ||
+          !mergeChecksReason(
+            value.checks,
+            value.checksComplete ?? !value.coverage?.length,
+          )) &&
         value.item.actions.some((a) => a.kind === kind && a.available) &&
         !controller.commands.blocked(value.item, kind);
       const record: RepositoryPullRequestRecord = {
