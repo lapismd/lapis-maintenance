@@ -155,12 +155,12 @@ it("keeps environment review disabled when GitHub says this user cannot review",
   ).toBe(true);
   client.dispose();
 });
-it("does not require blanket approval or successful local checks for a merge attempt", () => {
+it("allows merging with reported passing checks independently of blanket approval", () => {
   const actions = pullActions(
     pull,
     {
       item: { status: "review-needed" },
-      checks: [],
+      checks: [{ name: "CI", state: "passed" }],
       mergeMethods: ["squash"],
       description: "",
     } as never,

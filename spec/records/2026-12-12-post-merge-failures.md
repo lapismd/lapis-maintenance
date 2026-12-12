@@ -28,7 +28,7 @@ src/maintenance/board.test.ts`: 17 failures before implementation, 0 after
   pending; no visual baseline changes.
 - The cold dark Overview exposed an upstream Alert contrast defect; release
   consumes the source-owned Design Core repair through a published npm range.
-- Organization settings scroll regression: 1 failure before, 0 after. Initial hosted type checking exposed 6 type errors in new fixture/mapping code; repaired and rechecking. Broad hosted validation pending.
+- Organization settings scroll regression: 1 failure before, 0 after. Initial hosted type checking exposed 6 type errors in new fixture/mapping code; repaired and rechecking. Hosted unit validation found 13 failures across 8 files from earlier merge-policy expectations and summary-only command fixtures; fixtures now supply passing check evidence and policy tests assert the stricter rule. A separate saved-view retirement regression exposed one failure with bounded history; the cache now preserves that unverified item. Broad hosted validation pending.
 
 ## Environment
 
