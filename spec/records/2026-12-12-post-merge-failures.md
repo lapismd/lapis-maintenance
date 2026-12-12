@@ -35,3 +35,11 @@ src/maintenance/board.test.ts`: 17 failures before implementation, 0 after
 Spec Validator 0.2.2 is the latest registry release. Doctor reports the known
 host QMD native ABI mismatch; specification search executes its rg fallback.
 Broad checks, browser/PWA acceptance and cold image qualification run on GitHub.
+
+## Temporary packed-consumer reproduction
+
+While npm processed 0.17.1, the exact dark Overview regression used the verified GitHub release tarball from source `f7e5e8b02b6c042008745b8efbf5c42e5a66218a`. This is a temporary validation setup only. Registry manifests and the frozen lockfile must replace the temporary tarball reference before push or deployment.
+
+## Registry dependency
+
+Design Core source and version PRs #118/#119 are merged. npm now serves 0.17.1 with integrity `sha512-v5IAelf0TOKTzJmWt+Bd8hh0iA98xRKSU2yrgg21IDrXCWwktHpe4NfsAZDF0XAHXlMBldXEsVMsDPhrXa3nTg==`, matching the verified tarball exactly. The temporary packed-browser run could not connect to its browser session and produced no test result. The application now uses the normal `^0.17.1` npm range; the temporary file reference is removed and frozen installation passes. Final hosted acceptance remains the gate.
