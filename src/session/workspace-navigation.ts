@@ -2,6 +2,7 @@ import {
   repositoryActionLabels,
   type RepositoryActionState,
 } from "../maintenance/repository-actions";
+import { untrack } from "svelte";
 import type { MaintenanceController } from "../maintenance/controller.svelte";
 import type { ReviewController } from "../maintenance/review/controller.svelte";
 import {
@@ -110,7 +111,7 @@ export function bindWorkspaceNavigation(
       if (tabs.includes(pr[3] as ReviewTab)) review.setTab(pr[3] as ReviewTab);
     } else review.close();
   };
-  changed();
+  untrack(changed);
   window.addEventListener("hashchange", changed);
   return () => window.removeEventListener("hashchange", changed);
 }

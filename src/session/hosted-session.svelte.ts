@@ -119,6 +119,10 @@ export class HostedMaintenanceSession {
           dispatch: hostedDispatch(this.api),
         },
       );
+      reader.onSnapshot = (snapshot) => {
+        if (!this.disposed && generation === this.generation)
+          this.live?.review.reconcile(snapshot.items.map((item) => item.id));
+      };
       this.profile = personalProfile(identity.user);
       this.repositoryDefaults = identity.repositories;
       this.cacheKind =

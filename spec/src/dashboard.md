@@ -2,6 +2,10 @@
 
 Inbox cards and their primary review details travel in one account-scoped snapshot, so selection does not wait for a new provider fetch. New source revisions and workflow attempts cannot inherit a previous target's checks.
 
+Visible pages check stored server data every minute and catch up when restored
+or focused. A newer snapshot updates selected cards even after checks stop
+running, and completed targets return to the filtered board without a read error.
+
 The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
 ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
 excluded; historical observations remain preserved.

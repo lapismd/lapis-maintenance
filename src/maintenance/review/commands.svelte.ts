@@ -135,7 +135,11 @@ export class ReviewCommands {
         this.host.selectedId === command.itemId &&
         result.status !== "uncertain"
       )
-        await this.host.refresh();
+        if (
+          !["completed", "accepted"].includes(result.status) ||
+          !this.host.reconcile()
+        )
+          await this.host.refresh();
     } finally {
       this.pending = false;
       this.active = null;

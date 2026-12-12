@@ -2,6 +2,11 @@
 
 A normal card selection renders the last synchronized details and check results immediately. Workflow attempt identity, repository authorization and stale-action restrictions remain enforced; explicit refresh may await server data without blanking the retained card.
 
+Visible hosted pages read the stored server snapshot each minute and catch up on
+focus, page restoration, visibility, online and resume events with coalesced
+wakeups. These reads do not invoke GitHub. New snapshots update selected card
+resources and remove finished selections without requesting retired resources.
+
 Restoring a retained database backup preserves the exact automation policy,
 actor audit and coordinator application revision alongside existing mirror data.
 

@@ -2,6 +2,13 @@
 
 Opening an inbox card shows its synchronized checks and approvals immediately, including on first selection. Background collection prepares visible cards without interaction, and refresh failures retain the last matching result with stale authority disabled.
 
+Each complete hosted snapshot reconciles selected overview, checks and approvals
+even when the previous checks were terminal or awaiting approval. Removed targets
+and HTTP 410 responses close the workspace and inspector selection, allowing the
+URL to return to the filtered board without a failure toast. Successful commands
+adopt the prepared snapshot before considering an additional resource refresh;
+their original accepted/completed receipt is never replaced by a display error.
+
 Opening Automation settings closes the PR workspace and inspector selection. Repository Settings uses the same host-owned policy controller, preserving explicit refresh and command authority outside the review presentation.
 
 ## LM-PR-001 — Local Storybook review workspace

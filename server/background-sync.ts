@@ -13,6 +13,7 @@ import {
   type DisplayRead,
 } from "./read-request";
 import { repositoryNames } from "./store";
+import { patchRepository } from "../src/maintenance/repository-snapshot";
 
 /** Owns all account-specific provider reads independently of HTTP request lifetimes. */
 export class BackgroundSync {
@@ -28,6 +29,7 @@ export class BackgroundSync {
   private revision = new Map<string, number>();
   private loop?: Promise<void>;
   private pruned = 0;
+  private refreshes = new Map<string, Set<string>>();
   constructor(
     private db: DatabaseSync,
     private auth: Authentication,
@@ -49,6 +51,13 @@ export class BackgroundSync {
       }
     })().catch(() => {});
   }
+  /** Explicit commands enqueue read-only work; HTTP never waits for collection. */
+  requestRepository(partition: string, repository: string) {
+    if (!repositoryNames(this.db).includes(repository)) return;
+    const pending = this.refreshes.get(partition) ?? new Set<string>();
+    pending.add(repository);
+    this.refreshes.set(partition, pending);
+  }
   async tick() {
     if (this.now() - this.pruned >= SYNC_INTERVAL) {
       this.resources.prune();
@@ -60,7 +69,9 @@ export class BackgroundSync {
         .get()?.n ?? 0,
     );
     for (const session of this.auth.store.activeSessions()) {
-      const requested = this.resources.uncollected(session.partition);
+      const requested =
+        this.resources.uncollected(session.partition) ||
+        !!this.refreshes.get(session.partition)?.size;
       const urgent =
         requested || revision > (this.revision.get(session.partition) ?? 0);
       if (
@@ -111,6 +122,9 @@ export class BackgroundSync {
     };
   }
   private async collect(session: AuthSession, signal: AbortSignal) {
+    const requested =
+      this.refreshes.get(session.partition) ?? new Set<string>();
+    this.refreshes.delete(session.partition);
     const workspace = new ProviderWorkspace(
       this.db,
       session,
@@ -139,6 +153,13 @@ export class BackgroundSync {
           snapshotRead,
           signal,
         )) as MaintenanceSnapshot;
+        for (const repository of requested)
+          if (allowed.includes(repository))
+            snapshot = patchRepository(
+              snapshot,
+              await workspace.refresh(repository, signal),
+              repository,
+            );
         if (!active()) return;
         this.resources.publish(session.partition, snapshotRead, snapshot);
       } catch (error) {
@@ -178,6 +199,11 @@ export class BackgroundSync {
           }
         }),
       );
+    } catch (error) {
+      if (this.auth.store.hasSession(session.id))
+        for (const repository of requested)
+          this.requestRepository(session.partition, repository);
+      throw error;
     } finally {
       await workspace.close();
     }
@@ -194,6 +220,10 @@ export class BackgroundSync {
       );
   }
   async endSession(id: string) {
+    const session = this.auth.store
+      .activeSessions()
+      .find((row) => row.id === id);
+    if (session) this.refreshes.delete(session.partition);
     const running = this.running.get(id);
     running?.abort.abort();
     await running?.task;

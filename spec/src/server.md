@@ -2,6 +2,13 @@
 
 Visible card details, PR checks, workflow jobs and approval eligibility are stored atomically with the account inbox. Primary display reads project that stored observation without creating a cold subscription, and account freshness requires matching card details for every visible target. Optional activity remains separately subscribed.
 
+Completed kind-specific inventory retires absent card resources and their
+subscriptions. Authorized reads of a retired target return HTTP 410 rather than
+starting a failing collection; partial, stale or unauthorized observations never
+prove retirement. Recorded command outcomes remain authoritative even if display
+invalidation fails, and explicit commands enqueue a coalesced affected-repository
+refresh in the background without bypassing provider backoff.
+
 The latest Deno-only scope restores Node/pnpm Community and Go Nostr Relay to
 ordinary synchronized monitoring. Nostr Auth and the retained Deno hosts remain
 excluded; historical observations remain preserved.
