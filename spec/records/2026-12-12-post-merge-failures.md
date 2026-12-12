@@ -43,3 +43,7 @@ While npm processed 0.17.1, the exact dark Overview regression used the verified
 ## Registry dependency
 
 Design Core source and version PRs #118/#119 are merged. npm now serves 0.17.1 with integrity `sha512-v5IAelf0TOKTzJmWt+Bd8hh0iA98xRKSU2yrgg21IDrXCWwktHpe4NfsAZDF0XAHXlMBldXEsVMsDPhrXa3nTg==`, matching the verified tarball exactly. The temporary packed-browser run could not connect to its browser session and produced no test result. The application now uses the normal `^0.17.1` npm range; the temporary file reference is removed and frozen installation passes. Final hosted acceptance remains the gate.
+
+## Final hosted qualification
+
+Run 49037926198 passed format/type/architecture, unit, browser, PWA, hosted server, all 267 Storybook stories and static builds on the published dependency. The final specification gate found one governance bullet at 83 prose words against an 80-word limit; the wording was shortened without changing its contract. The final head is rechecked before merge.
