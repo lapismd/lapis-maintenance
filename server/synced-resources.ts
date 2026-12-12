@@ -5,9 +5,9 @@ import type { MaintenanceSnapshot } from "../src/maintenance/types";
 import type { RepositorySelection } from "../src/github/models";
 import { HttpError } from "./http";
 import { readKey, readRepositories, type DisplayRead } from "./read-request";
-import { targetKey } from "../src/maintenance/types";
 import { snapshotCard } from "./snapshot-cards";
 import { matchingDetails } from "../src/maintenance/snapshot-details";
+import { retireTargetResources } from "./retired-target";
 
 export const AUTH_MAX_AGE = 300_000,
   SYNC_INTERVAL = 120_000;
@@ -105,7 +105,7 @@ export class SyncedResources {
     if (Buffer.byteLength(text) > 2 * 1024 * 1024)
       throw new Error("Synchronized resource exceeds its size budget.");
     if (read.operation === "snapshot")
-      this.retireChangedTargets(partition, value as MaintenanceSnapshot);
+      retireTargetResources(this.db, partition, value as MaintenanceSnapshot);
     this.register(partition, read, false);
     this.db
       .prepare(
@@ -113,36 +113,6 @@ export class SyncedResources {
       )
       .run(text, this.now(), partition, readKey(read));
     this.prune();
-  }
-  private retireChangedTargets(
-    partition: string,
-    snapshot: MaintenanceSnapshot,
-  ) {
-    const previous = this.db
-      .prepare(
-        "SELECT value FROM maintenance_display WHERE partition=? AND key=?",
-      )
-      .get(partition, readKey({ operation: "snapshot" }));
-    if (!previous?.value) return;
-    const targets = new Map(
-      snapshot.items.map((item) => [item.id, targetKey(item.target)]),
-    );
-    const changed = new Set(
-      (JSON.parse(String(previous.value)) as MaintenanceSnapshot).items
-        .filter((item) => targets.get(item.id) !== targetKey(item.target))
-        .map((item) => item.id),
-    );
-    for (const row of this.db
-      .prepare("SELECT key,request FROM maintenance_display WHERE partition=?")
-      .all(partition)) {
-      const request = JSON.parse(String(row.request)) as DisplayRead;
-      if ("id" in request && changed.has(request.id))
-        this.db
-          .prepare(
-            "UPDATE maintenance_display SET value=NULL,observed=0,failed=0 WHERE partition=? AND key=?",
-          )
-          .run(partition, row.key);
-    }
   }
   fail(partition: string, read: DisplayRead) {
     this.register(partition, read, false);
@@ -199,8 +169,6 @@ export class SyncedResources {
     selection: RepositorySelection,
   ) {
     const allowed = this.allowed(session.partition);
-    const prepared = snapshotCard(this.db, session.partition, read);
-    if (!prepared) this.register(session.partition, read);
     if (!allowed.size) return { pending: true as const };
     for (const repo of readRepositories(read))
       if (!allowed.has(repo))
@@ -208,6 +176,13 @@ export class SyncedResources {
           503,
           "Repository authorization is unavailable in the synchronized data. Wait for background sync.",
         );
+    const prepared = snapshotCard(
+      this.db,
+      session.partition,
+      read,
+      this.now() - SYNC_INTERVAL * 2,
+    );
+    if (!prepared) this.register(session.partition, read);
     const row =
       prepared ??
       this.db

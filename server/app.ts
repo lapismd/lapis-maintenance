@@ -39,8 +39,14 @@ export function createMaintenanceServer(options: {
   webhookSecret?: string;
 }) {
   const auth = new Authentication(options.auth, options.config, options.send),
-    api = new MaintenanceApi(options.db, auth, options.send),
     collector = new BackgroundSync(options.db, auth, options.send),
+    api = new MaintenanceApi(
+      options.db,
+      auth,
+      options.send,
+      (session, repository) =>
+        collector.requestRepository(session.partition, repository),
+    ),
     automation = new AutomationApi(options.db, auth, options.send);
   if (options.backgroundSync !== false) collector.start();
   commandSchema(options.db);

@@ -15,6 +15,7 @@ import { snapshotReview } from "./snapshot-reviews";
 import { targetKey } from "../maintenance/types";
 import type { ReviewResources } from "../maintenance/review/types";
 export class HostedReadPort implements MaintenanceReadPort {
+  onSnapshot: (snapshot: MaintenanceSnapshot) => void = () => {};
   private details = new Map<string, MaintenanceDetail>();
   private versions = new Map<string, number>();
   private snapshot: MaintenanceSnapshot | null = null;
@@ -68,6 +69,7 @@ export class HostedReadPort implements MaintenanceReadPort {
     for (const id of this.details.keys())
       if (!snapshot.items.some((item) => item.id === id))
         this.details.delete(id);
+    this.onSnapshot(snapshot);
     return snapshot;
   }
   async readSnapshot(

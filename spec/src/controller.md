@@ -70,6 +70,11 @@ action outcomes across board, inspector and review surfaces. Background refresh
 failures re-arm after recovery without replaying actions, and no notification is
 persisted in account caches.
 
+Hosted snapshot publication reconciles the independent review controller,
+including terminal checks, changed targets and finished selections. Closing a
+retired selection clears its workspace route while retaining board filters and
+the command's recorded outcome; ordinary synchronization never replays commands.
+
 Application build identity is static public presentation metadata under
 LM-UI-001, independent of repository/card revisions and command authority. Its
 short commit label links to the full application source commit.

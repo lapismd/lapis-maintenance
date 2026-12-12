@@ -7,6 +7,47 @@ import { ReviewController } from "../maintenance/review/controller.svelte";
 import { MaintenanceController } from "../maintenance/controller.svelte";
 import { MemoryMaintenancePort } from "../../catalog/memory-port";
 import { MemoryReviewPort } from "../../catalog/review/memory-port";
+import { flushSync, mount, unmount } from "svelte";
+import WorkspaceNavigationHost from "../app/WorkspaceNavigationHost.svelte";
+it("binds a routed workspace once while selected resources update", async () => {
+  const id = "pr:lapismd/plugin-registry:63";
+  history.replaceState(null, "", "#pr/lapismd%2Fplugin-registry/63/overview");
+  const port = new MemoryMaintenancePort("populated", 0);
+  const inbox = new MaintenanceController(port, port);
+  const reviews = new MemoryReviewPort("ready", 0);
+  const data = reviews.data.get("registry")!;
+  data.overview.id = id;
+  reviews.summaries[0]!.id = id;
+  reviews.data.set(id, data);
+  const review = new ReviewController(reviews.summaries, reviews, reviews);
+  const bound = vi.fn(),
+    target = document.createElement("div");
+  document.body.appendChild(target);
+  const app = mount(WorkspaceNavigationHost, {
+    target,
+    props: { inbox, review, bound },
+  });
+  try {
+    flushSync();
+    await vi.waitFor(() => expect(review.resources.checks.data).toBeDefined());
+    flushSync();
+    expect(bound).toHaveBeenCalledOnce();
+    review.resources = {
+      ...review.resources,
+      checks: { data: [], loading: false },
+    };
+    flushSync();
+    expect(bound).toHaveBeenCalledOnce();
+    expect(review.workspaceOpen).toBe(true);
+    expect(reviews.commands).toHaveLength(0);
+  } finally {
+    await unmount(app);
+    target.remove();
+    inbox.dispose();
+    review.dispose();
+    history.replaceState(null, "", "#inbox");
+  }
+});
 it("restores repository settings and the shared automation page without provider commands", () => {
   history.replaceState(null, "", "#repo/lapismd/lapis-notes/settings");
   const port = new MemoryMaintenancePort("populated", 0);

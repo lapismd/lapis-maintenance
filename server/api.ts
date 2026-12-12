@@ -15,6 +15,10 @@ export class MaintenanceApi {
     private db: DatabaseSync,
     private auth: Authentication,
     private send: typeof fetch = fetch,
+    private requestRefresh: (
+      session: AuthSession,
+      repository: string,
+    ) => void = () => {},
   ) {
     this.resources = new SyncedResources(db);
   }
@@ -50,7 +54,15 @@ export class MaintenanceApi {
         signal,
         this.send,
       );
-      this.resources.invalidate(session.partition);
+      try {
+        this.resources.invalidate(session.partition);
+        this.requestRefresh(session, command.repository);
+      } catch {
+        // A display-refresh failure cannot change a persisted GitHub outcome.
+        console.warn(
+          "Command recorded; display refresh is waiting for background synchronization.",
+        );
+      }
       json(response, 200, result);
       return true;
     }

@@ -1,5 +1,6 @@
 import { ReviewCommands } from "./commands.svelte";
 import { canApproveReview, canMergeReview } from "./prepare";
+import { targetKey } from "../types";
 import {
   emptyReviewState,
   type ReviewOverview,
@@ -112,6 +113,35 @@ export class ReviewController {
     if (!this.resources[resource].data && !this.resources[resource].loading)
       void this.load(resource);
   }
+  /** Adopt a complete host observation without scheduling another resource read. */
+  reconcile(ids = this.summaries.map((item) => item.id)): boolean {
+    const id = this.selectedId;
+    if (!id) return true;
+    if (!ids.includes(id)) {
+      this.clearSelection();
+      return true;
+    }
+    const preview = this.read.preview?.(id);
+    if (!preview?.overview || !preview.checks || !preview.approvals)
+      return false;
+    const previous = this.overview,
+      next = preview.overview;
+    const same =
+      previous?.sha === next.sha &&
+      ((!previous?.target && !next.target) ||
+        (previous?.target &&
+          next.target &&
+          targetKey(previous.target) === targetKey(next.target)));
+    this.#generation++;
+    this.#abortReads();
+    this.resources = {
+      ...(same ? this.resources : emptyReviewState()),
+      overview: { data: preview.overview, loading: false },
+      checks: { data: preview.checks, loading: false },
+      approvals: { data: preview.approvals, loading: false },
+    };
+    return true;
+  }
   async refresh(force = true) {
     await this.load("overview", undefined, force);
     const resources = new Set<ReviewResource>([
@@ -180,6 +210,10 @@ export class ReviewController {
       };
     } catch (error) {
       if (!this.#current(id, generation, resource, request)) return;
+      if (error instanceof Error && "status" in error && error.status === 410) {
+        this.clearSelection();
+        return;
+      }
       this.resources = {
         ...this.resources,
         [resource]: {
@@ -215,6 +249,7 @@ export class ReviewController {
     this.workspaceOpen = false;
   }
   clearSelection() {
+    this.workspaceOpen = false;
     this.#generation++;
     this.#abortReads();
     this.selectedId = null;

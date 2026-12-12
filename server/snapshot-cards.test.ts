@@ -137,3 +137,31 @@ it("keeps stale checks visible and disables embedded review authority", () => {
     value: [{ name: "Build", state: "failed" }],
   });
 });
+it("retires finished targets and their subscriptions instead of scheduling failed resource reads", () => {
+  const f = fixture();
+  f.resources.publish(session.partition, { operation: "snapshot" }, f.snapshot);
+  const read = {
+    operation: "review" as const,
+    id: f.a.item.id,
+    resource: "activity" as const,
+  };
+  f.resources.register(session.partition, read);
+  f.resources.publish(session.partition, read, { items: [] });
+  f.resources.publish(
+    session.partition,
+    { operation: "snapshot" },
+    {
+      ...f.snapshot,
+      items: [],
+      details: [],
+      repositories: f.snapshot.repositories.map((r) => ({
+        ...r,
+        inventory: { pullRequests: true, workflows: true },
+      })),
+    },
+  );
+  expect(() => f.resources.read(session, read, allRepositories)).toThrow(
+    /attention queue/,
+  );
+  expect(f.resources.pending(session.partition)).not.toContainEqual(read);
+});
