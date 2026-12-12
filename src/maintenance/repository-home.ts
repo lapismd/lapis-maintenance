@@ -1,3 +1,4 @@
+import { isPostMergeFailure } from "./post-merge";
 import type { CoordinatorEvidence, WaveReport } from "./operator-types";
 import type {
   MaintenanceItem,
@@ -18,6 +19,7 @@ export interface RepositoryHome {
   coverage?: RepositoryCoverage;
   pullRequests: MaintenanceItem[];
   workflows: MaintenanceItem[];
+  postMergeFailures: MaintenanceItem[];
   approvals: MaintenanceItem[];
   issues: OpenIssue[];
   releases: RepositoryRelease[];
@@ -39,6 +41,7 @@ export function repositoryHome(
       (row) => row.repository === repository,
     ),
     pullRequests: items.filter((item) => item.kind === "pull-request"),
+    postMergeFailures: items.filter(isPostMergeFailure),
     workflows: items.filter((item) => item.kind === "workflow"),
     approvals: items.filter((item) => item.kind === "approval"),
     issues:

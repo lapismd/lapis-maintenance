@@ -29,13 +29,11 @@ const detail = {
   coverage: [],
   mergeMethods: ["squash"],
 } as unknown as MaintenanceDetail;
-it("allows merge attempts independently of approval/check gates while respecting explicit holds and permissions", () => {
+it("requires passing checks for merging while preserving independent review permission and holds", () => {
   expect(mergeMethods(access.repository)).toEqual(["squash"]);
   for (const value of [
     detail,
-    { ...detail, coverage: ["Reviews unavailable"] },
-    { ...detail, checks: [{ name: "CI", state: "failed" as const }] },
-    { ...detail, checks: [] },
+    { ...detail, coverage: ["Reviews unavailable"], checksComplete: true },
   ]) {
     expect(
       pullActions({ ...pull, mergeable_state: "blocked" }, value, access).find(
@@ -44,6 +42,9 @@ it("allows merge attempts independently of approval/check gates while respecting
     ).toBe(true);
   }
   for (const value of [
+    { ...detail, checks: [{ name: "CI", state: "failed" as const }] },
+    { ...detail, checks: [] },
+    { ...detail, checksComplete: false },
     { ...detail, holdReason: "Explicit repository hold" },
     { ...detail, mergeMethods: [] },
   ])
@@ -112,9 +113,8 @@ it("keeps auto-merge independent of approvals and permits stopping a held PR sch
   const pr = { ...pull, node_id: "PR_one" };
   const noChecks = { ...detail, checks: [] };
   expect(
-    pullActions(pr, noChecks, writer).find(
-      (a) => a.kind === "enable-auto-merge",
-    )?.available,
+    pullActions(pr, detail, writer).find((a) => a.kind === "enable-auto-merge")
+      ?.available,
   ).toBe(true);
   expect(
     pullActions(
@@ -122,6 +122,11 @@ it("keeps auto-merge independent of approvals and permits stopping a held PR sch
       { ...noChecks, holdReason: "Explicit repository hold" },
       writer,
     ).find((a) => a.kind === "enable-auto-merge")?.available,
+  ).toBe(false);
+  expect(
+    pullActions(pr, noChecks, writer).find(
+      (a) => a.kind === "enable-auto-merge",
+    )?.available,
   ).toBe(false);
   const scheduled = { ...pr, auto_merge: { merge_method: "squash" as const } };
   expect(

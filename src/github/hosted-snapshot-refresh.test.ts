@@ -14,7 +14,7 @@ const cleanup: (() => void)[] = [];
 afterEach(() => {
   for (const close of cleanup.splice(0)) close();
 });
-async function fixture() {
+async function fixture(state: "passed" | "failed" = "failed") {
   const card: MaintenanceDetail = {
     item: {
       id: "pr:lapismd/example:1",
@@ -23,7 +23,7 @@ async function fixture() {
       category: "product",
       title: "A pull request",
       number: 1,
-      status: "failed",
+      status: state,
       url: "https://github.com/lapismd/example/pull/1",
       updatedAt: new Date().toISOString(),
       reasons: [],
@@ -31,7 +31,7 @@ async function fixture() {
       target: { kind: "pull-request", sha: "a".repeat(40) },
     },
     description: "Source description",
-    checks: [{ id: "1", name: "Build", state: "failed" }],
+    checks: [{ id: "1", name: "Build", state }],
   };
   let snapshot: MaintenanceSnapshot = {
     items: [card.item],
@@ -83,7 +83,7 @@ it("updates selected completed checks from a newer background snapshot with no d
   expect(f.send).toHaveBeenCalledTimes(2);
 });
 it("preserves a completed merge receipt when its follow-up snapshot retires the routed target", async () => {
-  const f = await fixture();
+  const f = await fixture("passed");
   f.review.workspaceOpen = true;
   f.execute.mockImplementationOnce(async () => {
     f.update({ ...f.snapshot, items: [], details: [] });

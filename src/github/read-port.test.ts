@@ -345,7 +345,7 @@ it("publishes stale details before revalidation completes and never previews com
   expect(validation).not.toHaveBeenCalled();
   client.dispose();
 });
-it("bounds workflow inventory to current heads and pending approvals", async () => {
+it("bounds workflow inventory to current heads, pending approvals and recent default-branch history", async () => {
   const { reader, send } = fixture();
   await reader.readSnapshot(new AbortController().signal);
   const queries = send.mock.calls
@@ -356,6 +356,8 @@ it("bounds workflow inventory to current heads and pending approvals", async () 
     queries.every(
       (url) =>
         url.searchParams.has("head_sha") ||
+        (url.searchParams.get("branch") === "main" &&
+          url.searchParams.get("per_page") === "100") ||
         ["waiting", "pending", "action_required"].includes(
           url.searchParams.get("status") ?? "",
         ),

@@ -1,3 +1,4 @@
+import { mergeChecksReason } from "../maintenance/merge-checks";
 import type { ActionCapability, MaintenanceDetail } from "../maintenance/types";
 import type { GithubPull, GithubRepository, GithubRun } from "./models";
 export interface GithubAccess {
@@ -60,6 +61,10 @@ export function pullActions(
     canPush(access) &&
     !detail.holdReason &&
     !!detail.mergeMethods?.length;
+  const checksReason = mergeChecksReason(
+    detail.checks,
+    detail.checksComplete ?? !detail.coverage?.length,
+  );
   return kinds.map(([kind, label]) => {
     if (
       kind === "approve-pr" &&
@@ -79,6 +84,7 @@ export function pullActions(
         (disabling
           ? active && canPush(access) && !!pr.auto_merge
           : eligible &&
+            !checksReason &&
             access.repository.allow_auto_merge === true &&
             !pr.auto_merge);
       return capability(
@@ -87,8 +93,8 @@ export function pullActions(
         allowed,
         !disabling && access.repository.allow_auto_merge !== true
           ? "Auto-merge is disabled in this repository's GitHub settings."
-          : detail.holdReason && !disabling
-            ? detail.holdReason
+          : !disabling && (detail.holdReason || checksReason)
+            ? detail.holdReason || checksReason!
             : "Auto-merge requires a current open PR, repository write access and Contents write permission; enabling also requires a non-draft PR and an allowed merge method. GitHub applies required checks and review rules.",
       );
     }
@@ -96,8 +102,10 @@ export function pullActions(
       return capability(
         kind,
         label,
-        eligible,
-        "Merge requires an open non-draft PR, repository write access and an allowed merge method; explicit holds remain in force and GitHub applies checks, approval and merge-queue rules.",
+        eligible && !checksReason,
+        detail.holdReason ??
+          checksReason ??
+          "Merge requires an open non-draft PR, repository write access and an allowed merge method; explicit holds remain in force and GitHub applies checks, approval and merge-queue rules.",
       );
     if (kind === "mark-ready")
       return capability(

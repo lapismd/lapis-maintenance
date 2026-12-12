@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button } from "@lapismd/design-core/shadcn/button";
   import type { ReviewController } from "../../maintenance/review/controller.svelte";
+  import { mergeReviewReason } from "../../maintenance/review/prepare";
   import ReviewMergeControl from "./ReviewMergeControl.svelte";
   import MaintenanceActionIcon from "../maintenance/MaintenanceActionIcon.svelte";
   import "./review.css";
@@ -16,7 +17,9 @@
   const id = $props.id();
   const pr = $derived(controller.pullRequest);
   const reason = $derived(
-    (mode === "merge" ? pr?.mergeReason : pr?.actionReason) ??
+    (mode === "merge"
+      ? mergeReviewReason(pr, controller.resources)
+      : pr?.actionReason) ??
       (pr?.state !== "open"
         ? "This pull request is closed."
         : pr?.draft

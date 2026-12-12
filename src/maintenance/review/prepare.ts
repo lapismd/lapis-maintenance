@@ -1,3 +1,4 @@
+import { mergeChecksReason } from "../merge-checks";
 import type { ReviewState } from "./types";
 import type { ReviewAction, ReviewApproval, ReviewOverview } from "./types";
 export function canPrepare(
@@ -15,7 +16,12 @@ export function canPrepare(
   )
     return false;
   if (kind === "approve-pr") return canApprove;
-  if (kind === "merge-pr") return canMerge;
+  if (kind === "merge-pr" || kind === "enable-auto-merge")
+    return (
+      canMerge &&
+      (kind === "merge-pr" ||
+        !!overview.actions?.some((a) => a.kind === kind && a.available))
+    );
   if (
     [
       "enable-auto-merge",
@@ -51,16 +57,29 @@ export function canApproveReview(
     !resources.checks.loading
   );
 }
+export function mergeReviewReason(
+  pr: ReviewOverview | undefined,
+  resources: ReviewState,
+): string | undefined {
+  if (!pr || pr.kind !== "pull-request" || pr.state !== "open")
+    return "This pull request is closed.";
+  if (pr.draft) return "Mark this draft ready before merging.";
+  if (!pr.canMerge)
+    return (
+      pr.mergeReason ??
+      "Repository write access and an allowed merge method are required."
+    );
+  if (resources.overview.loading || resources.overview.error)
+    return "Refresh the current pull request before merging.";
+  return mergeChecksReason(
+    resources.checks.data,
+    !resources.checks.loading && !resources.checks.error,
+    pr.sha,
+  );
+}
 export function canMergeReview(
   pr: ReviewOverview | undefined,
   resources: ReviewState,
 ) {
-  return (
-    pr?.kind === "pull-request" &&
-    pr.state === "open" &&
-    !pr.draft &&
-    pr.canMerge &&
-    !resources.overview.loading &&
-    !resources.overview.error
-  );
+  return !mergeReviewReason(pr, resources);
 }

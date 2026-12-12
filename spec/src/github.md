@@ -1,5 +1,7 @@
 # GitHub and token sessions
 
+Default-branch operational history uses one conditionally cached page of up to 100 recent runs during background collection. Non-PR default-branch failures retain workflow, event, branch, exact revision and attempt provenance after unrelated head advancement. Newer results supersede the same workflow and event; truncated or failed history reports incomplete coverage and retains older unverified attention. Observed newer matching-workflow results can retire a superseded failure independently of unrelated coverage gaps. PR and merge-group runs never become post-merge failures. Current-head push qualification remains separate. Display navigation adds no provider reads.
+
 Hosted inbox snapshots carry their collected card details. Primary card reads and previews reuse those observations without another HTTP request or provider collection on selection; workflow jobs are collected once per actionable exact attempt. Batched PR checks retain timestamps and change counts.
 
 Automation settings saves perform fresh identity and repository-admin checks as

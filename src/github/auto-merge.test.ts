@@ -62,6 +62,19 @@ function fixture(
             ? { merge_method: "squash", enabled_by: { login: "maintainer" } }
             : null,
       });
+    if (path.endsWith("/check-runs"))
+      return Response.json({
+        check_runs: [
+          {
+            id: 1,
+            name: "CI",
+            head_sha: sha,
+            status: "completed",
+            conclusion: "success",
+          },
+        ],
+      });
+    if (path.endsWith("/statuses")) return Response.json([]);
     throw Error(`Unexpected ${path}`);
   });
   const cache = new MemoryResponseCache(),

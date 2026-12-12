@@ -1,3 +1,4 @@
+import { defaultBranchRun, latestWorkflowRuns } from "./default-branch-runs";
 import { branchActions } from "./branch-actions";
 import {
   approvalWaiting,
@@ -50,6 +51,18 @@ export async function readWorkflowInventory(
       matches: approvalWaiting,
     },
   ];
+  const historyQuery = `branch=${encodeURIComponent(defaultBranch)}&per_page=100`;
+  const history = client
+    .page<GithubRun>(
+      `/repos/${repository}/actions/runs?${historyQuery}`,
+      signal,
+      options,
+      "workflow_runs",
+    )
+    .then(
+      (value) => ({ status: "fulfilled" as const, value }),
+      (reason) => ({ status: "rejected" as const, reason }),
+    );
   const results = await Promise.allSettled(
     queries.map(async (query) => {
       const runs = await client.pages<GithubRun>(
@@ -74,6 +87,32 @@ export async function readWorkflowInventory(
       );
     }
   });
+  const recent = await history;
+  signal.throwIfAborted();
+  const postMerge = {
+    complete: recent.status === "fulfilled" && !recent.value.next,
+    reason:
+      recent.status === "fulfilled" && recent.value.next
+        ? "Monitoring the latest 100 default-branch runs; older results remain unverified."
+        : recent.status === "rejected"
+          ? "Default-branch workflow history unavailable."
+          : undefined,
+  };
+  if (recent.status === "fulfilled") {
+    for (const run of recent.value.items.filter((run) =>
+      defaultBranchRun(run, defaultBranch),
+    )) {
+      const previous = runs.get(run.id);
+      if (!previous || previous.run_attempt <= run.run_attempt)
+        runs.set(run.id, run);
+    }
+  } else {
+    if (recent.reason instanceof GithubError && recent.reason.status === 401)
+      throw recent.reason;
+    gaps.push(
+      `Default-branch workflow history: ${recent.reason instanceof Error ? recent.reason.message : "Unavailable."}`,
+    );
+  }
   const mainResult =
     results[
       queries.findIndex(
@@ -83,7 +122,16 @@ export async function readWorkflowInventory(
     ];
   return {
     runs: [...runs.values()],
+    workflowResults: latestWorkflowRuns(
+      [...runs.values()].filter((run) => defaultBranchRun(run, defaultBranch)),
+    ).map((run) => ({
+      workflowId: run.workflow_id,
+      event: run.event!,
+      runId: run.id,
+      attempt: run.run_attempt,
+    })),
     gaps,
+    postMerge,
     actions: branchActions(
       defaultBranch,
       defaultSha,

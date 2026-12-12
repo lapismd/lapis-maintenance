@@ -10,7 +10,7 @@ import type { GithubTransport, ReadOptions } from "./transport";
 import { GithubError } from "./transport";
 import type { GithubPull, GithubRepository, GithubRun } from "./models";
 import { validRepository } from "./models";
-import { presentPull } from "./pull-presentation";
+import { readPull } from "./pull-reads";
 import { overviewOf, approvalOf } from "./review-mapping";
 import { reviewActivity, reviewChecks } from "./review-resources";
 import { readWorkflow } from "./workflow-reads";
@@ -81,16 +81,15 @@ export class GithubReviewPort implements ReviewReadPort {
       this.client.read<GithubRepository>(root, signal, options),
     ]);
     const access = { login: this.actor, repository: metadata };
-    const detail = presentPull(
+    const detail = await readPull(
+      this.client,
       identity.repository,
       pull,
-      [
-        { status: "fulfilled", value: [] },
-        { status: "fulfilled", value: [] },
-        { status: "fulfilled", value: [] },
-      ],
+      signal,
+      options,
       this.reader.hold(identity.repository),
       access,
+      false,
     );
     detail.review =
       this.reader.seed(id)?.review ??

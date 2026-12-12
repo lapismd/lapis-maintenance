@@ -1,5 +1,7 @@
 # Local read cache
 
+A bounded default-branch history window cannot retire a saved post-merge failure from another selection. Preserve that item and its prepared detail until complete history or an observed newer matching-workflow/event attempt proves supersession. Current-head workflow retirement and PR retirement retain their independent evidence.
+
 Account-partitioned inbox views retain full primary card details with their summaries. Every projection filters embedded details by visible repository, item identity and full revision/attempt target; scoped refresh, retirement and authorization loss apply to both together. Legacy summary-only views are recollected before reuse as complete background observations.
 
 ## LM-CACHE-001 — IndexedDB response caching

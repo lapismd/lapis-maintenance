@@ -93,9 +93,11 @@ export const MergeMethodDropdown: Story = {
     await expect(
       c.queryByRole("button", { name: "Create merge commit" }),
     ).not.toBeInTheDocument();
-    await userEvent.click(
-      await c.findByRole("button", { name: "Choose merge method" }),
-    );
+    const chooseMethod = await c.findByRole("button", {
+      name: "Choose merge method",
+    });
+    await waitFor(() => expect(chooseMethod).toBeEnabled());
+    await userEvent.click(chooseMethod);
     for (const option of await page.findAllByRole("menuitemradio")) {
       const doc = canvasElement.ownerDocument,
         walker = doc.createTreeWalker(option, NodeFilter.SHOW_TEXT),

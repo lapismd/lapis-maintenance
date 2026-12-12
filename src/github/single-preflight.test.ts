@@ -22,7 +22,7 @@ it("performs one authoritative preflight for a confirmed command without duplica
       actions: [{ kind: "merge-pr", label: "Merge PR", available: true }],
     },
     description: "",
-    checks: [],
+    checks: [{ name: "CI", state: "passed" }],
     mergeMethods: ["squash"],
   };
   const readDetails = vi.fn(async () => structuredClone(detail));

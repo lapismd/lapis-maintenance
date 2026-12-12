@@ -114,11 +114,11 @@ it("reuses current-head inventory and isolates unrelated query failures without 
       sha,
       workflows: 1,
     });
-    expect(result.gaps).toHaveLength(2);
-    expect(send).toHaveBeenCalledTimes(4);
+    expect(result.gaps).toHaveLength(3);
+    expect(send).toHaveBeenCalledTimes(5);
     await client.drain();
     await readWorkflowInventory(client, "a/b", "trunk", [], signal, {});
-    // Only denied wait queries repeat; successful head/run responses remain cached.
+    // Only denied wait/history queries repeat; successful head/run responses remain cached.
     expect(
       send.mock.calls.filter(([input]) =>
         new URL(String(input)).searchParams.has("head_sha"),

@@ -1,5 +1,7 @@
 # Dashboard
 
+Repository Overview shows a Design Core Alert banner above activity when synchronized post-merge failures exist. The banner names the workflow, default branch, commit, run attempt and observation time, and opens the existing failure details. It is absent from other tabs and from repositories without failures. Inbox has a separate Post-merge failures column without duplicating cards in Failing. Automation settings uses a bounded public Design Core ScrollArea so organization defaults and the repository list remain reachable within the application shell.
+
 Inbox cards and their primary review details travel in one account-scoped snapshot, so selection does not wait for a new provider fetch. New source revisions and workflow attempts cannot inherit a previous target's checks.
 
 Visible pages check stored server data every minute and catch up when restored
