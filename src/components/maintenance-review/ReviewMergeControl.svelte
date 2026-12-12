@@ -115,6 +115,7 @@
   variant="outline"
   disabled={autoDisabled}
   title={autoAction?.reason ??
+    (autoKind === "enable-auto-merge" ? disabledReason : undefined) ??
     "Auto-merge needs repository write access and must be enabled in GitHub settings."}
   onclick={() => invoke(autoKind)}
   ><MaintenanceActionIcon

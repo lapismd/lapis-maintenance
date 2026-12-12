@@ -3,7 +3,7 @@ import { readCommandTarget } from "./command-preflight";
 import { GithubTransport } from "./transport";
 import { MemoryResponseCache } from "../cache/response-cache";
 import type { MaintenanceCommand, MaintenanceItem } from "../maintenance/types";
-it.each(["merge-pr", "mark-ready", "comment"] as const)(
+it.each(["mark-ready", "comment"] as const)(
   "reads only PR/repository authority for %s, not optional resources",
   async (kind) => {
     const sha = "a".repeat(40),

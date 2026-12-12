@@ -38,7 +38,12 @@ function store() {
   return db;
 }
 function provider(
-  options: { head?: string; push?: boolean; uncertain?: boolean } = {},
+  options: {
+    head?: string;
+    push?: boolean;
+    uncertain?: boolean;
+    checks?: string;
+  } = {},
 ) {
   const writes: unknown[] = [];
   const send: typeof fetch = async (input, init) => {
@@ -70,6 +75,19 @@ function provider(
         updated_at: new Date().toISOString(),
         mergeable: true,
       });
+    if (url.pathname.endsWith("/check-runs"))
+      return Response.json({
+        check_runs: [
+          {
+            id: 1,
+            name: "CI",
+            head_sha: options.head ?? sha,
+            status: "completed",
+            conclusion: options.checks ?? "success",
+          },
+        ],
+      });
+    if (url.pathname.endsWith("/statuses")) return Response.json([]);
     if (url.pathname.endsWith("/merge") && init?.method === "PUT") {
       writes.push(JSON.parse(String(init.body)));
       if (options.uncertain) throw new TypeError("Fixture connection lost");
@@ -107,7 +125,12 @@ it("freshly validates the displayed head as the user and deduplicates completed 
   ).rejects.toMatchObject({ status: 409 });
 });
 it("rejects moved heads, removed permission and unmonitored targets before writes", async () => {
-  for (const options of [{ head: "b".repeat(40) }, { push: false }]) {
+  for (const options of [
+    { head: "b".repeat(40) },
+    { push: false },
+    { checks: "failure" },
+    { checks: "cancelled" },
+  ]) {
     const db = store(),
       github = provider(options);
     expect(

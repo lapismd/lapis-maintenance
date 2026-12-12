@@ -1,3 +1,4 @@
+import { mergeChecksReason } from "../maintenance/merge-checks";
 import type { MaintenanceDetail } from "../maintenance/types";
 import type {
   ReviewOverview,
@@ -9,8 +10,20 @@ export function overviewOf(
   pull?: GithubPull,
 ): ReviewOverview {
   const { item } = detail;
+  const checksReason =
+    item.kind === "pull-request"
+      ? mergeChecksReason(
+          detail.checks,
+          detail.checksComplete ?? !detail.coverage?.length,
+        )
+      : undefined;
   if (!pull && detail.reviewOverview)
-    return { ...detail.reviewOverview, actions: item.actions };
+    return {
+      ...detail.reviewOverview,
+      canMerge: detail.reviewOverview.canMerge && !checksReason,
+      mergeReason: checksReason ?? detail.reviewOverview.mergeReason,
+      actions: item.actions,
+    };
   const capability = (kind: string) =>
     item.actions.find((a) => a.kind === kind);
   return {

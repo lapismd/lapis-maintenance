@@ -1,14 +1,26 @@
 <script lang="ts">
+  import { mergeChecksReason } from "../../maintenance/merge-checks";
   import MaintenanceActionIcon from "./MaintenanceActionIcon.svelte";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import type { MaintenanceController } from "../../maintenance/controller.svelte";
   let { controller }: { controller: MaintenanceController } = $props();
   const detail = $derived(controller.detail);
   const actions = $derived(
-    detail?.item.actions.filter(
-      (action) =>
-        detail.item.kind !== "pull-request" || action.kind !== "merge-pr",
-    ) ?? [],
+    detail?.item.actions
+      .filter(
+        (action) =>
+          detail.item.kind !== "pull-request" || action.kind !== "merge-pr",
+      )
+      .map((action) => {
+        const reason =
+          action.kind === "enable-auto-merge" && detail
+            ? mergeChecksReason(
+                detail.checks,
+                detail.checksComplete ?? !detail.coverage?.length,
+              )
+            : undefined;
+        return reason ? { ...action, available: false, reason } : action;
+      }) ?? [],
   );
   const reasons = $derived([
     ...new Set(

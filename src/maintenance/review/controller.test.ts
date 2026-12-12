@@ -180,3 +180,30 @@ it("executes auto-merge on activation, preserves the open PR and blocks refreshi
   expect(controller.overview?.state).toBe("open");
   controller.dispose();
 });
+
+it.each([
+  "failed",
+  "running",
+  "queued",
+  "unknown",
+  "empty",
+  "error",
+  "loading",
+  "old-sha",
+])(
+  "does not submit a merge with %s checks even if cached permission allows it",
+  async (state) => {
+    const { port, controller } = fixture();
+    await controller.select("registry");
+    const checks = controller.resources.checks;
+    if (state === "empty") checks.data = [];
+    else if (state === "error") checks.error = "Checks unavailable";
+    else if (state === "loading") checks.loading = true;
+    else if (state === "old-sha") checks.data![0]!.sha = "other";
+    else checks.data![0]!.state = state as "failed";
+    expect(controller.canMerge).toBe(false);
+    await controller.invoke("merge-pr", "registry", "Squash and merge");
+    expect(port.commands).toHaveLength(0);
+    controller.dispose();
+  },
+);

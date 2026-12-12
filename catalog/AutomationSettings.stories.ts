@@ -146,3 +146,22 @@ export const PendingCoordinator: Story = { args: { mode: "pending" } };
 export const NarrowRepository: Story = {
   args: { repository: "lapismd/example-notes", width: 390 },
 };
+
+export const ScrollLongSettings: Story = {
+  args: { width: 700 },
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    await c.findByRole("form", { name: "Organization automation defaults" });
+    const viewport = c.getByRole("region", {
+      name: "Automation settings content",
+    });
+    await expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    viewport.scrollTop = viewport.scrollHeight;
+    await expect(viewport.scrollTop).toBeGreaterThan(0);
+    const last = c.getByRole("link", { name: "lapismd/example-tooling" });
+    const bounds = last.getBoundingClientRect();
+    const visible = viewport.getBoundingClientRect();
+    await expect(bounds.top).toBeGreaterThanOrEqual(visible.top);
+    await expect(bounds.bottom).toBeLessThanOrEqual(visible.bottom);
+  },
+};

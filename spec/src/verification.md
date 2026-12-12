@@ -1,5 +1,7 @@
 # Verification
 
+Merge safety, post-merge visibility and settings scrolling: [regression evidence](../records/2026-12-12-post-merge-failures.md).
+
 Automatic refresh, command follow-up and route retirement: [focused regression evidence](../records/2026-12-12-background-refresh-and-retirement.md).
 
 Source collection scoping and private monitoring follow-up: [local evidence](../records/2026-12-04-source-coverage.md).

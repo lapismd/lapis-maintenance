@@ -1,4 +1,8 @@
-import { attentionSnapshot, requiresAttention } from "../maintenance/attention";
+import {
+  attentionSnapshot,
+  requiresAttention,
+  unverifiedItem,
+} from "../maintenance/attention";
 import { compactCoordinatorEvidence } from "../maintenance/operation-decisions";
 import type { CoordinatorEvidence } from "../maintenance/operator-types";
 import type {
@@ -110,7 +114,9 @@ export function attentionReconciliation(
       const retained = previous.items.filter(
         (i) =>
           requiresAttention(i) &&
-          (!verified(i.repository, i.kind === "pull-request") || ids.has(i.id)),
+          (unverifiedItem(i, coverage.get(i.repository)) ||
+            !verified(i.repository, i.kind === "pull-request") ||
+            ids.has(i.id)),
       );
       return retained.length === previous.items.length
         ? value
@@ -127,6 +133,7 @@ export function attentionReconciliation(
       : undefined;
     if (
       detail?.item &&
+      !unverifiedItem(detail.item, coverage.get(detail.item.repository)) &&
       verified(detail.item.repository, detail.item.kind === "pull-request") &&
       !ids.has(detail.item.id)
     )

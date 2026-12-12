@@ -1,3 +1,4 @@
+import { isPostMergeFailure } from "./post-merge";
 import type { KanbanColumnData } from "@lapismd/design-core/workspace/kanban";
 import { statusLabels, type MaintenanceItem } from "./types";
 const lanes = [
@@ -6,6 +7,12 @@ const lanes = [
     label: "Approval waiting",
     color: "var(--primary)",
     statuses: ["approval-wait"],
+  },
+  {
+    id: "post-merge",
+    label: "Post-merge failures",
+    color: "var(--destructive)",
+    statuses: ["failed"],
   },
   {
     id: "failed",
@@ -50,7 +57,11 @@ export function maintenanceColumns(
     locked: index === 0,
     isFixedPosition: true,
     cards: items
-      .filter((item) => lane.statuses.includes(item.status))
+      .filter((item) =>
+        lane.id === "post-merge"
+          ? isPostMergeFailure(item)
+          : !isPostMergeFailure(item) && lane.statuses.includes(item.status),
+      )
       .map((item) => ({
         id: item.id,
         title: item.title,
