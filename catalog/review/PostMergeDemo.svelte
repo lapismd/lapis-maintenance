@@ -29,7 +29,9 @@
   const review = new ReviewController(reviews.summaries, reviews, reviews);
   const activity = new ActivityController(new MemoryActivityPort("populated"));
   let dark = $state(untrack(() => theme === "dark"));
-  $effect(() => document.documentElement.classList.toggle("dark", dark));
+  $effect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  });
   onMount(() => {
     void inbox.refresh().then(() => {
       if (repository) inbox.openRepository(failed.repository, true);

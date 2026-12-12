@@ -86,6 +86,7 @@ export interface MaintenanceItem {
   actions: ActionCapability[];
 }
 export interface RepositoryCoverage {
+  postMerge?: { complete: boolean; reason?: string };
   inventory?: { pullRequests: boolean; workflows: boolean };
   /** Observed latest default-branch attempts, including successful results omitted from the queue. */
   workflowResults?: {

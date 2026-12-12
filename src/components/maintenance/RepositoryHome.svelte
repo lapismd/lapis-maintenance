@@ -121,7 +121,11 @@
         >{/if}
     </Tabs.List>
     <Tabs.Content value="overview" class="review-tab-content">
-      <PostMergeBanner failures={home.postMergeFailures} onOpen={onOpenItem} />
+      <PostMergeBanner
+        failures={home.postMergeFailures}
+        coverage={coverage?.postMerge}
+        onOpen={onOpenItem}
+      />
       <div class="repository-home-activity">
         {#if activity}<ActivityFeed
             controller={activity}

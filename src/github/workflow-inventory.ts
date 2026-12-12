@@ -89,11 +89,16 @@ export async function readWorkflowInventory(
   });
   const recent = await history;
   signal.throwIfAborted();
+  const postMerge = {
+    complete: recent.status === "fulfilled" && !recent.value.next,
+    reason:
+      recent.status === "fulfilled" && recent.value.next
+        ? "Monitoring the latest 100 default-branch runs; older results remain unverified."
+        : recent.status === "rejected"
+          ? "Default-branch workflow history unavailable."
+          : undefined,
+  };
   if (recent.status === "fulfilled") {
-    if (recent.value.next)
-      gaps.push(
-        "Default-branch workflow history exceeds 100 recent runs; older results remain unverified.",
-      );
     for (const run of recent.value.items.filter((run) =>
       defaultBranchRun(run, defaultBranch),
     )) {
@@ -126,6 +131,7 @@ export async function readWorkflowInventory(
       attempt: run.run_attempt,
     })),
     gaps,
+    postMerge,
     actions: branchActions(
       defaultBranch,
       defaultSha,

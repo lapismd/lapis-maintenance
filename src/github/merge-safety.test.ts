@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { presentPull } from "./pull-presentation";
+import { presentPull, type PullReadResults } from "./pull-presentation";
 import { overviewOf } from "./review-mapping";
 import { readCommandTarget } from "./command-preflight";
 import { GithubCommandPort } from "./command-port";
@@ -126,11 +126,11 @@ it.each(["merge-pr", "enable-auto-merge"] as const)(
 it("keeps cancelling auto-merge available with red checks, and refuses incomplete or absent merge evidence", () => {
   const d = detail("failure");
   const pr = { ...pull, auto_merge: { merge_method: "squash" as const } };
-  const results = [
+  const results: PullReadResults = [
     { status: "fulfilled" as const, value: [check("failure")] },
     { status: "fulfilled" as const, value: [] },
     { status: "fulfilled" as const, value: [] },
-  ] as const;
+  ];
   const red = presentPull(repository, pr, [...results], undefined, {
     login: "maintainer",
     repository: metadata,

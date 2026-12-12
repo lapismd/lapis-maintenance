@@ -145,6 +145,8 @@ export const unverifiedItem = (
       )
     )
       return false;
+    if (coverage && (coverage.loading || coverage.postMerge?.complete !== true))
+      return true;
   }
   return (
     !!coverage &&

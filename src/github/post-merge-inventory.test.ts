@@ -123,8 +123,10 @@ it("resolves a failure only after a newer successful result of that workflow", a
 });
 it("bounds default-branch history to one cached page and reports truncated coverage", async () => {
   const { result, send } = await read([run(19, 2, old, "failure")], true);
-  expect(result.coverage.inventory.workflows).toBe(false);
-  expect(result.coverage.reason).toMatch(/100|history/i);
+  expect(result.coverage.inventory?.workflows).toBe(true);
+  expect(result.coverage.available).toBe(true);
+  expect(result.coverage.postMerge?.complete).toBe(false);
+  expect(result.coverage.postMerge?.reason).toMatch(/100|history/i);
   expect(
     send.mock.calls.filter(([url]) =>
       new URL(String(url)).searchParams.has("branch"),

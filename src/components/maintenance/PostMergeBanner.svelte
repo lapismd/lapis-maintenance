@@ -6,9 +6,11 @@
   let {
     failures,
     onOpen,
+    coverage,
   }: {
     failures: MaintenanceItem[];
     onOpen?: (id: string) => void;
+    coverage?: { complete: boolean; reason?: string };
   } = $props();
 </script>
 
@@ -26,6 +28,7 @@
           Default-branch workflows need attention. Open a failure to inspect its
           jobs and rerun eligible checks.
         </p>
+        {#if coverage?.reason}<p>{coverage.reason}</p>{/if}
         <ul class="post-merge-runs">
           {#each failures as item (item.id)}
             <li>
@@ -57,16 +60,8 @@
                   />
                 </Button>
               {:else}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >View failure<ArrowUpRight
-                    data-icon="inline-end"
-                    aria-hidden="true"
-                  /></Button
+                <a href={item.url} target="_blank" rel="noopener noreferrer"
+                  >View failure<ArrowUpRight size={14} aria-hidden="true" /></a
                 >
               {/if}
             </li>

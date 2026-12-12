@@ -1,5 +1,9 @@
 import { defaultBranchRun, latestWorkflowRuns } from "./default-branch-runs";
-import type { MaintenanceDetail } from "../maintenance/types";
+import type {
+  MaintenanceDetail,
+  RepositoryCoverage,
+  OpenIssue,
+} from "../maintenance/types";
 import { requiresAttention } from "../maintenance/attention";
 import type {
   RepositoryDefault,
@@ -25,7 +29,11 @@ export async function readRepository(
   options: ReadOptions,
   now: () => number,
   actor?: string,
-) {
+): Promise<{
+  issues: OpenIssue[];
+  details: MaintenanceDetail[];
+  coverage: RepositoryCoverage;
+}> {
   const repository = entry.repository,
     root = `/repos/${repository}`;
   const metadata = await client.read<GithubRepository>(root, signal, options);
@@ -206,6 +214,13 @@ export async function readRepository(
           pullResults.every((result) => result.status === "fulfilled"),
         workflows: workflowsComplete,
       },
+      postMerge:
+        runs.status === "fulfilled"
+          ? runs.value.postMerge
+          : {
+              complete: false,
+              reason: "Default-branch workflow history unavailable.",
+            },
       workflowResults:
         runs.status === "fulfilled" ? runs.value.workflowResults : [],
       actions:
