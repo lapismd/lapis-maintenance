@@ -29,6 +29,7 @@ export default defineConfig(headingRequirements(), {
     qmd: { collection: "lapis-maintenance-spec" },
     markdownlint: { config: ".markdownlint-cli2.jsonc" },
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       protected: [
         "^server/|^Dockerfile$|^docker-compose\\.yaml$|^\\.dockerignore$",
